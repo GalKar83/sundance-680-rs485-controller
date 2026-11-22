@@ -198,6 +198,10 @@ utility_meter:
     source: sensor.spa_electricity_cost
     name: Spa Electricity Cost Weekly
     cycle: weekly
+    # Home Assistant's weekly cycle starts on Monday; this starts the week on Sunday (Monday + 6 days). Delete the two lines
+    # below if your week starts on Monday.
+    offset:
+      days: 6
   spa_electricity_cost_monthly:
     source: sensor.spa_electricity_cost
     name: Spa Electricity Cost Monthly
