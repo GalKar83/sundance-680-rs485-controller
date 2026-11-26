@@ -1,12 +1,14 @@
 alias: Spa - Count manual bromine date
 description: >-
   When Spa Last Bromine (input_datetime.spa_last_bromine) is set by hand from the dashboard, adds
-  one to counter.spa_bromine_additions_total, which feeds the Today / Week / Month / Total counters.
-  Waits 2 minutes after the LAST change (every new change restarts the wait), so stepping through
-  the date and time picker counts once. Changes made by automations (the phone answers) have no user
-  and are ignored here, they already count themselves. The counters count at the moment this runs,
+  one bromine addition to counter.spa_bromine_additions_total, which feeds the Today / Week / Month
+  / Total bromine counters. Waits 2 minutes after the LAST change (every new change restarts the
+  wait), so stepping through the date and time picker counts once. The phone Yes answer in 'Spa -
+  Bromine reminder' has no user here and counts itself. The counters count at the moment this runs,
   so a date from an earlier day is still counted as now. Created 2026-11-16. Also writes the entered
-  date and time to calendar.spa_log.
+  date and time to calendar.spa_log. Revised 2026-11-26 (owner): no longer increments the counter
+  itself; the entry in the log is counted by Spa - Spa Log updates the Last dates (so a deleted log
+  entry is taken off too).
 triggers:
   - trigger: state
     entity_id: input_datetime.spa_last_bromine
@@ -24,9 +26,6 @@ actions:
   - delay:
       minutes: 2
     note: Wait for the last change of the date and time picker.
-  - action: counter.increment
-    target:
-      entity_id: counter.spa_bromine_additions_total
   - action: calendar.create_event
     target:
       entity_id: calendar.spa_log

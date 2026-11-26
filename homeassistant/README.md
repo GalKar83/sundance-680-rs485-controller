@@ -130,8 +130,8 @@ Contents
 | Soaking Time Total → `sensor.sundance_spa_soaking_time_total` | `{{ states('input_number.spa_soaking_minutes_total') \| float(0) }}` | min / duration / total_increasing |
 | Maintenance Time Total → `sensor.sundance_spa_maintenance_time_total` | `{{ states('input_number.spa_maintenance_minutes_total') \| float(0) }}` | min / duration / total_increasing |
 | Soaking Count Total → `sensor.sundance_spa_soaking_count_total` | `{{ states('counter.spa_soaking_sessions_total') \| int(0) }}` | – / – / total_increasing |
-| Shock Count Total → `sensor.sundance_spa_shock_count_total` | `{{ states('counter.spa_shock_total') \| int(0) }}` | – / – / total_increasing |
-| Bromine Count Total → `sensor.sundance_spa_bromine_count_total` | `{{ states('counter.spa_bromine_additions_total') \| int(0) }}` | – / – / total_increasing |
+| Shock Count Total → `sensor.sundance_spa_shock_count_total` | `{{ states('counter.spa_shock_total') \| int(0) }}` | – / – / total |
+| Bromine Count Total → `sensor.sundance_spa_bromine_count_total` | `{{ states('counter.spa_bromine_additions_total') \| int(0) }}` | – / – / total |
 | Last Soak, Last Shock, Last Rinse Filter → `sensor.sundance_spa_last_…` | `{% set d = states('input_datetime.last_soak') %}{{ as_datetime(d).strftime('%d/%m/%Y %H:%M') if d >= '2000' else none }}` | text |
 | Last Replacement Filter / ClearRay Bulb / Water Date → `sensor.sundance_spa_last_replacement_…_date` | same with `'%d/%m/%Y'` on `input_datetime.last_replacement_…_date` | text |
 
@@ -188,9 +188,13 @@ drop does not lose time.
 | Heater Count Today | `binary_sensor.sundance_spa_heater`, on | count | Heater Count Week / Month |
 | ClearRay Bulb Time Today | `sensor.sundance_spa_clearray_bulb`, `On` | time | ClearRay Bulb Time Week / Month |
 
-Soaking / Shock meters are utility meters on the totals above, with *periodically
-resetting* off: Soaking Time Today / Week / Month, Soaking Count Today / Week / Month, and
-Shock Count Today / Week / Month, and Bromine Count Today / Week / Month (on `sensor.sundance_spa_bromine_count_total`).
+Soaking meters are utility meters on the totals above, with *periodically resetting* off: Soaking Time
+Today / Week / Month and Soaking Count Today / Week / Month. **Shock and Bromine are counted from the Spa Log**:
+Shock / Bromine Count Today / Week (from Sunday) / Month are YAML template sensors in
+`helpers/spa_log_recent_template.yaml`, counted from the entries of the whole calendar, and `counter.spa_shock_total` /
+`counter.spa_bromine_additions_total` are set to the number of entries by `spa_log_updates_the_last_dates` (their only
+writer; the Total sensors have state class `total`, so they may go down). An entry added by hand in the calendar
+counts, a deleted one is taken off, an entry for an earlier day counts on that day.
 
 Meter cycles:
 
@@ -293,7 +297,7 @@ The chain from power to energy:
 | `Spa - Filter rinse reminder` | 08:00, from 30 calendar days (slider) after the last rinse | Done / Not yet |
 | `spa_count_manual_shock_date` / `spa_count_manual_bromine_date` | a date typed by hand into *Last Shock* / *Last Bromine* adds one to the Shock / bromine count and is logged to `calendar.spa_log` | waits 2 minutes after the last change (restart mode), so the date and time picker counts once; changes made by automations have no user and are ignored |
 | `script.spa_add_chemicals` | tapping *Last Chemicals* opens it: pick pH+ / pH- / Alkalinity+ / Other (typed) and the time (empty = now); logs it like the phone answer and moves Last Chemicals and the stick test date | the manual way to record a chemical |
-| `spa_log_updates_the_last_dates` | an entry in the Spa Log newer than the matching Last date (added or moved by hand in the calendar) moves that date forward: Soak (end; old one to Previous Soak), Shock, Bromine, Stick test, Chemicals (with its name), Filter rinse, Filter / ClearRay bulb / Water replaced | never moves a date back; counters unchanged; reads `sensor.spa_log_recent` |
+| `spa_log_updates_the_last_dates` | an entry in the Spa Log newer than the matching Last date (added or moved by hand in the calendar) moves that date forward: Soak (end; old one to Previous Soak), Shock, Bromine, Stick test, Chemicals (with its name), Filter rinse, Filter / ClearRay bulb / Water replaced | never moves a date back; also sets the Shock / Bromine counters to the number of entries in the log (added by hand: counts; deleted: taken off); reads `sensor.spa_log_recent` |
 | `spa_log_manual_stick_test_date` | a date typed by hand into *Last Stick Test* is logged to `calendar.spa_log` as *Stick test* | 2-minute wait after the last change, restart mode; automation changes are ignored |
 | `spa_log_rinse_and_replacement_dates` | one `calendar.spa_log` event for each filter rinse and each real filter / ClearRay bulb / water replacement | follows the four dates, which are only set by an answer or by hand, never by a counter alone; 2-minute wait, an unset 1970 date is ignored |
 

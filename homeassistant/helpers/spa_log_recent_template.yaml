@@ -1,9 +1,13 @@
-# Spa Log list for narrow screens (phones). YAML only (a trigger-based template with an action cannot be made in the UI):
-# paste the template: block into configuration.yaml, or use the package (packages/sundance_spa.yaml), which includes it.
+# Spa Log: the recent entries for the phone list, and the Shock / Bromine counts. YAML only (a trigger-based
+# template with actions cannot be made in the UI): paste the template: block into configuration.yaml, or use the
+# package (packages/sundance_spa.yaml), which includes it.
 # The calendar card colours by calendar, not by event, and its month grid shows only dots on a phone.
-# This sensor copies the recent events of calendar.spa_log (last 120 days, newest first, at most 80)
+# sensor.spa_log_recent copies the recent events of calendar.spa_log (last 120 days, newest first, at most 80)
 # into an attribute; the Spa Log page renders them as a list with each action's own icon and colour.
-# Needs the Local Calendar named "Spa Log". Refreshed every 2 minutes.
+# The Shock / Bromine counts (total, today, this week from Sunday, this month) are counted from the entries of
+# the whole calendar, so an entry added, moved or deleted by hand in the calendar counts right away; the
+# counters counter.spa_shock_total / counter.spa_bromine_additions_total follow the totals
+# (Spa - Spa Log updates the Last dates). Needs the Local Calendar named "Spa Log". Refreshed every 2 minutes.
 template:
   - triggers:
       - trigger: homeassistant
@@ -21,6 +25,33 @@ template:
           end_date_time: "{{ (now() + timedelta(days=1)).isoformat() }}"
         response_variable: r
         continue_on_error: true
+      - action: calendar.get_events
+        target:
+          entity_id: calendar.spa_log
+        data:
+          start_date_time: "{{ (now() - timedelta(days=3650)).isoformat() }}"
+          end_date_time: "{{ (now() + timedelta(days=1)).isoformat() }}"
+        response_variable: full
+        continue_on_error: true
+      - variables:
+          ok: "{{ full is defined and 'calendar.spa_log' in full }}"
+          counts: >-
+            {%- set ev = full['calendar.spa_log'].events if ok else [] -%}
+            {%- set today = now().date() -%}
+            {%- set week = today - timedelta(days=(today.weekday() + 1) % 7) -%}
+            {%- set ns = namespace(o={}) -%}
+            {%- for name in ['Shock', 'Bromine'] -%}
+            {%- set c = namespace(t=0, d=0, w=0, m=0) -%}
+            {%- for e in ev if e.summary == name -%}
+            {%- set dt = as_local(as_datetime(e.start | string)).date() -%}
+            {%- set c.t = c.t + 1 -%}
+            {%- if dt == today %}{% set c.d = c.d + 1 %}{% endif -%}
+            {%- if dt >= week %}{% set c.w = c.w + 1 %}{% endif -%}
+            {%- if dt.year == today.year and dt.month == today.month %}{% set c.m = c.m + 1 %}{% endif -%}
+            {%- endfor -%}
+            {%- set ns.o = dict(ns.o, **{name: {'total': c.t, 'today': c.d, 'week': c.w, 'month': c.m}}) -%}
+            {%- endfor -%}
+            {{ ns.o }}
     sensor:
       - name: Spa Log Recent
         unique_id: spa_log_recent
@@ -30,3 +61,40 @@ template:
           events: >-
             {%- set ev = (r or {}).get('calendar.spa_log', {}).get('events', []) -%}
             {{ (ev | sort(attribute='start', reverse=true))[:80] }}
+          counts: "{{ counts if ok else none }}"
+      - name: Shock Count Today
+        unique_id: spa_log_shock_count_today
+        default_entity_id: sensor.sundance_spa_shock_count_today
+        icon: mdi:flask-outline
+        availability: "{{ ok }}"
+        state: "{{ counts.Shock.today }}"
+      - name: Shock Count Week
+        unique_id: spa_log_shock_count_week
+        default_entity_id: sensor.sundance_spa_shock_count_week
+        icon: mdi:flask-outline
+        availability: "{{ ok }}"
+        state: "{{ counts.Shock.week }}"
+      - name: Shock Count Month
+        unique_id: spa_log_shock_count_month
+        default_entity_id: sensor.sundance_spa_shock_count_month
+        icon: mdi:flask-outline
+        availability: "{{ ok }}"
+        state: "{{ counts.Shock.month }}"
+      - name: Bromine Count Today
+        unique_id: spa_log_bromine_count_today
+        default_entity_id: sensor.sundance_spa_bromine_count_today
+        icon: mdi:bottle-tonic-plus
+        availability: "{{ ok }}"
+        state: "{{ counts.Bromine.today }}"
+      - name: Bromine Count Week
+        unique_id: spa_log_bromine_count_week
+        default_entity_id: sensor.sundance_spa_bromine_count_week
+        icon: mdi:bottle-tonic-plus
+        availability: "{{ ok }}"
+        state: "{{ counts.Bromine.week }}"
+      - name: Bromine Count Month
+        unique_id: spa_log_bromine_count_month
+        default_entity_id: sensor.sundance_spa_bromine_count_month
+        icon: mdi:bottle-tonic-plus
+        availability: "{{ ok }}"
+        state: "{{ counts.Bromine.month }}"

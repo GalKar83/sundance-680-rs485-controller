@@ -4,10 +4,13 @@ description: >-
   minutes) is newer than the matching Last date on the Hot Tub page, moves that date forward: Soak
   (its end; the old Last Soak becomes Previous Soak), Shock, Bromine, Stick test, Chemicals: <name>
   (also the name), Filter rinse, Filter / ClearRay bulb / Water replaced (date only). So an entry
-  added or moved later by hand in the calendar shows on the tiles. A date never moves back, and the
-  counters are not changed (only the phone answers and dates typed into the tiles count). Entries
-  written by the automations themselves equal their dates, so nothing happens for them. Created
-  2026-11-26 (owner).
+  added or moved later by hand in the calendar shows on the tiles. A date never moves back. The
+  Shock and Bromine counters (counter.spa_shock_total, counter.spa_bromine_additions_total) are set
+  to the number of Shock / Bromine entries in the whole calendar, so an entry added by hand counts
+  and a deleted one is taken off; this automation is their only writer (the phone answers and the
+  tile dates only write the log). Revised 2026-11-26 (owner): counting from the log, including
+  deletions. Entries written by the automations themselves equal their dates, so nothing happens for
+  them. Created 2026-11-26 (owner).
 triggers:
   - trigger: state
     entity_id: sensor.spa_log_recent
@@ -114,5 +117,32 @@ actions:
                     entity_id: '{{ repeat.item.e }}'
                   data:
                     timestamp: '{{ t }}'
+  - if:
+      - condition: template
+        value_template: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+    then:
+      - variables:
+          cnt: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') }}'
+      - if:
+          - condition: template
+            value_template: '{{ cnt.Shock.total != states(''counter.spa_shock_total'') | int(-1) }}'
+        then:
+          - action: counter.set_value
+            target:
+              entity_id: counter.spa_shock_total
+            data:
+              value: '{{ cnt.Shock.total }}'
+      - if:
+          - condition: template
+            value_template: '{{ cnt.Bromine.total != states(''counter.spa_bromine_additions_total'') | int(-1) }}'
+        then:
+          - action: counter.set_value
+            target:
+              entity_id: counter.spa_bromine_additions_total
+            data:
+              value: '{{ cnt.Bromine.total }}'
+    alias: >-
+      The Shock and Bromine counters follow the number of entries in the log (the only writer of
+      these counters).
 mode: queued
 max: 3

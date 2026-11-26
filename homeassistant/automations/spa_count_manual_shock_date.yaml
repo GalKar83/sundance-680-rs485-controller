@@ -7,7 +7,9 @@ description: >-
   Maintenance question) have no user and are ignored here, they already count themselves. The
   counters count at the moment this runs, so a date from an earlier day is still counted as now.
   Also writes Shock with the entered date and time to calendar.spa_log. Created 2026-11-16 as 'Count
-  manual maintenance date'. Revised 2026-11-26 (owner): Maintenance renamed to Shock.
+  manual maintenance date'. Revised 2026-11-26 (owner): Maintenance renamed to Shock. Revised
+  2026-11-26 (owner): no longer increments the counter itself; the entry in the log is counted by
+  Spa - Spa Log updates the Last dates (so a deleted log entry is taken off too).
 triggers:
   - trigger: state
     entity_id: input_datetime.last_shock
@@ -25,9 +27,6 @@ actions:
   - delay:
       minutes: 2
     note: Wait for the last change of the date and time picker.
-  - action: counter.increment
-    target:
-      entity_id: counter.spa_shock_total
   - action: calendar.create_event
     target:
       entity_id: calendar.spa_log

@@ -491,46 +491,6 @@ utility_meter:
     cycle: monthly
     periodically_resetting: false
     always_available: true
-  sundance_spa_shock_count_today:
-    name: Spa Shock Count Today
-    source: sensor.sundance_spa_shock_count_total
-    cycle: daily
-    periodically_resetting: false
-    always_available: true
-  sundance_spa_shock_count_week:
-    name: Spa Shock Count Week
-    source: sensor.sundance_spa_shock_count_total
-    cycle: weekly
-    offset:
-      days: 6
-    periodically_resetting: false
-    always_available: true
-  sundance_spa_shock_count_month:
-    name: Spa Shock Count Month
-    source: sensor.sundance_spa_shock_count_total
-    cycle: monthly
-    periodically_resetting: false
-    always_available: true
-  sundance_spa_bromine_count_today:
-    name: Spa Bromine Count Today
-    source: sensor.sundance_spa_bromine_count_total
-    cycle: daily
-    periodically_resetting: false
-    always_available: true
-  sundance_spa_bromine_count_week:
-    name: Spa Bromine Count Week
-    source: sensor.sundance_spa_bromine_count_total
-    cycle: weekly
-    offset:
-      days: 6
-    periodically_resetting: false
-    always_available: true
-  sundance_spa_bromine_count_month:
-    name: Spa Bromine Count Month
-    source: sensor.sundance_spa_bromine_count_total
-    cycle: monthly
-    periodically_resetting: false
-    always_available: true
   sundance_spa_pumps_time_week:
     name: Sundance Spa Pump Run Time Week
     source: sensor.sundance_spa_pumps_total_time
@@ -688,13 +648,13 @@ template:
       - name: Spa Shock Count Total
         unique_id: sundance_spa_spa_shock_count_total
         state: '{{ states(''counter.spa_shock_total'') | int(0) }}'
-        state_class: total_increasing
+        state_class: total
         availability: '{{ has_value(''counter.spa_shock_total'') }}'
         default_entity_id: sensor.sundance_spa_shock_count_total
       - name: Spa Bromine Count Total
         unique_id: sundance_spa_spa_bromine_count_total
         state: '{{ states(''counter.spa_bromine_additions_total'') | int(0) }}'
-        state_class: total_increasing
+        state_class: total
         availability: '{{ has_value(''counter.spa_bromine_additions_total'') }}'
         default_entity_id: sensor.sundance_spa_bromine_count_total
       - name: Filter Last Replacement
@@ -855,6 +815,26 @@ template:
           end_date_time: '{{ (now() + timedelta(days=1)).isoformat() }}'
         response_variable: r
         continue_on_error: true
+      - action: calendar.get_events
+        target:
+          entity_id: calendar.spa_log
+        data:
+          start_date_time: '{{ (now() - timedelta(days=3650)).isoformat() }}'
+          end_date_time: '{{ (now() + timedelta(days=1)).isoformat() }}'
+        response_variable: full
+        continue_on_error: true
+      - variables:
+          ok: '{{ full is defined and ''calendar.spa_log'' in full }}'
+          counts: >-
+            {%- set ev = full['calendar.spa_log'].events if ok else [] -%} {%- set today =
+            now().date() -%} {%- set week = today - timedelta(days=(today.weekday() + 1) % 7) -%}
+            {%- set ns = namespace(o={}) -%} {%- for name in ['Shock', 'Bromine'] -%} {%- set c =
+            namespace(t=0, d=0, w=0, m=0) -%} {%- for e in ev if e.summary == name -%} {%- set dt =
+            as_local(as_datetime(e.start | string)).date() -%} {%- set c.t = c.t + 1 -%} {%- if dt
+            == today %}{% set c.d = c.d + 1 %}{% endif -%} {%- if dt >= week %}{% set c.w = c.w + 1
+            %}{% endif -%} {%- if dt.year == today.year and dt.month == today.month %}{% set c.m =
+            c.m + 1 %}{% endif -%} {%- endfor -%} {%- set ns.o = dict(ns.o, **{name: {'total': c.t,
+            'today': c.d, 'week': c.w, 'month': c.m}}) -%} {%- endfor -%} {{ ns.o }}
     sensor:
       - name: Spa Log Recent
         unique_id: spa_log_recent
@@ -864,6 +844,43 @@ template:
           events: >-
             {%- set ev = (r or {}).get('calendar.spa_log', {}).get('events', []) -%} {{ (ev |
             sort(attribute='start', reverse=true))[:80] }}
+          counts: '{{ counts if ok else none }}'
+      - name: Shock Count Today
+        unique_id: spa_log_shock_count_today
+        default_entity_id: sensor.sundance_spa_shock_count_today
+        icon: mdi:flask-outline
+        availability: '{{ ok }}'
+        state: '{{ counts.Shock.today }}'
+      - name: Shock Count Week
+        unique_id: spa_log_shock_count_week
+        default_entity_id: sensor.sundance_spa_shock_count_week
+        icon: mdi:flask-outline
+        availability: '{{ ok }}'
+        state: '{{ counts.Shock.week }}'
+      - name: Shock Count Month
+        unique_id: spa_log_shock_count_month
+        default_entity_id: sensor.sundance_spa_shock_count_month
+        icon: mdi:flask-outline
+        availability: '{{ ok }}'
+        state: '{{ counts.Shock.month }}'
+      - name: Bromine Count Today
+        unique_id: spa_log_bromine_count_today
+        default_entity_id: sensor.sundance_spa_bromine_count_today
+        icon: mdi:bottle-tonic-plus
+        availability: '{{ ok }}'
+        state: '{{ counts.Bromine.today }}'
+      - name: Bromine Count Week
+        unique_id: spa_log_bromine_count_week
+        default_entity_id: sensor.sundance_spa_bromine_count_week
+        icon: mdi:bottle-tonic-plus
+        availability: '{{ ok }}'
+        state: '{{ counts.Bromine.week }}'
+      - name: Bromine Count Month
+        unique_id: spa_log_bromine_count_month
+        default_entity_id: sensor.sundance_spa_bromine_count_month
+        icon: mdi:bottle-tonic-plus
+        availability: '{{ ok }}'
+        state: '{{ counts.Bromine.month }}'
 automation:
   - id: sundance_spa_spa_after_a_service_lock_filter_rinsed
     alias: 'Spa - After a Service Lock: filter rinsed?'
@@ -1439,6 +1456,7 @@ automation:
       maintenance is also written to calendar.spa_log. Revised 2026-11-26 (owner): maintenance split
       into Shock and chemicals (Maintenance renamed to Shock: input_datetime.last_shock,
       counter.spa_shock_total). Revised 2026-11-26 (owner): soaks are written to the Spa Log too.
+      Revised 2026-11-26: the Shock count follows the Spa Log (no own increment).
     triggers:
       - trigger: state
         entity_id: binary_sensor.sundance_spa_in_use
@@ -1760,9 +1778,6 @@ automation:
                       - condition: template
                         value_template: '{{ kind == ''SHOCK'' }}'
                     sequence:
-                      - action: counter.increment
-                        target:
-                          entity_id: counter.spa_shock_total
                       - action: calendar.create_event
                         target:
                           entity_id: calendar.spa_log
@@ -1840,13 +1855,14 @@ automation:
       Every morning at 08:00, if bromine was last added the number of days set on the Hot Tub
       Settings page (input_number.spa_reminder_bromine_days, default 4) or more calendar days ago
       (input_datetime.spa_last_bromine, or never), asks the phone 'Added bromine?' with Yes / No.
-      Yes sets the date and time to now, so the next question comes that many days later, and adds
-      one to the bromine counter (counter.spa_bromine_additions_total). No, or no answer: asked
-      again the next morning at 08:00. The answer is its own trigger, so it still works after an HA
-      restart. The date can also be set by hand from the Hot Tub page (counted by 'Spa - Count
-      manual bromine date'). Created 2026-11-05. Revised 2026-11-16: Yes also counts. Yes also
-      writes the addition to calendar.spa_log. Revised 2026-11-26 (owner): days from the slider
-      instead of a fixed 4.
+      Yes sets the date and time to now, so the next question comes that many days later, and writes
+      Bromine to calendar.spa_log, which the bromine counter (counter.spa_bromine_additions_total)
+      follows. No, or no answer: asked again the next morning at 08:00. The answer is its own
+      trigger, so it still works after an HA restart. The date can also be set by hand from the Hot
+      Tub page (counted by 'Spa - Count manual bromine date'). Created 2026-11-05. Revised
+      2026-11-16: Yes also counts. Yes also writes the addition to calendar.spa_log. Revised
+      2026-11-26 (owner): days from the slider instead of a fixed 4. Revised 2026-11-26: the count
+      follows the log (no own increment).
     triggers:
       - trigger: time
         at: '08:00:00'
@@ -1900,9 +1916,6 @@ automation:
               - condition: trigger
                 id: 'yes'
             sequence:
-              - action: counter.increment
-                target:
-                  entity_id: counter.spa_bromine_additions_total
               - action: input_datetime.set_datetime
                 target:
                   entity_id: input_datetime.spa_last_bromine
@@ -1936,12 +1949,14 @@ automation:
     alias: Spa - Count manual bromine date
     description: >-
       When Spa Last Bromine (input_datetime.spa_last_bromine) is set by hand from the dashboard,
-      adds one to counter.spa_bromine_additions_total, which feeds the Today / Week / Month / Total
-      counters. Waits 2 minutes after the LAST change (every new change restarts the wait), so
-      stepping through the date and time picker counts once. Changes made by automations (the phone
-      answers) have no user and are ignored here, they already count themselves. The counters count
-      at the moment this runs, so a date from an earlier day is still counted as now. Created
-      2026-11-16. Also writes the entered date and time to calendar.spa_log.
+      adds one bromine addition to counter.spa_bromine_additions_total, which feeds the Today / Week
+      / Month / Total bromine counters. Waits 2 minutes after the LAST change (every new change
+      restarts the wait), so stepping through the date and time picker counts once. The phone Yes
+      answer in 'Spa - Bromine reminder' has no user here and counts itself. The counters count at
+      the moment this runs, so a date from an earlier day is still counted as now. Created
+      2026-11-16. Also writes the entered date and time to calendar.spa_log. Revised 2026-11-26
+      (owner): no longer increments the counter itself; the entry in the log is counted by Spa - Spa
+      Log updates the Last dates (so a deleted log entry is taken off too).
     triggers:
       - trigger: state
         entity_id: input_datetime.spa_last_bromine
@@ -1959,9 +1974,6 @@ automation:
       - delay:
           minutes: 2
         note: Wait for the last change of the date and time picker.
-      - action: counter.increment
-        target:
-          entity_id: counter.spa_bromine_additions_total
       - action: calendar.create_event
         target:
           entity_id: calendar.spa_log
@@ -1984,7 +1996,9 @@ automation:
       count themselves. The counters count at the moment this runs, so a date from an earlier day is
       still counted as now. Also writes Shock with the entered date and time to calendar.spa_log.
       Created 2026-11-16 as 'Count manual maintenance date'. Revised 2026-11-26 (owner): Maintenance
-      renamed to Shock.
+      renamed to Shock. Revised 2026-11-26 (owner): no longer increments the counter itself; the
+      entry in the log is counted by Spa - Spa Log updates the Last dates (so a deleted log entry is
+      taken off too).
     triggers:
       - trigger: state
         entity_id: input_datetime.last_shock
@@ -2002,9 +2016,6 @@ automation:
       - delay:
           minutes: 2
         note: Wait for the last change of the date and time picker.
-      - action: counter.increment
-        target:
-          entity_id: counter.spa_shock_total
       - action: calendar.create_event
         target:
           entity_id: calendar.spa_log
@@ -2868,9 +2879,13 @@ automation:
       Soak (its end; the old Last Soak becomes Previous Soak), Shock, Bromine, Stick test,
       Chemicals: <name> (also the name), Filter rinse, Filter / ClearRay bulb / Water replaced (date
       only). So an entry added or moved later by hand in the calendar shows on the tiles. A date
-      never moves back, and the counters are not changed (only the phone answers and dates typed
-      into the tiles count). Entries written by the automations themselves equal their dates, so
-      nothing happens for them. Created 2026-11-26 (owner).
+      never moves back. The Shock and Bromine counters (counter.spa_shock_total,
+      counter.spa_bromine_additions_total) are set to the number of Shock / Bromine entries in the
+      whole calendar, so an entry added by hand counts and a deleted one is taken off; this
+      automation is their only writer (the phone answers and the tile dates only write the log).
+      Revised 2026-11-26 (owner): counting from the log, including deletions. Entries written by the
+      automations themselves equal their dates, so nothing happens for them. Created 2026-11-26
+      (owner).
     triggers:
       - trigger: state
         entity_id: sensor.spa_log_recent
@@ -2980,6 +2995,33 @@ automation:
                         entity_id: '{{ repeat.item.e }}'
                       data:
                         timestamp: '{{ t }}'
+      - if:
+          - condition: template
+            value_template: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+        then:
+          - variables:
+              cnt: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') }}'
+          - if:
+              - condition: template
+                value_template: '{{ cnt.Shock.total != states(''counter.spa_shock_total'') | int(-1) }}'
+            then:
+              - action: counter.set_value
+                target:
+                  entity_id: counter.spa_shock_total
+                data:
+                  value: '{{ cnt.Shock.total }}'
+          - if:
+              - condition: template
+                value_template: '{{ cnt.Bromine.total != states(''counter.spa_bromine_additions_total'') | int(-1) }}'
+            then:
+              - action: counter.set_value
+                target:
+                  entity_id: counter.spa_bromine_additions_total
+                data:
+                  value: '{{ cnt.Bromine.total }}'
+        alias: >-
+          The Shock and Bromine counters follow the number of entries in the log (the only writer of
+          these counters).
     mode: queued
     max: 3
   - id: sundance_spa_spa_plan_form_when_stays_in_the_future
@@ -3759,12 +3801,13 @@ automation:
       8: that many or more calendar days since input_datetime.last_shock), asks the phone every
       morning at 08:00 until it is done. Done sets the date and time to now; a Shock recorded by
       'Spa - Ask: Soaking or Maintenance' moves the date as well and clears the question. Not yet,
-      or no answer: asked again the next morning. Done also adds one to the Shock count
-      (counter.spa_shock_total) and writes Shock to calendar.spa_log; maintenance time counts only
+      or no answer: asked again the next morning. Done also writes Shock to calendar.spa_log, which
+      the Shock count follows (Spa - Spa Log updates the Last dates); maintenance time counts only
       real pump sessions. Answers are their own triggers, so they still work after an HA restart.
       Created 2026-11-05 as the Maintenance reminder. Revised 2026-11-16: Done also writes to
       calendar.spa_log. Revised 2026-11-26 (owner): renamed Shock (what maintenance meant), days
-      from the slider instead of a fixed 8.
+      from the slider instead of a fixed 8. Revised 2026-11-26: the count follows the log (no own
+      increment).
     triggers:
       - trigger: time
         at: '08:00:00'
@@ -3820,12 +3863,6 @@ automation:
               - condition: trigger
                 id: done
             sequence:
-              - action: counter.increment
-                target:
-                  entity_id: counter.spa_shock_total
-                note: >-
-                  Counts in the Today / Week / Month / Total Shock counters; maintenance time stays
-                  with real pump sessions.
               - action: input_datetime.set_datetime
                 target:
                   entity_id: input_datetime.last_shock

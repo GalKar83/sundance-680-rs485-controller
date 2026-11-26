@@ -3,12 +3,13 @@ description: >-
   Every morning at 08:00, if bromine was last added the number of days set on the Hot Tub Settings
   page (input_number.spa_reminder_bromine_days, default 4) or more calendar days ago
   (input_datetime.spa_last_bromine, or never), asks the phone 'Added bromine?' with Yes / No. Yes
-  sets the date and time to now, so the next question comes that many days later, and adds one to
-  the bromine counter (counter.spa_bromine_additions_total). No, or no answer: asked again the next
-  morning at 08:00. The answer is its own trigger, so it still works after an HA restart. The date
-  can also be set by hand from the Hot Tub page (counted by 'Spa - Count manual bromine date').
-  Created 2026-11-05. Revised 2026-11-16: Yes also counts. Yes also writes the addition to
-  calendar.spa_log. Revised 2026-11-26 (owner): days from the slider instead of a fixed 4.
+  sets the date and time to now, so the next question comes that many days later, and writes Bromine
+  to calendar.spa_log, which the bromine counter (counter.spa_bromine_additions_total) follows. No,
+  or no answer: asked again the next morning at 08:00. The answer is its own trigger, so it still
+  works after an HA restart. The date can also be set by hand from the Hot Tub page (counted by 'Spa
+  - Count manual bromine date'). Created 2026-11-05. Revised 2026-11-16: Yes also counts. Yes also
+  writes the addition to calendar.spa_log. Revised 2026-11-26 (owner): days from the slider instead
+  of a fixed 4. Revised 2026-11-26: the count follows the log (no own increment).
 triggers:
   - trigger: time
     at: '08:00:00'
@@ -61,9 +62,6 @@ actions:
           - condition: trigger
             id: 'yes'
         sequence:
-          - action: counter.increment
-            target:
-              entity_id: counter.spa_bromine_additions_total
           - action: input_datetime.set_datetime
             target:
               entity_id: input_datetime.spa_last_bromine

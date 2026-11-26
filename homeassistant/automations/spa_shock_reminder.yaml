@@ -4,11 +4,12 @@ description: >-
   that many or more calendar days since input_datetime.last_shock), asks the phone every morning at
   08:00 until it is done. Done sets the date and time to now; a Shock recorded by 'Spa - Ask:
   Soaking or Maintenance' moves the date as well and clears the question. Not yet, or no answer:
-  asked again the next morning. Done also adds one to the Shock count (counter.spa_shock_total) and
-  writes Shock to calendar.spa_log; maintenance time counts only real pump sessions. Answers are
-  their own triggers, so they still work after an HA restart. Created 2026-11-05 as the Maintenance
-  reminder. Revised 2026-11-16: Done also writes to calendar.spa_log. Revised 2026-11-26 (owner):
-  renamed Shock (what maintenance meant), days from the slider instead of a fixed 8.
+  asked again the next morning. Done also writes Shock to calendar.spa_log, which the Shock count
+  follows (Spa - Spa Log updates the Last dates); maintenance time counts only real pump sessions.
+  Answers are their own triggers, so they still work after an HA restart. Created 2026-11-05 as the
+  Maintenance reminder. Revised 2026-11-16: Done also writes to calendar.spa_log. Revised 2026-11-26
+  (owner): renamed Shock (what maintenance meant), days from the slider instead of a fixed 8.
+  Revised 2026-11-26: the count follows the log (no own increment).
 triggers:
   - trigger: time
     at: '08:00:00'
@@ -64,12 +65,6 @@ actions:
           - condition: trigger
             id: done
         sequence:
-          - action: counter.increment
-            target:
-              entity_id: counter.spa_shock_total
-            note: >-
-              Counts in the Today / Week / Month / Total Shock counters; maintenance time stays with
-              real pump sessions.
           - action: input_datetime.set_datetime
             target:
               entity_id: input_datetime.last_shock

@@ -28,7 +28,7 @@ description: >-
   helpers). Revised 2026-11-16: a recorded maintenance is also written to calendar.spa_log. Revised
   2026-11-26 (owner): maintenance split into Shock and chemicals (Maintenance renamed to Shock:
   input_datetime.last_shock, counter.spa_shock_total). Revised 2026-11-26 (owner): soaks are written
-  to the Spa Log too.
+  to the Spa Log too. Revised 2026-11-26: the Shock count follows the Spa Log (no own increment).
 triggers:
   - trigger: state
     entity_id: binary_sensor.sundance_spa_in_use
@@ -344,9 +344,6 @@ actions:
                   - condition: template
                     value_template: '{{ kind == ''SHOCK'' }}'
                 sequence:
-                  - action: counter.increment
-                    target:
-                      entity_id: counter.spa_shock_total
                   - action: calendar.create_event
                     target:
                       entity_id: calendar.spa_log
