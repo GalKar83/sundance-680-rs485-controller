@@ -214,9 +214,10 @@ for the component; it is the owner's complete setup.
 
 **Recommendations from this build:**
 
-- **Use an external antenna.** The spa stands outdoors, so the Wi-Fi signal is weak — about −75 to
-  −88 dBm here even with an external antenna. This build uses an ESP32-WROOM-32UE, which has a U.FL
-  connector instead of a PCB antenna; the antenna is bought separately and connected by its lead.
+- **Use an external antenna** (recommended). The ESP32 sits closed in a box inside the spa cabinet, and
+  the spa itself is often not close to a Wi-Fi access point, so an external antenna gives the link the
+  best chance. This build uses an ESP32-WROOM-32UE, which has a U.FL connector instead
+  of a PCB antenna; the antenna is bought separately and connected by its lead.
 - **Get a Micro-Fit cable longer than 60 cm** (1–1.5 m). 60 cm ties the box to the controller and
   limits where it — and its antenna — can be placed.
 
