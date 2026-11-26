@@ -13,6 +13,16 @@ sections:
         heading: Spa Log
         heading_style: title
         icon: mdi:notebook-outline
+        badges:
+          - type: button
+            icon: mdi:pencil
+            text: Edit
+            tap_action:
+              action: navigate
+              navigation_path: /home-control/hot-tub-log-edit
+            visibility:
+              - condition: screen
+                media_query: '(max-width: 767px)'
       - type: markdown
         content: >-
           {%- set ev = state_attr('sensor.spa_log_recent', 'events') or [] -%}{%- set st = {'soak':

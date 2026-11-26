@@ -1,0 +1,118 @@
+alias: Spa - Spa Log updates the Last dates
+description: >-
+  When an entry in the Spa Log calendar (read through sensor.spa_log_recent, refreshed every 2
+  minutes) is newer than the matching Last date on the Hot Tub page, moves that date forward: Soak
+  (its end; the old Last Soak becomes Previous Soak), Shock, Bromine, Stick test, Chemicals: <name>
+  (also the name), Filter rinse, Filter / ClearRay bulb / Water replaced (date only). So an entry
+  added or moved later by hand in the calendar shows on the tiles. A date never moves back, and the
+  counters are not changed (only the phone answers and dates typed into the tiles count). Entries
+  written by the automations themselves equal their dates, so nothing happens for them. Created
+  2026-11-26 (owner).
+triggers:
+  - trigger: state
+    entity_id: sensor.spa_log_recent
+conditions:
+  - condition: template
+    value_template: >-
+      {{ state_attr('sensor.spa_log_recent', 'events') is iterable and
+      state_attr('sensor.spa_log_recent', 'events') is not string }}
+actions:
+  - variables:
+      latest: >-
+        {%- set ns = namespace(m={}) -%}{%- for e in state_attr('sensor.spa_log_recent', 'events')
+        or [] -%}{%- set n = e.summary | string -%}{%- set k = ('soak' if n.startswith('Soak') else
+        'shock' if n == 'Shock' else 'chem' if n.startswith('Chemicals') else 'bromine' if n ==
+        'Bromine' else 'stick' if n == 'Stick test' else 'rinse' if n == 'Filter rinse' else
+        'filter' if n == 'Filter replaced' else 'clearray' if n == 'ClearRay bulb replaced' else
+        'water' if n == 'Water replaced' else '') -%}{%- if k -%}{%- set s = (e.end if k == 'soak'
+        else e.start) | string -%}{%- set t = as_timestamp(s if 'T' in s else s ~ ' 00:00:00', 0) |
+        int -%}{%- if t > (ns.m.get(k, [0])[0]) -%}{%- set ns.m = dict(ns.m, **{k: [t, n]}) -%}{%-
+        endif -%}{%- endif -%}{%- endfor -%}{{ ns.m }}
+  - repeat:
+      for_each:
+        - k: soak
+          e: input_datetime.last_soak
+          kind: soak
+        - k: shock
+          e: input_datetime.last_shock
+          kind: time
+        - k: bromine
+          e: input_datetime.spa_last_bromine
+          kind: time
+        - k: stick
+          e: input_datetime.spa_last_stick_test
+          kind: time
+        - k: chem
+          e: input_datetime.spa_last_chemicals
+          kind: chem
+        - k: rinse
+          e: input_datetime.last_rinse_filter
+          kind: time
+        - k: filter
+          e: input_datetime.last_replacement_filter_date
+          kind: date
+        - k: clearray
+          e: input_datetime.last_replacement_clearray_bulb_date
+          kind: date
+        - k: water
+          e: input_datetime.last_replacement_water_date
+          kind: date
+      sequence:
+        - variables:
+            t: '{{ latest.get(repeat.item.k, [0, ''''])[0] | int }}'
+            name: '{{ latest.get(repeat.item.k, [0, ''''])[1] }}'
+            cur: '{{ state_attr(repeat.item.e, ''timestamp'') | int(0) }}'
+        - if:
+            - condition: template
+              value_template: '{{ t > 172800 and t > cur + 60 }}'
+          then:
+            - choose:
+                - conditions:
+                    - condition: template
+                      value_template: '{{ repeat.item.kind == ''soak'' }}'
+                  sequence:
+                    - if:
+                        - condition: template
+                          value_template: '{{ cur > 172800 }}'
+                      then:
+                        - action: input_datetime.set_datetime
+                          target:
+                            entity_id: input_datetime.spa_previous_soak
+                          data:
+                            timestamp: '{{ cur }}'
+                    - action: input_datetime.set_datetime
+                      target:
+                        entity_id: input_datetime.last_soak
+                      data:
+                        timestamp: '{{ t }}'
+                - conditions:
+                    - condition: template
+                      value_template: '{{ repeat.item.kind == ''chem'' }}'
+                  sequence:
+                    - action: input_text.set_value
+                      target:
+                        entity_id: input_text.spa_last_chemicals_added
+                      data:
+                        value: '{{ (name.split('':'', 1)[1] | trim if '':'' in name else ''Chemicals'')[:100] }}'
+                    - action: input_datetime.set_datetime
+                      target:
+                        entity_id: input_datetime.spa_last_chemicals
+                      data:
+                        timestamp: '{{ t }}'
+                - conditions:
+                    - condition: template
+                      value_template: '{{ repeat.item.kind == ''date'' }}'
+                  sequence:
+                    - action: input_datetime.set_datetime
+                      target:
+                        entity_id: '{{ repeat.item.e }}'
+                      data:
+                        date: '{{ t | timestamp_custom(''%Y-%m-%d'') }}'
+              default:
+                - action: input_datetime.set_datetime
+                  target:
+                    entity_id: '{{ repeat.item.e }}'
+                  data:
+                    timestamp: '{{ t }}'
+mode: queued
+max: 3

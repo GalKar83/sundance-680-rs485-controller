@@ -20,7 +20,7 @@ to work; take what you want.
   (`domain` = helper type, `options` = its settings; the `device_id` was removed — assign them to
   your own spa device).
 - [`dashboard/`](dashboard) — the five pages: `hot_tub_view.yaml`, `hot_tub_settings_view.yaml`,
-  `hot_tub_quiet_hours_view.yaml`, `hot_tub_plans_view.yaml` and `hot_tub_log_view.yaml` (Spa Log calendar; screenshots in the main README §4), and `hot_tub_setup_view.yaml`, the
+  `hot_tub_quiet_hours_view.yaml`, `hot_tub_plans_view.yaml`, `hot_tub_log_view.yaml` and `hot_tub_log_edit_view.yaml` (Spa Log calendar and its edit page; screenshots in the main README §4), and `hot_tub_setup_view.yaml`, the
   Setup page of the package install ([packages/README.md](packages/README.md)). They are *sections* views;
   add each to a dashboard with its raw configuration editor. The owner's outdoor weather block was
   left out of the Hot Tub page.
@@ -293,6 +293,7 @@ The chain from power to energy:
 | `Spa - Filter rinse reminder` | 08:00, from 30 calendar days (slider) after the last rinse | Done / Not yet |
 | `spa_count_manual_shock_date` / `spa_count_manual_bromine_date` | a date typed by hand into *Last Shock* / *Last Bromine* adds one to the Shock / bromine count and is logged to `calendar.spa_log` | waits 2 minutes after the last change (restart mode), so the date and time picker counts once; changes made by automations have no user and are ignored |
 | `script.spa_add_chemicals` | tapping *Last Chemicals* opens it: pick pH+ / pH- / Alkalinity+ / Other (typed) and the time (empty = now); logs it like the phone answer and moves Last Chemicals and the stick test date | the manual way to record a chemical |
+| `spa_log_updates_the_last_dates` | an entry in the Spa Log newer than the matching Last date (added or moved by hand in the calendar) moves that date forward: Soak (end; old one to Previous Soak), Shock, Bromine, Stick test, Chemicals (with its name), Filter rinse, Filter / ClearRay bulb / Water replaced | never moves a date back; counters unchanged; reads `sensor.spa_log_recent` |
 | `spa_log_manual_stick_test_date` | a date typed by hand into *Last Stick Test* is logged to `calendar.spa_log` as *Stick test* | 2-minute wait after the last change, restart mode; automation changes are ignored |
 | `spa_log_rinse_and_replacement_dates` | one `calendar.spa_log` event for each filter rinse and each real filter / ClearRay bulb / water replacement | follows the four dates, which are only set by an answer or by hand, never by a counter alone; 2-minute wait, an unset 1970 date is ignored |
 
@@ -512,7 +513,8 @@ Replace the phone entity ids in the templates (`sensor.person1_phone_bluetooth_c
 There are five pages (plus the Setup page of the package install): **Hot Tub**, **Settings** (`hot-tub-settings`), **Quiet Hours** (`hot-tub-quiet-hours`, opened from the
 Settings page), **Scheduled Plans** (`hot-tub-plans`) and **Spa Log** (`hot-tub-log`, opened from the *Spa Log* row of the Maintenance section: a month calendar of
 `calendar.spa_log` on wide screens, and on screens narrower than 768 px a list of the last 120 days with each action's own icon and
-colour, read from `sensor.spa_log_recent` (a trigger-based template, `helpers/spa_log_recent_template.yaml`, refreshed every 2 minutes)), all in one dashboard. Most rows are Mushroom template cards, one line each, with
+colour, read from `sensor.spa_log_recent` (a trigger-based template, `helpers/spa_log_recent_template.yaml`, refreshed every 2 minutes);
+entries are edited by clicking them in the calendar, on a phone through the *Edit* button (`hot-tub-log-edit`, a list calendar; *Add* opens the Calendar panel)), all in one dashboard. Most rows are Mushroom template cards, one line each, with
 the numbers and units in smaller type (card-mod); several are shown in °C or °F depending on
 `sensor.sundance_spa_temperature_format`.
 

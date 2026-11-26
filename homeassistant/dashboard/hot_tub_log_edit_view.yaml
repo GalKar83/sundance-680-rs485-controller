@@ -1,0 +1,27 @@
+title: Edit Spa Log
+path: hot-tub-log-edit
+icon: mdi:pencil
+subview: true
+back_path: /home-control/hot-tub-log
+type: sections
+max_columns: 1
+sections:
+  - type: grid
+    cards:
+      - type: heading
+        heading: Edit Spa Log
+        heading_style: title
+        icon: mdi:pencil
+        badges:
+          - type: button
+            icon: mdi:plus
+            text: Add
+            tap_action:
+              action: navigate
+              navigation_path: /calendar
+      - type: calendar
+        entities:
+          - calendar.spa_log
+        initial_view: listWeek
+        grid_options:
+          columns: full

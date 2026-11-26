@@ -7,9 +7,9 @@ description: >-
   (the phone Rinsed / Replaced / Yes buttons) or typed by hand, never by the service counters alone,
   so a counter reaching 0 or being reset without an answer is not logged. Waits 2 minutes after the
   last change of a date and logs only the value that stays, so the date picker is logged once. Dates
-  without a time are all-day events. An unset date (1970) is ignored. Created 2026-11-16.
-mode: parallel
-max: 10
+  without a time are all-day events. An unset date (1970) is ignored. Created 2026-11-16. Revised
+  2026-11-26: skipped when the log already holds the same entry (a date moved forward from the log
+  itself).
 triggers:
   - trigger: state
     entity_id:
@@ -43,6 +43,15 @@ actions:
         'input_datetime.last_replacement_clearray_bulb_date': 'ClearRay bulb replaced',
         'input_datetime.last_replacement_water_date': 'Water replaced'}[trigger.entity_id] }}
       has_time: '{{ state_attr(trigger.entity_id, ''has_time'') }}'
+  - condition: template
+    value_template: >-
+      {%- set v = trigger.to_state.state[:16] -%}{{ (state_attr('sensor.spa_log_recent', 'events')
+      or []) | selectattr('summary', 'eq', summary) | map(attribute='start') | map('string') |
+      map('replace', 'T', ' ') | map('truncate', 16, true, '') | select('eq', v) | list | count == 0
+      }}
+    note: >-
+      Not when the Spa Log already has this entry (the date was moved from the log by 'Spa - Spa Log
+      updates the Last dates').
   - choose:
       - conditions:
           - condition: template
@@ -70,3 +79,5 @@ actions:
             timestamp_custom('%Y-%m-%d') }}
         continue_on_error: true
     note: A date with a time is a short event, a date only is all-day.
+mode: parallel
+max: 10
