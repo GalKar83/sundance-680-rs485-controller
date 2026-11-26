@@ -116,4 +116,6 @@ spa_history_metric:
     - Heater runs
     - Pump 1 time (h)
     - Pump 2 time (h)
+    - Soaks
+    - Soaking time (min)
   initial: Energy (kWh)

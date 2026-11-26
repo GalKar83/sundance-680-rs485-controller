@@ -110,7 +110,7 @@ Contents
 | `input_datetime.last_replacement_filter_date`, `…_clearray_bulb_date`, `…_water_date` | date | date of the counter reset answered "Yes, replaced" |
 | `counter.spa_soaking_sessions_total`, `counter.spa_shock_total` | counter | number of soaks / Shocks |
 | `counter.spa_bromine_additions_total` | counter | number of bromine additions (the phone *Yes*, or a date typed by hand, see *Reminders*) |
-| `input_select.spa_history_metric` | Energy (kWh) / Heater time (h) / Heater runs / Pump 1 time (h) / Pump 2 time (h) | the *Show* dropdown of the Statistics section of the Hot Tub page |
+| `input_select.spa_history_metric` | Energy (kWh) / Heater time (h) / Heater runs / Pump 1 time (h) / Pump 2 time (h) / Soaks / Soaking time (min) | the *Show* dropdown of the Statistics section of the Hot Tub page |
 | `calendar.spa_log` | Local Calendar integration (optional) | the permanent log of Shocks, chemicals, stick tests, bromine, filter rinses and replacements (see *Reminders*) |
 | `input_number.spa_soaking_minutes_total`, `input_number.spa_maintenance_minutes_total` | box, 0–100000000, step 0.1, min | total minutes (maintenance = every session answered *Maintenance*, Shock or chemicals) |
 | `input_text.spa_last_heating` | text, max 100 | "34.0 → 35.0 °C · 31 min · 30/10 04:36" |
@@ -534,8 +534,8 @@ The Hot Tub view uses the *sections* layout and has these sections:
 - **Temperature chart:** 24 h of water and target temperature, with heating runs in red; the
   header numbers use the raw value and `update_delay` so they follow live.
 - **Energy:** today / week / month tiles.
-- **Statistics:** the energy date selector, a *Show* dropdown (`input_select.spa_history_metric`) and five statistics graphs of which one is shown
-  at a time: Energy, Heater Time, Heater Runs, Pump 1 Time and Pump 2 Time; the date selector drives all of them.
+- **Statistics:** the energy date selector, a *Show* dropdown (`input_select.spa_history_metric`) and seven statistics graphs of which one is shown
+  at a time: Energy, Heater Time, Heater Runs, Pump 1 Time, Pump 2 Time, Soaks and Soaking Time; the date selector drives all of them.
 - **Soaking:** last and previous session, totals and counts.
 - **Maintenance:** Last Bromine, Last Shock, Last Filter Rinse, Last Stick Test (each with its *Next* date),
   Last Chemicals, and a *Spa Log* row that opens the log calendar.

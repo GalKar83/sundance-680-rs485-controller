@@ -1368,6 +1368,9 @@ sections:
           - condition: state
             entity: input_select.spa_history_metric
             state: Heater runs
+        min_y_axis: 0
+        max_y_axis: 5
+        fit_y_data: true
       - type: statistics-graph
         title: Pump 1 Time
         entities:
@@ -1400,3 +1403,38 @@ sections:
           - condition: state
             entity: input_select.spa_history_metric
             state: Pump 2 time (h)
+      - type: statistics-graph
+        title: Soaks
+        entities:
+          - entity: sensor.sundance_spa_soaking_count_total
+            name: Soaks
+        stat_types:
+          - change
+        chart_type: bar
+        energy_date_selection: true
+        hide_legend: true
+        grid_options:
+          columns: full
+        visibility:
+          - condition: state
+            entity: input_select.spa_history_metric
+            state: Soaks
+        min_y_axis: 0
+        max_y_axis: 5
+        fit_y_data: true
+      - type: statistics-graph
+        title: Soaking Time
+        entities:
+          - entity: sensor.sundance_spa_soaking_time_total
+            name: Soaking
+        stat_types:
+          - change
+        chart_type: bar
+        energy_date_selection: true
+        hide_legend: true
+        grid_options:
+          columns: full
+        visibility:
+          - condition: state
+            entity: input_select.spa_history_metric
+            state: Soaking time (min)
