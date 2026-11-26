@@ -1107,12 +1107,17 @@ sections:
         icon_color: teal
         tap_action:
           action: more-info
+          entity: script.spa_add_chemicals
         grid_options:
           columns: 12
           rows: 1
+        icon_tap_action:
+          action: more-info
+          entity: script.spa_add_chemicals
+        hold_action:
+          action: more-info
       - type: custom:mushroom-template-card
         primary: Spa Log
-        secondary: Shock, chemicals, tests, bromine, rinses and replacements
         icon: mdi:notebook-outline
         icon_color: indigo
         tap_action:

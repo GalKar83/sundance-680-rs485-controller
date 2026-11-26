@@ -1,0 +1,72 @@
+alias: Spa - Add chemicals
+icon: mdi:flask-plus-outline
+description: Log a chemical added by hand. When left empty = now.
+fields:
+  chemical:
+    name: Chemical
+    required: true
+    default: pH+
+    selector:
+      select:
+        options:
+          - pH+
+          - pH-
+          - Alkalinity+
+          - Other
+        mode: list
+  other:
+    name: 'Other: what was added'
+    description: Only when Other is chosen
+    selector:
+      text: {}
+  when:
+    name: When (empty = now)
+    selector:
+      datetime: {}
+sequence:
+  - variables:
+      name: >-
+        {{ ((other | default('') | string | trim) or 'Other') if chemical == 'Other' else chemical
+        }}
+      ts: >-
+        {{ (as_timestamp(when, as_timestamp(now())) if when is defined and when else
+        as_timestamp(now())) | int }}
+    alias: >-
+      Same as answering the phone question after a maintenance session: Spa Log, Last Chemicals
+      (unless a later one is recorded) and the stick test date forward; maintenance time unchanged.
+      Opened by tapping Last Chemicals on the Hot Tub page. Created 2026-11-26 (owner).
+  - action: calendar.create_event
+    target:
+      entity_id: calendar.spa_log
+    data:
+      summary: 'Chemicals: {{ name }}'
+      start_date_time: '{{ ts | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
+      end_date_time: '{{ (ts + 60) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
+    continue_on_error: true
+    alias: Spa Log
+  - if:
+      - condition: template
+        value_template: '{{ (state_attr(''input_datetime.spa_last_chemicals'', ''timestamp'') | float(0)) <= ts }}'
+    then:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.spa_last_chemicals_added
+        data:
+          value: '{{ name[:100] }}'
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.spa_last_chemicals
+        data:
+          timestamp: '{{ ts }}'
+    alias: Last Chemicals, unless a later one is recorded
+  - if:
+      - condition: template
+        value_template: '{{ (state_attr(''input_datetime.spa_last_stick_test'', ''timestamp'') | float(0)) < ts }}'
+    then:
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.spa_last_stick_test
+        data:
+          timestamp: '{{ ts }}'
+    alias: Stick test date forward (never back)
+mode: queued

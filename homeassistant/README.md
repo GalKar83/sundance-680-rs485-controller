@@ -292,6 +292,7 @@ The chain from power to energy:
 | `Spa - Stick test reminder` | 08:00, from 10 calendar days (slider) after the last stick test | Tested / Not yet |
 | `Spa - Filter rinse reminder` | 08:00, from 30 calendar days (slider) after the last rinse | Done / Not yet |
 | `spa_count_manual_shock_date` / `spa_count_manual_bromine_date` | a date typed by hand into *Last Shock* / *Last Bromine* adds one to the Shock / bromine count and is logged to `calendar.spa_log` | waits 2 minutes after the last change (restart mode), so the date and time picker counts once; changes made by automations have no user and are ignored |
+| `script.spa_add_chemicals` | tapping *Last Chemicals* opens it: pick pH+ / pH- / Alkalinity+ / Other (typed) and the time (empty = now); logs it like the phone answer and moves Last Chemicals and the stick test date | the manual way to record a chemical |
 | `spa_log_manual_stick_test_date` | a date typed by hand into *Last Stick Test* is logged to `calendar.spa_log` as *Stick test* | 2-minute wait after the last change, restart mode; automation changes are ignored |
 | `spa_log_rinse_and_replacement_dates` | one `calendar.spa_log` event for each filter rinse and each real filter / ClearRay bulb / water replacement | follows the four dates, which are only set by an answer or by hand, never by a counter alone; 2-minute wait, an unset 1970 date is ignored |
 

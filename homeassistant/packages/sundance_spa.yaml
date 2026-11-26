@@ -2737,7 +2737,8 @@ automation:
       picker logs once. Changes made by automations (the phone Tested answer, a chemical recorded by
       the soak/maintenance question) have no user and are ignored here; they log themselves or are
       part of a chemical entry. Created 2026-11-26 (owner: a test entered by hand did not show in
-      the Spa Log).
+      the Spa Log). Revised 2026-11-26: not when the date equals Last Chemicals (moved by 'Spa - Add
+      chemicals', which runs with the user's identity).
     triggers:
       - trigger: state
         entity_id: input_datetime.spa_last_stick_test
@@ -2755,6 +2756,14 @@ automation:
       - delay:
           minutes: 2
         note: Wait for the last change of the date and time picker.
+      - condition: template
+        value_template: >-
+          {{ (state_attr('input_datetime.spa_last_stick_test', 'timestamp') | int(0)) !=
+          (state_attr('input_datetime.spa_last_chemicals', 'timestamp') | int(-1)) }}
+        note: >-
+          Skip when the date was moved by a chemical entry ('Spa - Add chemicals' runs with the
+          user's identity): then the test date equals the chemical's time and the chemical is logged
+          instead.
       - action: calendar.create_event
         target:
           entity_id: calendar.spa_log
@@ -3899,6 +3908,80 @@ automation:
     mode: single
     max_exceeded: silent
 script:
+  spa_add_chemicals:
+    alias: Spa - Add chemicals
+    icon: mdi:flask-plus-outline
+    description: Log a chemical added by hand. When left empty = now.
+    fields:
+      chemical:
+        name: Chemical
+        required: true
+        default: pH+
+        selector:
+          select:
+            options:
+              - pH+
+              - pH-
+              - Alkalinity+
+              - Other
+            mode: list
+      other:
+        name: 'Other: what was added'
+        description: Only when Other is chosen
+        selector:
+          text: {}
+      when:
+        name: When (empty = now)
+        selector:
+          datetime: {}
+    sequence:
+      - variables:
+          name: >-
+            {{ ((other | default('') | string | trim) or 'Other') if chemical == 'Other' else
+            chemical }}
+          ts: >-
+            {{ (as_timestamp(when, as_timestamp(now())) if when is defined and when else
+            as_timestamp(now())) | int }}
+        alias: >-
+          Same as answering the phone question after a maintenance session: Spa Log, Last Chemicals
+          (unless a later one is recorded) and the stick test date forward; maintenance time
+          unchanged. Opened by tapping Last Chemicals on the Hot Tub page. Created 2026-11-26
+          (owner).
+      - action: calendar.create_event
+        target:
+          entity_id: calendar.spa_log
+        data:
+          summary: 'Chemicals: {{ name }}'
+          start_date_time: '{{ ts | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
+          end_date_time: '{{ (ts + 60) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
+        continue_on_error: true
+        alias: Spa Log
+      - if:
+          - condition: template
+            value_template: '{{ (state_attr(''input_datetime.spa_last_chemicals'', ''timestamp'') | float(0)) <= ts }}'
+        then:
+          - action: input_text.set_value
+            target:
+              entity_id: input_text.spa_last_chemicals_added
+            data:
+              value: '{{ name[:100] }}'
+          - action: input_datetime.set_datetime
+            target:
+              entity_id: input_datetime.spa_last_chemicals
+            data:
+              timestamp: '{{ ts }}'
+        alias: Last Chemicals, unless a later one is recorded
+      - if:
+          - condition: template
+            value_template: '{{ (state_attr(''input_datetime.spa_last_stick_test'', ''timestamp'') | float(0)) < ts }}'
+        then:
+          - action: input_datetime.set_datetime
+            target:
+              entity_id: input_datetime.spa_last_stick_test
+            data:
+              timestamp: '{{ ts }}'
+        alias: Stick test date forward (never back)
+    mode: queued
   spa_deliver_night_alerts_now:
     alias: Spa - Deliver held alerts now
     description: >-

@@ -6,6 +6,8 @@ description: >-
   logs once. Changes made by automations (the phone Tested answer, a chemical recorded by the
   soak/maintenance question) have no user and are ignored here; they log themselves or are part of a
   chemical entry. Created 2026-11-26 (owner: a test entered by hand did not show in the Spa Log).
+  Revised 2026-11-26: not when the date equals Last Chemicals (moved by 'Spa - Add chemicals', which
+  runs with the user's identity).
 triggers:
   - trigger: state
     entity_id: input_datetime.spa_last_stick_test
@@ -23,6 +25,13 @@ actions:
   - delay:
       minutes: 2
     note: Wait for the last change of the date and time picker.
+  - condition: template
+    value_template: >-
+      {{ (state_attr('input_datetime.spa_last_stick_test', 'timestamp') | int(0)) !=
+      (state_attr('input_datetime.spa_last_chemicals', 'timestamp') | int(-1)) }}
+    note: >-
+      Skip when the date was moved by a chemical entry ('Spa - Add chemicals' runs with the user's
+      identity): then the test date equals the chemical's time and the chemical is logged instead.
   - action: calendar.create_event
     target:
       entity_id: calendar.spa_log
