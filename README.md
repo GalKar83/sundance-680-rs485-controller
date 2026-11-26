@@ -88,8 +88,8 @@ part (optional) is pasted into Home Assistant by hand.
 
 - A Sundance 680-series spa (see the tested model at the top), an ESP32, a TTL↔RS-485 module with
   automatic direction control and a cable to header J15 (wiring and parts: [§2](#2-hardware-and-wiring)).
-- ESPHome 2026.10 or newer (tested with the ESPHome Device Builder add-on) and Home Assistant
-  (tested on core 2026.11).
+- ESPHome 2026.10 or newer (running on 2026.11.1, built with the ESPHome Device Builder add-on) and Home
+  Assistant (tested on core 2026.11).
 - Optional, for the phone features (Spa Audio): the Home Assistant Companion app on Android.
 
 **Steps**
@@ -210,7 +210,7 @@ for the component; it is the owner's complete setup.
 | Spa cable | Molex Micro-Fit 3.0, 4-pin male–male (12 V, GND, A, B) | upstream lists a ~60 cm cable — see the recommendations below |
 | Baud rate | 115200 8N1 | same as the 780 |
 | Power | 5 V buck converter **fed from the spa** | the ESP32 power-cycles together with the spa (useful: it sees the spa's boot) |
-| Framework | ESPHome 2026.10, Arduino | `sram1_as_iram: true` |
+| Framework | ESPHome 2026.10 or newer (running 2026.11.1), Arduino | `sram1_as_iram: true` |
 
 **Recommendations from this build:**
 
@@ -287,7 +287,7 @@ hooks (§16 lists the order in which things were added).
 | <img src="docs/images/ha-hot-tub-top.jpg" alt="Hot Tub page: Jet 1, Jet 2, circulation, light, temperature with minus/plus, current status, 24-hour temperature chart, Settings and Scheduled Plans buttons, outdoor, energy" width="190"> | <img src="docs/images/ha-hot-tub-bottom.webp" alt="Hot Tub page: soaking, maintenance with next dates, service counters, run time, last heating" width="190"> | <img src="docs/images/ha-hot-tub-settings.jpg" alt="Settings page: heater mode, Primary Filter start, cycles and duration, service counters, temperature format, language, clock, power values, diagnostics" width="190"> | <img src="docs/images/ha-scheduled-plans.jpg" alt="Scheduled Plans page: a ready-by plan, the add-a-plan form, heat rate and safety margin" width="190"> |
 
 *The owner's Home Assistant pages. The tiles are this component's entities; the energy,
-soaking/maintenance, plans and reminders are Home Assistant helpers and automations built on them
+soaking, maintenance (Shock, chemicals, stick tests, the Spa Log calendar), plans and reminders are Home Assistant helpers and automations built on them
 (see [`homeassistant/`](homeassistant/README.md)), and the chart and cards use the apexcharts and
 mushroom custom cards.*
 
@@ -1025,6 +1025,7 @@ What was added and verified on the test spa, in order:
 | 16 Nov | **Alert sensor:** the spa's own alert / error code (last byte of the C4 frame) as text. **p40:** the ESP restarts itself after 5 minutes without Wi-Fi |
 | 18 Nov | **p41:** Filter Change `Off` or `Change Now` told apart by the alert byte. **p42:** the daily cleanup read from f14 bit 7 (`Cleanup`). **p43:** the alert table cut to the codes in the 680 manuals (other codes show `Unknown error (code N)`) |
 | 20 Nov | **p44:** Primary Filter built from the independent cleanup (f14 bit 7), cycle (f10 bit 7) and heater (f10 bit 6) flags: `Circulation (Pre-Heating)`, `(Post-Heating)`, `(Auto + Heating)`, `(Auto + Cleanup)`, `(Heating + Cleanup)`, `(Auto + Heating + Cleanup)`; the cleanup and the cycle bits compared in DECODING |
+| 26 Nov | **ESPHome 2026.11.1** (no firmware change). Home Assistant side: maintenance split into **Shock** and **chemicals** (pH+ / pH- / Alkalinity+ / Other) with a stick test reminder and reminder days on the Settings page; a **Spa Log** page (calendar, coloured list on phones, editable) that soaks, Shock, Bromine and stick test counts follow, including entries added or deleted by hand; Soaks and Soaking time graphs; the temperature chart draws the heating line also inside a filter cycle |
 
 ## Licence
 
