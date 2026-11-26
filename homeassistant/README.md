@@ -19,8 +19,8 @@ to work; take what you want.
   utility-meter, integration and statistics helpers that the UI creates as config entries
   (`domain` = helper type, `options` = its settings; the `device_id` was removed — assign them to
   your own spa device).
-- [`dashboard/`](dashboard) — the four pages: `hot_tub_view.yaml`, `hot_tub_settings_view.yaml`,
-  `hot_tub_quiet_hours_view.yaml` and `hot_tub_plans_view.yaml` (screenshots in the main README §4), and `hot_tub_setup_view.yaml`, the
+- [`dashboard/`](dashboard) — the five pages: `hot_tub_view.yaml`, `hot_tub_settings_view.yaml`,
+  `hot_tub_quiet_hours_view.yaml`, `hot_tub_plans_view.yaml` and `hot_tub_log_view.yaml` (Spa Log calendar; screenshots in the main README §4), and `hot_tub_setup_view.yaml`, the
   Setup page of the package install ([packages/README.md](packages/README.md)). They are *sections* views;
   add each to a dashboard with its raw configuration editor. The owner's outdoor weather block was
   left out of the Hot Tub page.
@@ -506,8 +506,9 @@ Replace the phone entity ids in the templates (`sensor.person1_phone_bluetooth_c
 
 **Requirement: the dashboard does not work without these three frontend add-ons** (install them from [HACS](https://hacs.xyz) → Frontend, then reload the browser): [Mushroom](https://github.com/piitaya/lovelace-mushroom), [ApexCharts Card](https://github.com/RomRider/apexcharts-card) and [card-mod](https://github.com/thomasloven/lovelace-card-mod). Without them the cards show "Custom element doesn't exist". There is also a **Hot Tub Setup** page (`dashboard/hot_tub_setup_view.yaml`) for the package install, see [packages/README.md](packages/README.md).
 
-There are four pages (plus the Setup page of the package install): **Hot Tub**, **Settings** (`hot-tub-settings`), **Quiet Hours** (`hot-tub-quiet-hours`, opened from the
-Settings page) and **Scheduled Plans** (`hot-tub-plans`), all in one dashboard. Most rows are Mushroom template cards, one line each, with
+There are five pages (plus the Setup page of the package install): **Hot Tub**, **Settings** (`hot-tub-settings`), **Quiet Hours** (`hot-tub-quiet-hours`, opened from the
+Settings page), **Scheduled Plans** (`hot-tub-plans`) and **Spa Log** (`hot-tub-log`, a month calendar of `calendar.spa_log`, opened from the
+*Spa Log* row of the Maintenance section), all in one dashboard. Most rows are Mushroom template cards, one line each, with
 the numbers and units in smaller type (card-mod); several are shown in °C or °F depending on
 `sensor.sundance_spa_temperature_format`.
 
@@ -526,8 +527,8 @@ The Hot Tub view uses the *sections* layout and has these sections:
 - **Statistics:** the energy date selector, a *Show* dropdown (`input_select.spa_history_metric`) and five statistics graphs of which one is shown
   at a time: Energy, Heater Time, Heater Runs, Pump 1 Time and Pump 2 Time; the date selector drives all of them.
 - **Soaking:** last and previous session, totals and counts.
-- **Maintenance:** Last Bromine, Last Shock, Last Stick Test (each with its *Next* date), Last Chemicals
-  and Last Filter Rinse.
+- **Maintenance:** Last Bromine, Last Shock, Last Filter Rinse, Last Stick Test (each with its *Next* date),
+  Last Chemicals, and a *Spa Log* row that opens the log calendar.
 - **Service:** remaining days and last replacement for water, filter and ClearRay bulb.
 - **Run Time:** heater, Pump 1 and Pump 2.
 - **Last Heating:** "lowest → highest · minutes · start".

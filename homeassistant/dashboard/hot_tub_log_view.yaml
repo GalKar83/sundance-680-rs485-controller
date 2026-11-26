@@ -1,0 +1,29 @@
+title: Spa Log
+path: hot-tub-log
+icon: mdi:notebook-outline
+subview: true
+back_path: /home-control/hot-tub
+type: sections
+max_columns: 2
+sections:
+  - type: grid
+    column_span: 2
+    cards:
+      - type: heading
+        heading: Spa Log
+        heading_style: title
+        icon: mdi:notebook-outline
+      - type: markdown
+        grid_options:
+          columns: full
+        content: >-
+          <small>Every Shock, chemical, stick test, bromine addition, filter rinse and real
+          replacement, with its date and time. Switch between month, day and list with the buttons
+          at the top of the calendar.</small>
+      - type: calendar
+        entities:
+          - calendar.spa_log
+        initial_view: dayGridMonth
+        grid_options:
+          columns: full
+          rows: 12

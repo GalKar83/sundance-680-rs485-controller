@@ -1062,6 +1062,23 @@ sections:
           columns: 12
           rows: 1
       - type: custom:mushroom-template-card
+        entity: input_datetime.last_rinse_filter
+        primary: Last Filter Rinse
+        secondary: >-
+          {%- set t = state_attr('input_datetime.last_rinse_filter', 'timestamp') | float(0) -%}{%-
+          set due = today_at('08:00') + timedelta(days=(as_local(as_datetime(t)).date() -
+          now().date()).days + (states('input_number.spa_reminder_filter_rinse_days') | int(30)))
+          -%}{%- if due <= now() -%}{%- set due = today_at('08:00') if today_at('08:00') > now()
+          else today_at('08:00') + timedelta(days=1) -%}{%- endif -%}{{ t | timestamp_custom('%d/%m
+          %H:%M') }} · Next {{ due.strftime('%d/%m %H:%M') }}
+        icon: mdi:shower-head
+        icon_color: blue
+        tap_action:
+          action: more-info
+        grid_options:
+          columns: full
+          rows: 1
+      - type: custom:mushroom-template-card
         entity: input_datetime.spa_last_stick_test
         primary: Last Stick Test
         secondary: >-
@@ -1094,19 +1111,18 @@ sections:
           columns: 12
           rows: 1
       - type: custom:mushroom-template-card
-        entity: input_datetime.last_rinse_filter
-        primary: Last Filter Rinse
-        secondary: >-
-          {%- set t = state_attr('input_datetime.last_rinse_filter', 'timestamp') | float(0) -%}{%-
-          set due = today_at('08:00') + timedelta(days=(as_local(as_datetime(t)).date() -
-          now().date()).days + (states('input_number.spa_reminder_filter_rinse_days') | int(30)))
-          -%}{%- if due <= now() -%}{%- set due = today_at('08:00') if today_at('08:00') > now()
-          else today_at('08:00') + timedelta(days=1) -%}{%- endif -%}{{ t | timestamp_custom('%d/%m
-          %H:%M') }} · Next {{ due.strftime('%d/%m %H:%M') }}
-        icon: mdi:shower-head
-        icon_color: blue
+        primary: Spa Log
+        secondary: Shock, chemicals, tests, bromine, rinses and replacements
+        icon: mdi:notebook-outline
+        icon_color: indigo
         tap_action:
-          action: more-info
+          action: navigate
+          navigation_path: /home-control/hot-tub-log
+        icon_tap_action:
+          action: navigate
+          navigation_path: /home-control/hot-tub-log
+        hold_action:
+          action: none
         grid_options:
           columns: full
           rows: 1
