@@ -411,6 +411,7 @@ jet run of 10+ minutes ends, the automation waits 5 minutes:
   (then *pH+ / pH- / Alkalinity+*) or *Other* (a text field for the name). One chemical per session.
   Shock counts and moves *Last Shock*; a chemical moves *Last Chemicals* and the stick test date. Each is
   logged to the Spa Log (`Shock`, `Chemicals: pH-`, ...); no answer to this second question logs `Maintenance`.
+  A soak is logged too, as `Soak · 20 min` from its start to its end.
 - **No answer within 12 h** counts the session in neither total.
 - **The start time comes from the helper, not the trigger.** The trigger is "in use → off" from
   any state, and the run start is read from `spa_in_use_since`. A Wi-Fi blip just when the jets
@@ -507,8 +508,9 @@ Replace the phone entity ids in the templates (`sensor.person1_phone_bluetooth_c
 **Requirement: the dashboard does not work without these three frontend add-ons** (install them from [HACS](https://hacs.xyz) → Frontend, then reload the browser): [Mushroom](https://github.com/piitaya/lovelace-mushroom), [ApexCharts Card](https://github.com/RomRider/apexcharts-card) and [card-mod](https://github.com/thomasloven/lovelace-card-mod). Without them the cards show "Custom element doesn't exist". There is also a **Hot Tub Setup** page (`dashboard/hot_tub_setup_view.yaml`) for the package install, see [packages/README.md](packages/README.md).
 
 There are five pages (plus the Setup page of the package install): **Hot Tub**, **Settings** (`hot-tub-settings`), **Quiet Hours** (`hot-tub-quiet-hours`, opened from the
-Settings page), **Scheduled Plans** (`hot-tub-plans`) and **Spa Log** (`hot-tub-log`, a month calendar of `calendar.spa_log`, opened from the
-*Spa Log* row of the Maintenance section), all in one dashboard. Most rows are Mushroom template cards, one line each, with
+Settings page), **Scheduled Plans** (`hot-tub-plans`) and **Spa Log** (`hot-tub-log`, opened from the *Spa Log* row of the Maintenance section: a month calendar of
+`calendar.spa_log` on wide screens, and on screens narrower than 768 px a list of the last 120 days with each action's own icon and
+colour, read from `sensor.spa_log_recent` (a trigger-based template, `helpers/spa_log_recent_template.yaml`, refreshed every 2 minutes)), all in one dashboard. Most rows are Mushroom template cards, one line each, with
 the numbers and units in smaller type (card-mod); several are shown in °C or °F depending on
 `sensor.sundance_spa_temperature_format`.
 

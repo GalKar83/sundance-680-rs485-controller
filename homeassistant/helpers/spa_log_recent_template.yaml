@@ -1,0 +1,32 @@
+# Spa Log list for narrow screens (phones). YAML only (a trigger-based template with an action cannot be made in the UI):
+# paste the template: block into configuration.yaml, or use the package (packages/sundance_spa.yaml), which includes it.
+# The calendar card colours by calendar, not by event, and its month grid shows only dots on a phone.
+# This sensor copies the recent events of calendar.spa_log (last 120 days, newest first, at most 80)
+# into an attribute; the Spa Log page renders them as a list with each action's own icon and colour.
+# Needs the Local Calendar named "Spa Log". Refreshed every 2 minutes.
+template:
+  - triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: event
+        event_type: event_template_reloaded
+      - trigger: time_pattern
+        minutes: /2
+    actions:
+      - action: calendar.get_events
+        target:
+          entity_id: calendar.spa_log
+        data:
+          start_date_time: "{{ (now() - timedelta(days=120)).isoformat() }}"
+          end_date_time: "{{ (now() + timedelta(days=1)).isoformat() }}"
+        response_variable: r
+        continue_on_error: true
+    sensor:
+      - name: Spa Log Recent
+        unique_id: spa_log_recent
+        icon: mdi:notebook-outline
+        state: "{{ (r or {}).get('calendar.spa_log', {}).get('events', []) | count }}"
+        attributes:
+          events: >-
+            {%- set ev = (r or {}).get('calendar.spa_log', {}).get('events', []) -%}
+            {{ (ev | sort(attribute='start', reverse=true))[:80] }}

@@ -839,6 +839,31 @@ template:
           or e in ['unknown', 'unavailable', ''] -%}false{%- elif s > e -%}{{ n >= s or n < e }}{%-
           else -%}{{ s <= n < e }}{%- endif -%}
         default_entity_id: binary_sensor.spa_quiet_hours
+  - triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: event
+        event_type: event_template_reloaded
+      - trigger: time_pattern
+        minutes: /2
+    actions:
+      - action: calendar.get_events
+        target:
+          entity_id: calendar.spa_log
+        data:
+          start_date_time: '{{ (now() - timedelta(days=120)).isoformat() }}'
+          end_date_time: '{{ (now() + timedelta(days=1)).isoformat() }}'
+        response_variable: r
+        continue_on_error: true
+    sensor:
+      - name: Spa Log Recent
+        unique_id: spa_log_recent
+        icon: mdi:notebook-outline
+        state: '{{ (r or {}).get(''calendar.spa_log'', {}).get(''events'', []) | count }}'
+        attributes:
+          events: >-
+            {%- set ev = (r or {}).get('calendar.spa_log', {}).get('events', []) -%} {{ (ev |
+            sort(attribute='start', reverse=true))[:80] }}
 automation:
   - id: sundance_spa_spa_after_a_service_lock_filter_rinsed
     alias: 'Spa - After a Service Lock: filter rinsed?'
@@ -1397,22 +1422,23 @@ automation:
       pH+ / pH- / Alkalinity+. Shock -> Shock count + Last Shock; a chemical -> Last Chemicals
       (input_datetime.spa_last_chemicals + input_text.spa_last_chemicals_added) and the stick test
       date (input_datetime.spa_last_stick_test) if it was earlier. Each one is written to
-      calendar.spa_log (Shock / Chemicals: <name>; no answer to the second question: Maintenance).
-      No answer within 12 h -> counted in neither (still in Pumps Time). Runs under 10 min that are
-      not follow-ups are not asked about. input_boolean.spa_session_merging blocks a second question
-      while follow-ups are collected (forced off at HA start). Revised 2026-10-26: follow-up merge.
-      Revised 2026-10-28: dates renamed to input_datetime.last_soak / last_maintenance. Revised
-      2026-10-31: triggered by binary_sensor.sundance_spa_in_use going off from any state (on ->
-      unavailable -> off was missed on 31/10 07:41), with the run start from
-      input_datetime.spa_in_use_since (set by "Spa - Track In Use Start", reset to 1970 once used);
-      runs under 10 min are ignored as before. Revised 2026-11-01: no question in the spa quiet
-      hours 23:00-06:30 by default, set on the Hot Tub Settings page - it waits and asks when they
-      end. Revised 2026-11-06: a recorded soak first copies the old input_datetime.last_soak to
-      input_datetime.spa_previous_soak (shown as 'Previous Soak' on the Hot Tub page). Revised
-      2026-11-08: quiet hours from binary_sensor.spa_quiet_hours (the two time helpers). Revised
-      2026-11-16: a recorded maintenance is also written to calendar.spa_log. Revised 2026-11-26
-      (owner): maintenance split into Shock and chemicals (Maintenance renamed to Shock:
-      input_datetime.last_shock, counter.spa_shock_total).
+      calendar.spa_log (Shock / Chemicals: <name>; no answer to the second question: Maintenance); a
+      soak too, as "Soak · N min" from its start to its end. No answer within 12 h -> counted in
+      neither (still in Pumps Time). Runs under 10 min that are not follow-ups are not asked about.
+      input_boolean.spa_session_merging blocks a second question while follow-ups are collected
+      (forced off at HA start). Revised 2026-10-26: follow-up merge. Revised 2026-10-28: dates
+      renamed to input_datetime.last_soak / last_maintenance. Revised 2026-10-31: triggered by
+      binary_sensor.sundance_spa_in_use going off from any state (on -> unavailable -> off was
+      missed on 31/10 07:41), with the run start from input_datetime.spa_in_use_since (set by "Spa -
+      Track In Use Start", reset to 1970 once used); runs under 10 min are ignored as before.
+      Revised 2026-11-01: no question in the spa quiet hours 23:00-06:30 by default, set on the Hot
+      Tub Settings page - it waits and asks when they end. Revised 2026-11-06: a recorded soak first
+      copies the old input_datetime.last_soak to input_datetime.spa_previous_soak (shown as
+      'Previous Soak' on the Hot Tub page). Revised 2026-11-08: quiet hours from
+      binary_sensor.spa_quiet_hours (the two time helpers). Revised 2026-11-16: a recorded
+      maintenance is also written to calendar.spa_log. Revised 2026-11-26 (owner): maintenance split
+      into Shock and chemicals (Maintenance renamed to Shock: input_datetime.last_shock,
+      counter.spa_shock_total). Revised 2026-11-26 (owner): soaks are written to the Spa Log too.
     triggers:
       - trigger: state
         entity_id: binary_sensor.sundance_spa_in_use
@@ -1612,6 +1638,19 @@ automation:
                 data:
                   timestamp: '{{ ended }}'
                 note: Session end time
+              - action: calendar.create_event
+                target:
+                  entity_id: calendar.spa_log
+                data:
+                  summary: Soak · {{ minutes | round(0) | int }} min
+                  start_date_time: >-
+                    {{ (ended | float(0) - (minutes | float(0)) * 60) | timestamp_custom('%Y-%m-%d
+                    %H:%M:%S') }}
+                  end_date_time: '{{ ended | float(0) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
+                continue_on_error: true
+                note: >-
+                  Spa Log: the soak from its start to its end (typed minutes for Soaking (edit
+                  time)).
           - conditions:
               - condition: template
                 value_template: '{{ answer == ''MAINT'' }}'
