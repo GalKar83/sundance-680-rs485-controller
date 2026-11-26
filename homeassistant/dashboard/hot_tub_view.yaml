@@ -684,16 +684,19 @@ sections:
             data_generator: >-
               const r = await hass.callWS({type: 'history/history_during_period', start_time:
               start.toISOString(), end_time: end.toISOString(), entity_ids: ['climate.sundance_spa',
-              'binary_sensor.sundance_spa_heating_run'], minimal_response: false, no_attributes: false,
-              significant_changes_only: false}); const temps = (r['climate.sundance_spa'] || []).map(s =>
-              [(s.lu || s.lc) * 1000, (s.a || {}).current_temperature, (s.a || {}).hvac_action]); const runs
-              = []; let on = null; for (const s of (r['binary_sensor.sundance_spa_heating_run'] || [])) {
-              const t = (s.lu || s.lc) * 1000; if (s.s === 'on' && on === null) on = t; else if (s.s !==
-              'on' && on !== null) { runs.push([on, t]); on = null; } } if (on !== null) runs.push([on,
-              end.getTime()]); const out = []; for (const [a, b] of runs) { const from = a - 10000; const
-              before = temps.filter(x => x[0] <= from); if (before.length) out.push([from,
-              before[before.length - 1][1]]); for (const x of temps) if (x[0] > from && x[0] <= b)
-              out.push([x[0], x[1]]); const last = temps.filter(x => x[0] <= b); if (last.length)
+              'binary_sensor.sundance_spa_heating_run', 'binary_sensor.sundance_spa_heater'],
+              minimal_response: false, no_attributes: false, significant_changes_only: false}); const temps =
+              (r['climate.sundance_spa'] || []).map(s => [(s.lu || s.lc) * 1000, (s.a ||
+              {}).current_temperature]).filter(x => typeof x[1] === 'number'); const ev = []; for (const id of
+              ['binary_sensor.sundance_spa_heating_run', 'binary_sensor.sundance_spa_heater']) for (const s of
+              (r[id] || [])) if (s.s === 'on' || s.s === 'off') ev.push([(s.lu || s.lc) * 1000, id, s.s ===
+              'on']); ev.sort((x, y) => x[0] - y[0]); const cur = {}; const runs = []; let on = null; for
+              (const [t, id, v] of ev) { cur[id] = v; const any = Object.values(cur).some(x => x); if (any &&
+              on === null) on = t; else if (!any && on !== null) { runs.push([on, t]); on = null; } } if (on
+              !== null) runs.push([on, end.getTime()]); const out = []; for (const [a, b] of runs) { const
+              from = a - 10000; const before = temps.filter(x => x[0] <= from); if (before.length)
+              out.push([from, before[before.length - 1][1]]); for (const x of temps) if (x[0] > from && x[0]
+              <= b) out.push([x[0], x[1]]); const last = temps.filter(x => x[0] <= b); if (last.length)
               out.push([b, last[last.length - 1][1]]); out.push([b + 1, null]); } return out;
             show:
               in_header: false
@@ -847,16 +850,19 @@ sections:
             data_generator: >-
               const r = await hass.callWS({type: 'history/history_during_period', start_time:
               start.toISOString(), end_time: end.toISOString(), entity_ids: ['climate.sundance_spa',
-              'binary_sensor.sundance_spa_heating_run'], minimal_response: false, no_attributes: false,
-              significant_changes_only: false}); const temps = (r['climate.sundance_spa'] || []).map(s =>
-              [(s.lu || s.lc) * 1000, (s.a || {}).current_temperature, (s.a || {}).hvac_action]); const runs
-              = []; let on = null; for (const s of (r['binary_sensor.sundance_spa_heating_run'] || [])) {
-              const t = (s.lu || s.lc) * 1000; if (s.s === 'on' && on === null) on = t; else if (s.s !==
-              'on' && on !== null) { runs.push([on, t]); on = null; } } if (on !== null) runs.push([on,
-              end.getTime()]); const out = []; for (const [a, b] of runs) { const from = a - 10000; const
-              before = temps.filter(x => x[0] <= from); if (before.length) out.push([from,
-              before[before.length - 1][1]]); for (const x of temps) if (x[0] > from && x[0] <= b)
-              out.push([x[0], x[1]]); const last = temps.filter(x => x[0] <= b); if (last.length)
+              'binary_sensor.sundance_spa_heating_run', 'binary_sensor.sundance_spa_heater'],
+              minimal_response: false, no_attributes: false, significant_changes_only: false}); const temps =
+              (r['climate.sundance_spa'] || []).map(s => [(s.lu || s.lc) * 1000, (s.a ||
+              {}).current_temperature]).filter(x => typeof x[1] === 'number'); const ev = []; for (const id of
+              ['binary_sensor.sundance_spa_heating_run', 'binary_sensor.sundance_spa_heater']) for (const s of
+              (r[id] || [])) if (s.s === 'on' || s.s === 'off') ev.push([(s.lu || s.lc) * 1000, id, s.s ===
+              'on']); ev.sort((x, y) => x[0] - y[0]); const cur = {}; const runs = []; let on = null; for
+              (const [t, id, v] of ev) { cur[id] = v; const any = Object.values(cur).some(x => x); if (any &&
+              on === null) on = t; else if (!any && on !== null) { runs.push([on, t]); on = null; } } if (on
+              !== null) runs.push([on, end.getTime()]); const out = []; for (const [a, b] of runs) { const
+              from = a - 10000; const before = temps.filter(x => x[0] <= from); if (before.length)
+              out.push([from, before[before.length - 1][1]]); for (const x of temps) if (x[0] > from && x[0]
+              <= b) out.push([x[0], x[1]]); const last = temps.filter(x => x[0] <= b); if (last.length)
               out.push([b, last[last.length - 1][1]]); out.push([b + 1, null]); } return out.map(p => [p[0],
               p[1] === null ? null : Math.round(p[1] * 9 / 5 + 32)]);
             show:
