@@ -9,7 +9,9 @@
 # the whole calendar, so an entry added, moved or deleted by hand in the calendar counts right away; the
 # counters counter.spa_shock_total / counter.spa_bromine_additions_total / counter.spa_soaking_sessions_total and
 # input_number.spa_soaking_minutes_total follow the totals
-# (Spa - Spa Log updates the Last dates). Needs the Local Calendar named "Spa Log". Refreshed every 2 minutes.
+# (Spa - Spa Log updates the Last dates). The Today / Week / Month (and stick test Total) sensors are UI template
+# helpers on the Sundance Spa device that read the counts attribute. Needs the Local Calendar named "Spa Log".
+# Refreshed every 2 minutes.
 template:
   - triggers:
       - trigger: homeassistant
@@ -66,106 +68,3 @@ template:
             {%- set ev = (r or {}).get('calendar.spa_log', {}).get('events', []) -%}
             {{ (ev | sort(attribute='start', reverse=true))[:80] }}
           counts: "{{ counts if ok else none }}"
-      - name: Shock Count Today
-        unique_id: spa_log_shock_count_today
-        default_entity_id: sensor.sundance_spa_shock_count_today
-        icon: mdi:flask-outline
-        availability: "{{ ok }}"
-        state: "{{ counts.Shock.today }}"
-      - name: Shock Count Week
-        unique_id: spa_log_shock_count_week
-        default_entity_id: sensor.sundance_spa_shock_count_week
-        icon: mdi:flask-outline
-        availability: "{{ ok }}"
-        state: "{{ counts.Shock.week }}"
-      - name: Shock Count Month
-        unique_id: spa_log_shock_count_month
-        default_entity_id: sensor.sundance_spa_shock_count_month
-        icon: mdi:flask-outline
-        availability: "{{ ok }}"
-        state: "{{ counts.Shock.month }}"
-      - name: Bromine Count Today
-        unique_id: spa_log_bromine_count_today
-        default_entity_id: sensor.sundance_spa_bromine_count_today
-        icon: mdi:bottle-tonic-plus
-        availability: "{{ ok }}"
-        state: "{{ counts.Bromine.today }}"
-      - name: Bromine Count Week
-        unique_id: spa_log_bromine_count_week
-        default_entity_id: sensor.sundance_spa_bromine_count_week
-        icon: mdi:bottle-tonic-plus
-        availability: "{{ ok }}"
-        state: "{{ counts.Bromine.week }}"
-      - name: Bromine Count Month
-        unique_id: spa_log_bromine_count_month
-        default_entity_id: sensor.sundance_spa_bromine_count_month
-        icon: mdi:bottle-tonic-plus
-        availability: "{{ ok }}"
-        state: "{{ counts.Bromine.month }}"
-      - name: Soaking Count Today
-        unique_id: spa_log_soaking_count_today
-        default_entity_id: sensor.sundance_spa_soaking_count_today
-        icon: mdi:hot-tub
-        availability: "{{ ok }}"
-        state: "{{ counts.Soak.today }}"
-      - name: Soaking Count Week
-        unique_id: spa_log_soaking_count_week
-        default_entity_id: sensor.sundance_spa_soaking_count_week
-        icon: mdi:hot-tub
-        availability: "{{ ok }}"
-        state: "{{ counts.Soak.week }}"
-      - name: Soaking Count Month
-        unique_id: spa_log_soaking_count_month
-        default_entity_id: sensor.sundance_spa_soaking_count_month
-        icon: mdi:hot-tub
-        availability: "{{ ok }}"
-        state: "{{ counts.Soak.month }}"
-      - name: Soaking Time Today
-        unique_id: spa_log_soaking_time_today
-        default_entity_id: sensor.sundance_spa_soaking_time_today
-        icon: mdi:hot-tub
-        availability: "{{ ok }}"
-        state: "{{ counts.Soak.min_today }}"
-        unit_of_measurement: min
-        device_class: duration
-      - name: Soaking Time Week
-        unique_id: spa_log_soaking_time_week
-        default_entity_id: sensor.sundance_spa_soaking_time_week
-        icon: mdi:hot-tub
-        availability: "{{ ok }}"
-        state: "{{ counts.Soak.min_week }}"
-        unit_of_measurement: min
-        device_class: duration
-      - name: Soaking Time Month
-        unique_id: spa_log_soaking_time_month
-        default_entity_id: sensor.sundance_spa_soaking_time_month
-        icon: mdi:hot-tub
-        availability: "{{ ok }}"
-        state: "{{ counts.Soak.min_month }}"
-        unit_of_measurement: min
-        device_class: duration
-      - name: Stick Test Count Today
-        unique_id: spa_log_stick_test_count_today
-        default_entity_id: sensor.sundance_spa_stick_test_count_today
-        icon: mdi:test-tube
-        availability: "{{ ok }}"
-        state: "{{ counts['Stick test'].today }}"
-      - name: Stick Test Count Week
-        unique_id: spa_log_stick_test_count_week
-        default_entity_id: sensor.sundance_spa_stick_test_count_week
-        icon: mdi:test-tube
-        availability: "{{ ok }}"
-        state: "{{ counts['Stick test'].week }}"
-      - name: Stick Test Count Month
-        unique_id: spa_log_stick_test_count_month
-        default_entity_id: sensor.sundance_spa_stick_test_count_month
-        icon: mdi:test-tube
-        availability: "{{ ok }}"
-        state: "{{ counts['Stick test'].month }}"
-      - name: Stick Test Count Total
-        unique_id: spa_log_stick_test_count_total
-        default_entity_id: sensor.sundance_spa_stick_test_count_total
-        icon: mdi:test-tube
-        availability: "{{ ok }}"
-        state: "{{ counts['Stick test'].total }}"
-        state_class: total

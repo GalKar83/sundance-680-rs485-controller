@@ -564,3 +564,150 @@
       is_state('binary_sensor.spa_audio_person2_connected','on')) and n not in
       ['—','unknown','unavailable'] and not n.startswith('Paused') }}
     template_type: binary_sensor
+- domain: template
+  title: Shock Count Today
+  options:
+    additional_options:
+      availability: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+    name: Shock Count Today
+    state: '{{ (state_attr(''sensor.spa_log_recent'', ''counts'') or {}).get(''Shock'', {}).get(''today'', 0) }}'
+    template_type: sensor
+- domain: template
+  title: Shock Count Week
+  options:
+    additional_options:
+      availability: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+    name: Shock Count Week
+    state: '{{ (state_attr(''sensor.spa_log_recent'', ''counts'') or {}).get(''Shock'', {}).get(''week'', 0) }}'
+    template_type: sensor
+- domain: template
+  title: Shock Count Month
+  options:
+    additional_options:
+      availability: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+    name: Shock Count Month
+    state: '{{ (state_attr(''sensor.spa_log_recent'', ''counts'') or {}).get(''Shock'', {}).get(''month'', 0) }}'
+    template_type: sensor
+- domain: template
+  title: Bromine Count Today
+  options:
+    additional_options:
+      availability: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+    name: Bromine Count Today
+    state: '{{ (state_attr(''sensor.spa_log_recent'', ''counts'') or {}).get(''Bromine'', {}).get(''today'', 0) }}'
+    template_type: sensor
+- domain: template
+  title: Bromine Count Week
+  options:
+    additional_options:
+      availability: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+    name: Bromine Count Week
+    state: '{{ (state_attr(''sensor.spa_log_recent'', ''counts'') or {}).get(''Bromine'', {}).get(''week'', 0) }}'
+    template_type: sensor
+- domain: template
+  title: Bromine Count Month
+  options:
+    additional_options:
+      availability: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+    name: Bromine Count Month
+    state: '{{ (state_attr(''sensor.spa_log_recent'', ''counts'') or {}).get(''Bromine'', {}).get(''month'', 0) }}'
+    template_type: sensor
+- domain: template
+  title: Stick Test Count Today
+  options:
+    additional_options:
+      availability: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+    name: Stick Test Count Today
+    state: >-
+      {{ (state_attr('sensor.spa_log_recent', 'counts') or {}).get('Stick test', {}).get('today', 0)
+      }}
+    template_type: sensor
+- domain: template
+  title: Stick Test Count Week
+  options:
+    additional_options:
+      availability: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+    name: Stick Test Count Week
+    state: >-
+      {{ (state_attr('sensor.spa_log_recent', 'counts') or {}).get('Stick test', {}).get('week', 0)
+      }}
+    template_type: sensor
+- domain: template
+  title: Stick Test Count Month
+  options:
+    additional_options:
+      availability: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+    name: Stick Test Count Month
+    state: >-
+      {{ (state_attr('sensor.spa_log_recent', 'counts') or {}).get('Stick test', {}).get('month', 0)
+      }}
+    template_type: sensor
+- domain: template
+  title: Stick Test Count Total
+  options:
+    additional_options:
+      availability: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+    name: Stick Test Count Total
+    state: >-
+      {{ (state_attr('sensor.spa_log_recent', 'counts') or {}).get('Stick test', {}).get('total', 0)
+      }}
+    state_class: total
+    template_type: sensor
+- domain: template
+  title: Soaking Count Today
+  options:
+    additional_options:
+      availability: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+    name: Soaking Count Today
+    state: '{{ (state_attr(''sensor.spa_log_recent'', ''counts'') or {}).get(''Soak'', {}).get(''today'', 0) }}'
+    template_type: sensor
+- domain: template
+  title: Soaking Time Today
+  options:
+    additional_options:
+      availability: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+    device_class: duration
+    name: Soaking Time Today
+    state: >-
+      {{ (state_attr('sensor.spa_log_recent', 'counts') or {}).get('Soak', {}).get('min_today', 0)
+      }}
+    template_type: sensor
+    unit_of_measurement: min
+- domain: template
+  title: Soaking Count Week
+  options:
+    additional_options:
+      availability: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+    name: Soaking Count Week
+    state: '{{ (state_attr(''sensor.spa_log_recent'', ''counts'') or {}).get(''Soak'', {}).get(''week'', 0) }}'
+    template_type: sensor
+- domain: template
+  title: Soaking Time Week
+  options:
+    additional_options:
+      availability: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+    device_class: duration
+    name: Soaking Time Week
+    state: '{{ (state_attr(''sensor.spa_log_recent'', ''counts'') or {}).get(''Soak'', {}).get(''min_week'', 0) }}'
+    template_type: sensor
+    unit_of_measurement: min
+- domain: template
+  title: Soaking Count Month
+  options:
+    additional_options:
+      availability: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+    name: Soaking Count Month
+    state: '{{ (state_attr(''sensor.spa_log_recent'', ''counts'') or {}).get(''Soak'', {}).get(''month'', 0) }}'
+    template_type: sensor
+- domain: template
+  title: Soaking Time Month
+  options:
+    additional_options:
+      availability: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+    device_class: duration
+    name: Soaking Time Month
+    state: >-
+      {{ (state_attr('sensor.spa_log_recent', 'counts') or {}).get('Soak', {}).get('min_month', 0)
+      }}
+    template_type: sensor
+    unit_of_measurement: min
