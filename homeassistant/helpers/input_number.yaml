@@ -45,3 +45,39 @@ spa_power_bluewave_playing:
   step: 1
   unit_of_measurement: W
   mode: slider
+spa_reminder_shock_days:
+  name: Spa Reminder Shock Days
+  icon: mdi:flask-round-bottom
+  min: 1
+  max: 30
+  step: 1
+  initial: 8
+  mode: slider
+  unit_of_measurement: days
+spa_reminder_bromine_days:
+  name: Spa Reminder Bromine Days
+  icon: mdi:beaker-outline
+  min: 1
+  max: 14
+  step: 1
+  initial: 4
+  mode: slider
+  unit_of_measurement: days
+spa_reminder_stick_test_days:
+  name: Spa Reminder Stick Test Days
+  icon: mdi:test-tube
+  min: 1
+  max: 30
+  step: 1
+  initial: 10
+  mode: slider
+  unit_of_measurement: days
+spa_reminder_filter_rinse_days:
+  name: Spa Reminder Filter Rinse Days
+  icon: mdi:air-filter
+  min: 7
+  max: 90
+  step: 1
+  initial: 30
+  mode: slider
+  unit_of_measurement: days

@@ -618,7 +618,7 @@ sections:
       - type: tile
         entity: input_number.spa_power_bluewave_standby
         name: Bluewave Standby
-        color: "#0082FC"
+        color: '#0082FC'
         grid_options:
           columns: 6
         visibility:
@@ -628,7 +628,7 @@ sections:
       - type: tile
         entity: input_number.spa_power_bluewave_playing
         name: Bluewave Playing
-        color: "#0082FC"
+        color: '#0082FC'
         grid_options:
           columns: 6
         visibility:
@@ -746,6 +746,54 @@ sections:
                   - ''
                   - unknown
                   - unavailable
+  - type: grid
+    cards:
+      - type: heading
+        heading: Reminders
+        heading_style: title
+        icon: mdi:calendar-clock
+      - type: markdown
+        grid_options:
+          columns: full
+        content: >-
+          <small>Days from the last time until the phone reminder starts (every morning at 08:00,
+          until it is marked done).</small>
+      - type: tile
+        entity: input_number.spa_reminder_shock_days
+        name: Shock
+        features:
+          - type: numeric-input
+            style: slider
+        features_position: inline
+        grid_options:
+          columns: full
+      - type: tile
+        entity: input_number.spa_reminder_bromine_days
+        name: Bromine
+        features:
+          - type: numeric-input
+            style: slider
+        features_position: inline
+        grid_options:
+          columns: full
+      - type: tile
+        entity: input_number.spa_reminder_stick_test_days
+        name: Stick test
+        features:
+          - type: numeric-input
+            style: slider
+        features_position: inline
+        grid_options:
+          columns: full
+      - type: tile
+        entity: input_number.spa_reminder_filter_rinse_days
+        name: Filter rinse
+        features:
+          - type: numeric-input
+            style: slider
+        features_position: inline
+        grid_options:
+          columns: full
   - type: grid
     cards:
       - type: heading

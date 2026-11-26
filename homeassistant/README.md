@@ -102,14 +102,17 @@ Contents
 | `input_boolean.spa_session_merging` | toggle, `initial: false` | soak question: blocks a second question while follow-up runs are merged |
 | `input_boolean.spa_panel_alert_sent` | toggle | panel-used-while-away: one alert per absence |
 | `input_datetime.spa_in_use_since` | date + time | start of the current jet run; 1970-01-01 = none open |
-| `input_datetime.last_soak`, `input_datetime.last_maintenance` | date + time | end of the last soak / maintenance session |
+| `input_datetime.last_soak`, `input_datetime.last_shock` | date + time | end of the last soak / Shock |
+| `input_datetime.spa_last_chemicals`, `input_text.spa_last_chemicals_added` | date + time, text max 100 | the last chemical added (pH+, pH-, Alkalinity+ or a typed name) and when |
+| `input_datetime.spa_last_stick_test` | date + time | the last water test with a stick (test strip) |
+| `input_number.spa_reminder_shock_days`, `…_bromine_days`, `…_stick_test_days`, `…_filter_rinse_days` | slider, days (1–30, 1–14, 1–30, 7–90; default 8, 4, 10, 30) | the *Reminders* section of the Settings page: days from the last time until the reminder starts |
 | `input_datetime.last_rinse_filter` | date + time | when the spa came back on after the last power cut answered "Yes, rinsed" |
 | `input_datetime.last_replacement_filter_date`, `…_clearray_bulb_date`, `…_water_date` | date | date of the counter reset answered "Yes, replaced" |
-| `counter.spa_soaking_sessions_total`, `counter.spa_maintenance_sessions_total` | counter | number of answered sessions |
+| `counter.spa_soaking_sessions_total`, `counter.spa_shock_total` | counter | number of soaks / Shocks |
 | `counter.spa_bromine_additions_total` | counter | number of bromine additions (the phone *Yes*, or a date typed by hand, see *Reminders*) |
 | `input_select.spa_history_metric` | Energy (kWh) / Heater time (h) / Heater runs / Pump 1 time (h) / Pump 2 time (h) | the *Show* dropdown of the Statistics section of the Hot Tub page |
-| `calendar.spa_log` | Local Calendar integration (optional) | the permanent log of maintenance, bromine, filter rinses and replacements (see *Reminders*) |
-| `input_number.spa_soaking_minutes_total`, `input_number.spa_maintenance_minutes_total` | box, 0–100000000, step 0.1, min | total minutes |
+| `calendar.spa_log` | Local Calendar integration (optional) | the permanent log of Shocks, chemicals, stick tests, bromine, filter rinses and replacements (see *Reminders*) |
+| `input_number.spa_soaking_minutes_total`, `input_number.spa_maintenance_minutes_total` | box, 0–100000000, step 0.1, min | total minutes (maintenance = every session answered *Maintenance*, Shock or chemicals) |
 | `input_text.spa_last_heating` | text, max 100 | "34.0 → 35.0 °C · 31 min · 30/10 04:36" |
 | `input_text.spa_heating_run_data` | text, max 60 | open heating run `start_ts;min;max` (empty = none) |
 | `input_text.spa_temp_last_drop` | text, max 60 | last temperature drop `ts;temp` |
@@ -127,9 +130,9 @@ Contents
 | Soaking Time Total → `sensor.sundance_spa_soaking_time_total` | `{{ states('input_number.spa_soaking_minutes_total') \| float(0) }}` | min / duration / total_increasing |
 | Maintenance Time Total → `sensor.sundance_spa_maintenance_time_total` | `{{ states('input_number.spa_maintenance_minutes_total') \| float(0) }}` | min / duration / total_increasing |
 | Soaking Count Total → `sensor.sundance_spa_soaking_count_total` | `{{ states('counter.spa_soaking_sessions_total') \| int(0) }}` | – / – / total_increasing |
-| Maintenance Count Total → `sensor.sundance_spa_maintenance_count_total` | `{{ states('counter.spa_maintenance_sessions_total') \| int(0) }}` | – / – / total_increasing |
+| Shock Count Total → `sensor.sundance_spa_shock_count_total` | `{{ states('counter.spa_shock_total') \| int(0) }}` | – / – / total_increasing |
 | Bromine Count Total → `sensor.sundance_spa_bromine_count_total` | `{{ states('counter.spa_bromine_additions_total') \| int(0) }}` | – / – / total_increasing |
-| Last Soak, Last Maintenance, Last Rinse Filter → `sensor.sundance_spa_last_…` | `{% set d = states('input_datetime.last_soak') %}{{ as_datetime(d).strftime('%d/%m/%Y %H:%M') if d >= '2000' else none }}` | text |
+| Last Soak, Last Shock, Last Rinse Filter → `sensor.sundance_spa_last_…` | `{% set d = states('input_datetime.last_soak') %}{{ as_datetime(d).strftime('%d/%m/%Y %H:%M') if d >= '2000' else none }}` | text |
 | Last Replacement Filter / ClearRay Bulb / Water Date → `sensor.sundance_spa_last_replacement_…_date` | same with `'%d/%m/%Y'` on `input_datetime.last_replacement_…_date` | text |
 
 The date sensors only exist to show a date in DD/MM/YYYY format on the dashboard. They show
@@ -185,9 +188,9 @@ drop does not lose time.
 | Heater Count Today | `binary_sensor.sundance_spa_heater`, on | count | Heater Count Week / Month |
 | ClearRay Bulb Time Today | `sensor.sundance_spa_clearray_bulb`, `On` | time | ClearRay Bulb Time Week / Month |
 
-Soaking / maintenance meters are utility meters on the totals above, with *periodically
+Soaking / Shock meters are utility meters on the totals above, with *periodically
 resetting* off: Soaking Time Today / Week / Month, Soaking Count Today / Week / Month, and
-Maintenance Count Today / Week / Month, and Bromine Count Today / Week / Month (on `sensor.sundance_spa_bromine_count_total`).
+Shock Count Today / Week / Month, and Bromine Count Today / Week / Month (on `sensor.sundance_spa_bromine_count_total`).
 
 Meter cycles:
 
@@ -264,7 +267,7 @@ The chain from power to energy:
 | File | What it does | Notes |
 |---|---|---|
 | `spa_track_in_use_start` | stores the start of a jet run in `input_datetime.spa_in_use_since` | the soak question reads it |
-| `spa_ask_soaking_or_maintenance` | after a jet run of 10+ min, asks *Soaking / Maintenance / Soaking (edit time)* | details below |
+| `spa_ask_soaking_or_maintenance` | after a jet run of 10+ min, asks *Soaking / Maintenance / Soaking (edit time)*; Maintenance then asks *Shock / Chemicals / Other* | details below |
 | `spa_ask_filter_bulb_water_replaced` | when a service counter is reset at the panel, asks whether the item was replaced | sets the Last Replacement date only on Yes |
 | `spa_after_esp_outage` | after the ESP was offline: power cut → filter-rinse question; Wi-Fi drop → adds the estimated energy | details below |
 | `spa_record_last_heating` | "lowest → highest °C · minutes · start" of each heating run | stateless, see §1 |
@@ -284,10 +287,11 @@ The chain from power to energy:
 | `Spa - Plan form: When stays in the future` | keeps the form's time at the earliest possible moment | one-off plans only |
 | `Spa - Plan temperature follows the panel unit` | swaps the form's temperature list between °C and °F | also at HA start |
 | `Spa - Settings dropdowns: follow the spa` / `send a change` | the settings page dropdowns show the spa's value and send a pick through the ESP's number controls | details below |
-| `Spa - Bromine reminder` | 08:00, from 4 calendar days after the last addition | Yes / No buttons; Yes also counts and logs the addition |
-| `Spa - Maintenance reminder` | 08:00, from 8 calendar days after the last maintenance | Done / Not yet |
-| `Spa - Filter rinse reminder` | 08:00, from 30 calendar days after the last rinse | Done / Not yet |
-| `spa_count_manual_maintenance_date` / `spa_count_manual_bromine_date` | a date typed by hand into *Last Maintenance* / *Last Bromine* adds one to the maintenance / bromine count and is logged to `calendar.spa_log` | waits 2 minutes after the last change (restart mode), so the date and time picker counts once; changes made by automations have no user and are ignored |
+| `Spa - Bromine reminder` | 08:00, from 4 calendar days (slider) after the last addition | Yes / No buttons; Yes also counts and logs the addition |
+| `Spa - Shock reminder` | 08:00, from 8 calendar days (slider) after the last Shock | Done / Not yet |
+| `Spa - Stick test reminder` | 08:00, from 10 calendar days (slider) after the last stick test | Tested / Not yet |
+| `Spa - Filter rinse reminder` | 08:00, from 30 calendar days (slider) after the last rinse | Done / Not yet |
+| `spa_count_manual_shock_date` / `spa_count_manual_bromine_date` | a date typed by hand into *Last Shock* / *Last Bromine* adds one to the Shock / bromine count and is logged to `calendar.spa_log` | waits 2 minutes after the last change (restart mode), so the date and time picker counts once; changes made by automations have no user and are ignored |
 | `spa_log_rinse_and_replacement_dates` | one `calendar.spa_log` event for each filter rinse and each real filter / ClearRay bulb / water replacement | follows the four dates, which are only set by an answer or by hand, never by a counter alone; 2-minute wait, an unset 1970 date is ignored |
 
 ### Heating plans
@@ -372,19 +376,21 @@ automation still reports a new unknown status value once.
 
 ### Reminders
 
-Three morning reminders, each at 08:00, each with phone buttons that are their own triggers:
+Four morning reminders, each at 08:00, each with phone buttons that are their own triggers. The number of days of each is a
+slider in the *Reminders* section of the Settings page (`input_number.spa_reminder_*_days`); the defaults are below.
 
 | Reminder | Asks when | Buttons | Moves the date |
 |---|---|---|---|
 | Bromine | 4 or more calendar days after `input_datetime.spa_last_bromine` (or never) | Yes / No | Yes sets it to now, adds one to the bromine count and logs it |
-| Maintenance | 8 or more calendar days after `input_datetime.last_maintenance` | Done / Not yet | Done sets it to now, adds one to the maintenance count and logs it; a maintenance session recorded by the soak/maintenance question also moves it and clears the question |
+| Shock | 8 or more calendar days after `input_datetime.last_shock` | Done / Not yet | Done sets it to now, adds one to the Shock count and logs it; a Shock recorded by the soak/maintenance question also moves it and clears the question |
+| Stick test | 10 or more calendar days after `input_datetime.spa_last_stick_test` | Tested / Not yet | Tested sets it to now and logs it; a chemical recorded by the soak/maintenance question also moves it (chemicals are added only after a test). The reminder is the minimum: after adding a chemical you test again as needed |
 | Filter rinse | 30 or more calendar days after `input_datetime.last_rinse_filter` | Done / Not yet | Done sets it to now; the power-cut rinse question and a manual edit also clear it |
 
 Not yet, No, or no answer: asked again the next morning. The dashboard shows each *Next* date.
 
-**Counting and logging by hand.** A date typed into *Last Maintenance* or *Last Bromine* on the Hot Tub page also adds one to the matching count,
+**Counting and logging by hand.** A date typed into *Last Shock* or *Last Bromine* on the Hot Tub page also adds one to the matching count,
 2 minutes after the last change; the Today / Week / Month counters count at that moment, so a date from an earlier day is still counted as now.
-**Spa Log** (optional): every counted maintenance and bromine action, and each recorded filter rinse and real replacement
+**Spa Log** (optional): every Shock, chemical, stick test and bromine action, and each recorded filter rinse and real replacement
 (filter, ClearRay bulb, water), is also written as an event to a Local Calendar called `Spa Log` (`calendar.spa_log`), with the date and
 time as entered. The calendar is a file that is never purged, so the exact times survive the 10-day detailed history of the recorder; the
 counters themselves are kept as long-term statistics (hourly, forever). Without the calendar everything else works (the calendar
@@ -401,6 +407,10 @@ jet run of 10+ minutes ends, the automation waits 5 minutes:
 - **Short runs.** A run under 10 minutes that is not a follow-up is not asked about.
 - **"Soaking (edit time)"** opens a text field for the minutes you actually spent in the water.
   It accepts digits only, 1–300. Anything else re-asks with the same notification.
+- **Maintenance** adds the minutes to the maintenance time and asks what was added: *Shock*, *Chemicals*
+  (then *pH+ / pH- / Alkalinity+*) or *Other* (a text field for the name). One chemical per session.
+  Shock counts and moves *Last Shock*; a chemical moves *Last Chemicals* and the stick test date. Each is
+  logged to the Spa Log (`Shock`, `Chemicals: pH-`, ...); no answer to this second question logs `Maintenance`.
 - **No answer within 12 h** counts the session in neither total.
 - **The start time comes from the helper, not the trigger.** The trigger is "in use → off" from
   any state, and the run start is read from `spa_in_use_since`. A Wi-Fi blip just when the jets
@@ -515,10 +525,10 @@ The Hot Tub view uses the *sections* layout and has these sections:
 - **Energy:** today / week / month tiles.
 - **Statistics:** the energy date selector, a *Show* dropdown (`input_select.spa_history_metric`) and five statistics graphs of which one is shown
   at a time: Energy, Heater Time, Heater Runs, Pump 1 Time and Pump 2 Time; the date selector drives all of them.
-- **Soaking and Maintenance:** last and previous session, totals and counts, with the bromine
-  row and its *Next* date.
-- **Service:** remaining days and last replacement for water, filter and ClearRay bulb; the
-  maintenance and filter-rinse rows with their *Next* dates.
+- **Soaking:** last and previous session, totals and counts.
+- **Maintenance:** Last Bromine, Last Shock, Last Stick Test (each with its *Next* date), Last Chemicals
+  and Last Filter Rinse.
+- **Service:** remaining days and last replacement for water, filter and ClearRay bulb.
 - **Run Time:** heater, Pump 1 and Pump 2.
 - **Last Heating:** "lowest → highest · minutes · start".
 
@@ -602,7 +612,7 @@ automation work, the second group tests that are still open.
   measurement. Point both at the ESP's Electrical Power, then delete the template.
 - **Lock the Heat Rate.** The learned rate (`new = 0.7 × old + 0.3 × measured`) can wander after an
   odd run; an option to freeze it, or to ignore runs with a soak in the middle.
-- **Maintenance count on the page** next to the soaking counts (the sensor exists).
+- **Shock count on the page** next to the soaking counts (the sensor exists).
 - **Wrap long plan texts** on the Scheduled Plans page instead of shrinking them.
 - **Statistics repair.** The *Today* time counters changed from `history_stats` (measurement) to
   utility meters (total increasing) on the same entity IDs; the old statistics rows keep the old
@@ -622,5 +632,5 @@ automation work, the second group tests that are still open.
 
 - Heating with Eco and the jets on, and the Heater Mode → Auto → back switch of a plan, live.
 - A real Wi-Fi drop through the rewritten outage automation.
-- The Back / Keep / Set answer after a soak, and the real Bromine / Maintenance / Filter rinse
-  notification buttons.
+- The Back / Keep / Set answer after a soak, and the real Bromine / Shock / Stick test / Filter rinse
+  notification buttons, and the Shock / Chemicals / Other question after a maintenance session.

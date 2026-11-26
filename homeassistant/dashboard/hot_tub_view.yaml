@@ -286,7 +286,11 @@ sections:
           else -%}Water {{ '%.1f' % w }}°C · Target {{ '%.1f' % g }}°C{%- endif -%}
         icon: mdi:thermometer
         icon_color: >-
-          {%- set pf = is_state('sensor.sundance_spa_temperature_format', '°F') -%}{%- set w = state_attr('climate.sundance_spa', 'current_temperature') | float(0) -%}{%- set g = state_attr('climate.sundance_spa', 'temperature') | float(0) -%}{%- if pf -%}{%- set w = (w * 9 / 5 + 32) | round(0) -%}{%- set g = (g * 9 / 5 + 32) | round(0) -%}{%- endif -%}{{ '#f44336' if w > g else ('#ff9800' if w == g else '#2196f3') }}
+          {%- set pf = is_state('sensor.sundance_spa_temperature_format', '°F') -%}{%- set w =
+          state_attr('climate.sundance_spa', 'current_temperature') | float(0) -%}{%- set g =
+          state_attr('climate.sundance_spa', 'temperature') | float(0) -%}{%- if pf -%}{%- set w =
+          (w * 9 / 5 + 32) | round(0) -%}{%- set g = (g * 9 / 5 + 32) | round(0) -%}{%- endif -%}{{
+          '#f44336' if w > g else ('#ff9800' if w == g else '#2196f3') }}
         tap_action:
           action: more-info
         grid_options:
@@ -431,9 +435,10 @@ sections:
           (state_attr('climate.sundance_spa', 'current_temperature') | float(99)) <=
           (state_attr('climate.sundance_spa', 'temperature') | float(0)) - 1 -%}{%- set f =
           states('sensor.sundance_spa_primary_filter') -%}{%- if
-          is_state('binary_sensor.sundance_spa_heater', 'on') -%}{{ 'Heating' if f == 'Off' else (f if 'Heating' in f else f ~
-          ' · Heating') }}{%- elif blocked -%}{{ '' if f == 'Off' else f ~ ' · ' }}Heating blocked
-          ({{ m }} until {{ '17:00' if m == 'Eco' else '07:00' }}){%- else -%}{{ f }}{%- endif -%}
+          is_state('binary_sensor.sundance_spa_heater', 'on') -%}{{ 'Heating' if f == 'Off' else (f
+          if 'Heating' in f else f ~ ' · Heating') }}{%- elif blocked -%}{{ '' if f == 'Off' else f
+          ~ ' · ' }}Heating blocked ({{ m }} until {{ '17:00' if m == 'Eco' else '07:00' }}){%- else
+          -%}{{ f }}{%- endif -%}
         icon: >-
           {%- set m = states('sensor.sundance_spa_heater_mode') -%}{%- set h = now().hour -%}{%- set
           blocked = ((m == 'Eco' and 7 <= h < 17) or (m == 'Day' and not (7 <= h < 17))) and not
@@ -608,20 +613,21 @@ sections:
             yaxis_id: temp
             data_generator: >-
               const r = await hass.callWS({type: 'history/history_during_period', start_time:
-              start.toISOString(), end_time: end.toISOString(), entity_ids: ['climate.sundance_spa'],
-              minimal_response: false, no_attributes: false, significant_changes_only: false}); const st =
-              r['climate.sundance_spa'] || []; const rank = {at: 0, below: 1, above: 1}; const rows =
-              st.map(s => { const a = s.a || {}; let v = a.current_temperature; let g = a.temperature; if
-              (typeof v !== 'number' || typeof g !== 'number') return null; return [(s.lu || s.lc) * 1000,
-              v, v > g ? 'above' : (v < g ? 'below' : 'at')]; }); const out = []; let pv = null; let pc =
-              null; for (let i = 0; i < st.length; i++) { const row = rows[i]; if (row === null) { pv =
-              null; pc = null; continue; } const t = Math.max(row[0], start.getTime()); const tn = (i + 1 <
-              st.length) ? (st[i + 1].lu || st[i + 1].lc) * 1000 : end.getTime(); if (row[2] === 'below') {
-              if (pv !== null && rank[pc] <= rank['below']) out.push([t, pv]); out.push([t, row[1]]);
-              out.push([Math.max(tn - 1, t), row[1]]); const nx = (i + 1 < st.length) ? rows[i + 1] : null;
-              if (nx !== null && nx[2] !== 'below' && rank[nx[2]] < rank['below']) out.push([tn, nx[1]]); if
-              (nx === null || nx[2] !== 'below') out.push([tn, null]); } pv = row[1]; pc = row[2]; } return
-              out;
+              start.toISOString(), end_time: end.toISOString(), entity_ids:
+              ['climate.sundance_spa'], minimal_response: false, no_attributes: false,
+              significant_changes_only: false}); const st = r['climate.sundance_spa'] || []; const
+              rank = {at: 0, below: 1, above: 1}; const rows = st.map(s => { const a = s.a || {};
+              let v = a.current_temperature; let g = a.temperature; if (typeof v !== 'number' ||
+              typeof g !== 'number') return null; return [(s.lu || s.lc) * 1000, v, v > g ? 'above'
+              : (v < g ? 'below' : 'at')]; }); const out = []; let pv = null; let pc = null; for
+              (let i = 0; i < st.length; i++) { const row = rows[i]; if (row === null) { pv = null;
+              pc = null; continue; } const t = Math.max(row[0], start.getTime()); const tn = (i + 1
+              < st.length) ? (st[i + 1].lu || st[i + 1].lc) * 1000 : end.getTime(); if (row[2] ===
+              'below') { if (pv !== null && rank[pc] <= rank['below']) out.push([t, pv]);
+              out.push([t, row[1]]); out.push([Math.max(tn - 1, t), row[1]]); const nx = (i + 1 <
+              st.length) ? rows[i + 1] : null; if (nx !== null && nx[2] !== 'below' && rank[nx[2]] <
+              rank['below']) out.push([tn, nx[1]]); if (nx === null || nx[2] !== 'below')
+              out.push([tn, null]); } pv = row[1]; pc = row[2]; } return out;
             show:
               in_header: false
           - entity: climate.sundance_spa
@@ -633,19 +639,21 @@ sections:
             yaxis_id: temp
             data_generator: >-
               const r = await hass.callWS({type: 'history/history_during_period', start_time:
-              start.toISOString(), end_time: end.toISOString(), entity_ids: ['climate.sundance_spa'],
-              minimal_response: false, no_attributes: false, significant_changes_only: false}); const st =
-              r['climate.sundance_spa'] || []; const rank = {at: 0, below: 1, above: 1}; const rows =
-              st.map(s => { const a = s.a || {}; let v = a.current_temperature; let g = a.temperature; if
-              (typeof v !== 'number' || typeof g !== 'number') return null; return [(s.lu || s.lc) * 1000,
-              v, v > g ? 'above' : (v < g ? 'below' : 'at')]; }); const out = []; let pv = null; let pc =
-              null; for (let i = 0; i < st.length; i++) { const row = rows[i]; if (row === null) { pv =
-              null; pc = null; continue; } const t = Math.max(row[0], start.getTime()); const tn = (i + 1 <
-              st.length) ? (st[i + 1].lu || st[i + 1].lc) * 1000 : end.getTime(); if (row[2] === 'at') { if
-              (pv !== null && rank[pc] <= rank['at']) out.push([t, pv]); out.push([t, row[1]]);
-              out.push([Math.max(tn - 1, t), row[1]]); const nx = (i + 1 < st.length) ? rows[i + 1] : null;
-              if (nx !== null && nx[2] !== 'at' && rank[nx[2]] < rank['at']) out.push([tn, nx[1]]); if (nx
-              === null || nx[2] !== 'at') out.push([tn, null]); } pv = row[1]; pc = row[2]; } return out;
+              start.toISOString(), end_time: end.toISOString(), entity_ids:
+              ['climate.sundance_spa'], minimal_response: false, no_attributes: false,
+              significant_changes_only: false}); const st = r['climate.sundance_spa'] || []; const
+              rank = {at: 0, below: 1, above: 1}; const rows = st.map(s => { const a = s.a || {};
+              let v = a.current_temperature; let g = a.temperature; if (typeof v !== 'number' ||
+              typeof g !== 'number') return null; return [(s.lu || s.lc) * 1000, v, v > g ? 'above'
+              : (v < g ? 'below' : 'at')]; }); const out = []; let pv = null; let pc = null; for
+              (let i = 0; i < st.length; i++) { const row = rows[i]; if (row === null) { pv = null;
+              pc = null; continue; } const t = Math.max(row[0], start.getTime()); const tn = (i + 1
+              < st.length) ? (st[i + 1].lu || st[i + 1].lc) * 1000 : end.getTime(); if (row[2] ===
+              'at') { if (pv !== null && rank[pc] <= rank['at']) out.push([t, pv]); out.push([t,
+              row[1]]); out.push([Math.max(tn - 1, t), row[1]]); const nx = (i + 1 < st.length) ?
+              rows[i + 1] : null; if (nx !== null && nx[2] !== 'at' && rank[nx[2]] < rank['at'])
+              out.push([tn, nx[1]]); if (nx === null || nx[2] !== 'at') out.push([tn, null]); } pv =
+              row[1]; pc = row[2]; } return out;
             show:
               in_header: false
           - entity: climate.sundance_spa
@@ -657,20 +665,21 @@ sections:
             yaxis_id: temp
             data_generator: >-
               const r = await hass.callWS({type: 'history/history_during_period', start_time:
-              start.toISOString(), end_time: end.toISOString(), entity_ids: ['climate.sundance_spa'],
-              minimal_response: false, no_attributes: false, significant_changes_only: false}); const st =
-              r['climate.sundance_spa'] || []; const rank = {at: 0, below: 1, above: 1}; const rows =
-              st.map(s => { const a = s.a || {}; let v = a.current_temperature; let g = a.temperature; if
-              (typeof v !== 'number' || typeof g !== 'number') return null; return [(s.lu || s.lc) * 1000,
-              v, v > g ? 'above' : (v < g ? 'below' : 'at')]; }); const out = []; let pv = null; let pc =
-              null; for (let i = 0; i < st.length; i++) { const row = rows[i]; if (row === null) { pv =
-              null; pc = null; continue; } const t = Math.max(row[0], start.getTime()); const tn = (i + 1 <
-              st.length) ? (st[i + 1].lu || st[i + 1].lc) * 1000 : end.getTime(); if (row[2] === 'above') {
-              if (pv !== null && rank[pc] <= rank['above']) out.push([t, pv]); out.push([t, row[1]]);
-              out.push([Math.max(tn - 1, t), row[1]]); const nx = (i + 1 < st.length) ? rows[i + 1] : null;
-              if (nx !== null && nx[2] !== 'above' && rank[nx[2]] < rank['above']) out.push([tn, nx[1]]); if
-              (nx === null || nx[2] !== 'above') out.push([tn, null]); } pv = row[1]; pc = row[2]; } return
-              out;
+              start.toISOString(), end_time: end.toISOString(), entity_ids:
+              ['climate.sundance_spa'], minimal_response: false, no_attributes: false,
+              significant_changes_only: false}); const st = r['climate.sundance_spa'] || []; const
+              rank = {at: 0, below: 1, above: 1}; const rows = st.map(s => { const a = s.a || {};
+              let v = a.current_temperature; let g = a.temperature; if (typeof v !== 'number' ||
+              typeof g !== 'number') return null; return [(s.lu || s.lc) * 1000, v, v > g ? 'above'
+              : (v < g ? 'below' : 'at')]; }); const out = []; let pv = null; let pc = null; for
+              (let i = 0; i < st.length; i++) { const row = rows[i]; if (row === null) { pv = null;
+              pc = null; continue; } const t = Math.max(row[0], start.getTime()); const tn = (i + 1
+              < st.length) ? (st[i + 1].lu || st[i + 1].lc) * 1000 : end.getTime(); if (row[2] ===
+              'above') { if (pv !== null && rank[pc] <= rank['above']) out.push([t, pv]);
+              out.push([t, row[1]]); out.push([Math.max(tn - 1, t), row[1]]); const nx = (i + 1 <
+              st.length) ? rows[i + 1] : null; if (nx !== null && nx[2] !== 'above' && rank[nx[2]] <
+              rank['above']) out.push([tn, nx[1]]); if (nx === null || nx[2] !== 'above')
+              out.push([tn, null]); } pv = row[1]; pc = row[2]; } return out;
             show:
               in_header: false
           - entity: climate.sundance_spa
@@ -685,19 +694,21 @@ sections:
               const r = await hass.callWS({type: 'history/history_during_period', start_time:
               start.toISOString(), end_time: end.toISOString(), entity_ids: ['climate.sundance_spa',
               'binary_sensor.sundance_spa_heating_run', 'binary_sensor.sundance_spa_heater'],
-              minimal_response: false, no_attributes: false, significant_changes_only: false}); const temps =
-              (r['climate.sundance_spa'] || []).map(s => [(s.lu || s.lc) * 1000, (s.a ||
-              {}).current_temperature]).filter(x => typeof x[1] === 'number'); const ev = []; for (const id of
-              ['binary_sensor.sundance_spa_heating_run', 'binary_sensor.sundance_spa_heater']) for (const s of
-              (r[id] || [])) if (s.s === 'on' || s.s === 'off') ev.push([(s.lu || s.lc) * 1000, id, s.s ===
-              'on']); ev.sort((x, y) => x[0] - y[0]); const cur = {}; const runs = []; let on = null; for
-              (const [t, id, v] of ev) { cur[id] = v; const any = Object.values(cur).some(x => x); if (any &&
-              on === null) on = t; else if (!any && on !== null) { runs.push([on, t]); on = null; } } if (on
-              !== null) runs.push([on, end.getTime()]); const out = []; for (const [a, b] of runs) { const
-              from = a - 10000; const before = temps.filter(x => x[0] <= from); if (before.length)
-              out.push([from, before[before.length - 1][1]]); for (const x of temps) if (x[0] > from && x[0]
-              <= b) out.push([x[0], x[1]]); const last = temps.filter(x => x[0] <= b); if (last.length)
-              out.push([b, last[last.length - 1][1]]); out.push([b + 1, null]); } return out;
+              minimal_response: false, no_attributes: false, significant_changes_only: false});
+              const temps = (r['climate.sundance_spa'] || []).map(s => [(s.lu || s.lc) * 1000, (s.a
+              || {}).current_temperature]).filter(x => typeof x[1] === 'number'); const ev = []; for
+              (const id of ['binary_sensor.sundance_spa_heating_run',
+              'binary_sensor.sundance_spa_heater']) for (const s of (r[id] || [])) if (s.s === 'on'
+              || s.s === 'off') ev.push([(s.lu || s.lc) * 1000, id, s.s === 'on']); ev.sort((x, y)
+              => x[0] - y[0]); const cur = {}; const runs = []; let on = null; for (const [t, id, v]
+              of ev) { cur[id] = v; const any = Object.values(cur).some(x => x); if (any && on ===
+              null) on = t; else if (!any && on !== null) { runs.push([on, t]); on = null; } } if
+              (on !== null) runs.push([on, end.getTime()]); const out = []; for (const [a, b] of
+              runs) { const from = a - 10000; const before = temps.filter(x => x[0] <= from); if
+              (before.length) out.push([from, before[before.length - 1][1]]); for (const x of temps)
+              if (x[0] > from && x[0] <= b) out.push([x[0], x[1]]); const last = temps.filter(x =>
+              x[0] <= b); if (last.length) out.push([b, last[last.length - 1][1]]); out.push([b + 1,
+              null]); } return out;
             show:
               in_header: false
           - entity: climate.sundance_spa
@@ -710,13 +721,14 @@ sections:
             yaxis_id: temp
             data_generator: >-
               const r = await hass.callWS({type: 'history/history_during_period', start_time:
-              start.toISOString(), end_time: end.toISOString(), entity_ids: ['climate.sundance_spa'],
-              minimal_response: false, no_attributes: false, significant_changes_only: false}); const st =
-              r['climate.sundance_spa'] || []; const out = []; for (let i = 0; i < st.length; i++) { const t
-              = Math.max((st[i].lu || st[i].lc) * 1000, start.getTime()); const v = (st[i].a ||
-              {}).temperature; const ok = typeof v === 'number'; const tn = (i + 1 < st.length) ? (st[i +
-              1].lu || st[i + 1].lc) * 1000 : end.getTime(); out.push([t, ok ? v : null]); if (ok)
-              out.push([Math.max(tn - 1, t), v]); } return out;
+              start.toISOString(), end_time: end.toISOString(), entity_ids:
+              ['climate.sundance_spa'], minimal_response: false, no_attributes: false,
+              significant_changes_only: false}); const st = r['climate.sundance_spa'] || []; const
+              out = []; for (let i = 0; i < st.length; i++) { const t = Math.max((st[i].lu ||
+              st[i].lc) * 1000, start.getTime()); const v = (st[i].a || {}).temperature; const ok =
+              typeof v === 'number'; const tn = (i + 1 < st.length) ? (st[i + 1].lu || st[i + 1].lc)
+              * 1000 : end.getTime(); out.push([t, ok ? v : null]); if (ok) out.push([Math.max(tn -
+              1, t), v]); } return out;
             show:
               in_header: false
         visibility:
@@ -729,8 +741,8 @@ sections:
             set g = state_attr('climate.sundance_spa', 'temperature') | float(0) -%}{%- set c =
             '#f44336' if w > g else ('#ff9800' if g == w else '#2196f3') -%}#header__states >
             *:nth-child(1) > *:first-child > *:first-child { color: {{ c }} !important; }
-            #header__states > *:nth-child(2) > *:first-child > *:first-child {
-            color: #ff9800 !important; }
+            #header__states > *:nth-child(2) > *:first-child > *:first-child { color: #ff9800
+            !important; }
         update_delay: 7s
       - type: custom:apexcharts-card
         grid_options:
@@ -773,20 +785,22 @@ sections:
             yaxis_id: temp
             data_generator: >-
               const r = await hass.callWS({type: 'history/history_during_period', start_time:
-              start.toISOString(), end_time: end.toISOString(), entity_ids: ['climate.sundance_spa'],
-              minimal_response: false, no_attributes: false, significant_changes_only: false}); const st =
-              r['climate.sundance_spa'] || []; const rank = {at: 0, below: 1, above: 1}; const rows =
-              st.map(s => { const a = s.a || {}; let v = a.current_temperature; let g = a.temperature; if
-              (typeof v !== 'number' || typeof g !== 'number') return null; v = Math.round(v * 9 / 5 + 32);
-              g = Math.round(g * 9 / 5 + 32); return [(s.lu || s.lc) * 1000, v, v > g ? 'above' : (v < g ?
-              'below' : 'at')]; }); const out = []; let pv = null; let pc = null; for (let i = 0; i <
-              st.length; i++) { const row = rows[i]; if (row === null) { pv = null; pc = null; continue; }
-              const t = Math.max(row[0], start.getTime()); const tn = (i + 1 < st.length) ? (st[i + 1].lu ||
-              st[i + 1].lc) * 1000 : end.getTime(); if (row[2] === 'below') { if (pv !== null && rank[pc] <=
-              rank['below']) out.push([t, pv]); out.push([t, row[1]]); out.push([Math.max(tn - 1, t),
-              row[1]]); const nx = (i + 1 < st.length) ? rows[i + 1] : null; if (nx !== null && nx[2] !==
-              'below' && rank[nx[2]] < rank['below']) out.push([tn, nx[1]]); if (nx === null || nx[2] !==
-              'below') out.push([tn, null]); } pv = row[1]; pc = row[2]; } return out;
+              start.toISOString(), end_time: end.toISOString(), entity_ids:
+              ['climate.sundance_spa'], minimal_response: false, no_attributes: false,
+              significant_changes_only: false}); const st = r['climate.sundance_spa'] || []; const
+              rank = {at: 0, below: 1, above: 1}; const rows = st.map(s => { const a = s.a || {};
+              let v = a.current_temperature; let g = a.temperature; if (typeof v !== 'number' ||
+              typeof g !== 'number') return null; v = Math.round(v * 9 / 5 + 32); g = Math.round(g *
+              9 / 5 + 32); return [(s.lu || s.lc) * 1000, v, v > g ? 'above' : (v < g ? 'below' :
+              'at')]; }); const out = []; let pv = null; let pc = null; for (let i = 0; i <
+              st.length; i++) { const row = rows[i]; if (row === null) { pv = null; pc = null;
+              continue; } const t = Math.max(row[0], start.getTime()); const tn = (i + 1 <
+              st.length) ? (st[i + 1].lu || st[i + 1].lc) * 1000 : end.getTime(); if (row[2] ===
+              'below') { if (pv !== null && rank[pc] <= rank['below']) out.push([t, pv]);
+              out.push([t, row[1]]); out.push([Math.max(tn - 1, t), row[1]]); const nx = (i + 1 <
+              st.length) ? rows[i + 1] : null; if (nx !== null && nx[2] !== 'below' && rank[nx[2]] <
+              rank['below']) out.push([tn, nx[1]]); if (nx === null || nx[2] !== 'below')
+              out.push([tn, null]); } pv = row[1]; pc = row[2]; } return out;
             show:
               in_header: false
           - entity: climate.sundance_spa
@@ -798,20 +812,22 @@ sections:
             yaxis_id: temp
             data_generator: >-
               const r = await hass.callWS({type: 'history/history_during_period', start_time:
-              start.toISOString(), end_time: end.toISOString(), entity_ids: ['climate.sundance_spa'],
-              minimal_response: false, no_attributes: false, significant_changes_only: false}); const st =
-              r['climate.sundance_spa'] || []; const rank = {at: 0, below: 1, above: 1}; const rows =
-              st.map(s => { const a = s.a || {}; let v = a.current_temperature; let g = a.temperature; if
-              (typeof v !== 'number' || typeof g !== 'number') return null; v = Math.round(v * 9 / 5 + 32);
-              g = Math.round(g * 9 / 5 + 32); return [(s.lu || s.lc) * 1000, v, v > g ? 'above' : (v < g ?
-              'below' : 'at')]; }); const out = []; let pv = null; let pc = null; for (let i = 0; i <
-              st.length; i++) { const row = rows[i]; if (row === null) { pv = null; pc = null; continue; }
-              const t = Math.max(row[0], start.getTime()); const tn = (i + 1 < st.length) ? (st[i + 1].lu ||
-              st[i + 1].lc) * 1000 : end.getTime(); if (row[2] === 'at') { if (pv !== null && rank[pc] <=
-              rank['at']) out.push([t, pv]); out.push([t, row[1]]); out.push([Math.max(tn - 1, t), row[1]]);
-              const nx = (i + 1 < st.length) ? rows[i + 1] : null; if (nx !== null && nx[2] !== 'at' &&
-              rank[nx[2]] < rank['at']) out.push([tn, nx[1]]); if (nx === null || nx[2] !== 'at')
-              out.push([tn, null]); } pv = row[1]; pc = row[2]; } return out;
+              start.toISOString(), end_time: end.toISOString(), entity_ids:
+              ['climate.sundance_spa'], minimal_response: false, no_attributes: false,
+              significant_changes_only: false}); const st = r['climate.sundance_spa'] || []; const
+              rank = {at: 0, below: 1, above: 1}; const rows = st.map(s => { const a = s.a || {};
+              let v = a.current_temperature; let g = a.temperature; if (typeof v !== 'number' ||
+              typeof g !== 'number') return null; v = Math.round(v * 9 / 5 + 32); g = Math.round(g *
+              9 / 5 + 32); return [(s.lu || s.lc) * 1000, v, v > g ? 'above' : (v < g ? 'below' :
+              'at')]; }); const out = []; let pv = null; let pc = null; for (let i = 0; i <
+              st.length; i++) { const row = rows[i]; if (row === null) { pv = null; pc = null;
+              continue; } const t = Math.max(row[0], start.getTime()); const tn = (i + 1 <
+              st.length) ? (st[i + 1].lu || st[i + 1].lc) * 1000 : end.getTime(); if (row[2] ===
+              'at') { if (pv !== null && rank[pc] <= rank['at']) out.push([t, pv]); out.push([t,
+              row[1]]); out.push([Math.max(tn - 1, t), row[1]]); const nx = (i + 1 < st.length) ?
+              rows[i + 1] : null; if (nx !== null && nx[2] !== 'at' && rank[nx[2]] < rank['at'])
+              out.push([tn, nx[1]]); if (nx === null || nx[2] !== 'at') out.push([tn, null]); } pv =
+              row[1]; pc = row[2]; } return out;
             show:
               in_header: false
           - entity: climate.sundance_spa
@@ -823,20 +839,22 @@ sections:
             yaxis_id: temp
             data_generator: >-
               const r = await hass.callWS({type: 'history/history_during_period', start_time:
-              start.toISOString(), end_time: end.toISOString(), entity_ids: ['climate.sundance_spa'],
-              minimal_response: false, no_attributes: false, significant_changes_only: false}); const st =
-              r['climate.sundance_spa'] || []; const rank = {at: 0, below: 1, above: 1}; const rows =
-              st.map(s => { const a = s.a || {}; let v = a.current_temperature; let g = a.temperature; if
-              (typeof v !== 'number' || typeof g !== 'number') return null; v = Math.round(v * 9 / 5 + 32);
-              g = Math.round(g * 9 / 5 + 32); return [(s.lu || s.lc) * 1000, v, v > g ? 'above' : (v < g ?
-              'below' : 'at')]; }); const out = []; let pv = null; let pc = null; for (let i = 0; i <
-              st.length; i++) { const row = rows[i]; if (row === null) { pv = null; pc = null; continue; }
-              const t = Math.max(row[0], start.getTime()); const tn = (i + 1 < st.length) ? (st[i + 1].lu ||
-              st[i + 1].lc) * 1000 : end.getTime(); if (row[2] === 'above') { if (pv !== null && rank[pc] <=
-              rank['above']) out.push([t, pv]); out.push([t, row[1]]); out.push([Math.max(tn - 1, t),
-              row[1]]); const nx = (i + 1 < st.length) ? rows[i + 1] : null; if (nx !== null && nx[2] !==
-              'above' && rank[nx[2]] < rank['above']) out.push([tn, nx[1]]); if (nx === null || nx[2] !==
-              'above') out.push([tn, null]); } pv = row[1]; pc = row[2]; } return out;
+              start.toISOString(), end_time: end.toISOString(), entity_ids:
+              ['climate.sundance_spa'], minimal_response: false, no_attributes: false,
+              significant_changes_only: false}); const st = r['climate.sundance_spa'] || []; const
+              rank = {at: 0, below: 1, above: 1}; const rows = st.map(s => { const a = s.a || {};
+              let v = a.current_temperature; let g = a.temperature; if (typeof v !== 'number' ||
+              typeof g !== 'number') return null; v = Math.round(v * 9 / 5 + 32); g = Math.round(g *
+              9 / 5 + 32); return [(s.lu || s.lc) * 1000, v, v > g ? 'above' : (v < g ? 'below' :
+              'at')]; }); const out = []; let pv = null; let pc = null; for (let i = 0; i <
+              st.length; i++) { const row = rows[i]; if (row === null) { pv = null; pc = null;
+              continue; } const t = Math.max(row[0], start.getTime()); const tn = (i + 1 <
+              st.length) ? (st[i + 1].lu || st[i + 1].lc) * 1000 : end.getTime(); if (row[2] ===
+              'above') { if (pv !== null && rank[pc] <= rank['above']) out.push([t, pv]);
+              out.push([t, row[1]]); out.push([Math.max(tn - 1, t), row[1]]); const nx = (i + 1 <
+              st.length) ? rows[i + 1] : null; if (nx !== null && nx[2] !== 'above' && rank[nx[2]] <
+              rank['above']) out.push([tn, nx[1]]); if (nx === null || nx[2] !== 'above')
+              out.push([tn, null]); } pv = row[1]; pc = row[2]; } return out;
             show:
               in_header: false
           - entity: climate.sundance_spa
@@ -851,20 +869,22 @@ sections:
               const r = await hass.callWS({type: 'history/history_during_period', start_time:
               start.toISOString(), end_time: end.toISOString(), entity_ids: ['climate.sundance_spa',
               'binary_sensor.sundance_spa_heating_run', 'binary_sensor.sundance_spa_heater'],
-              minimal_response: false, no_attributes: false, significant_changes_only: false}); const temps =
-              (r['climate.sundance_spa'] || []).map(s => [(s.lu || s.lc) * 1000, (s.a ||
-              {}).current_temperature]).filter(x => typeof x[1] === 'number'); const ev = []; for (const id of
-              ['binary_sensor.sundance_spa_heating_run', 'binary_sensor.sundance_spa_heater']) for (const s of
-              (r[id] || [])) if (s.s === 'on' || s.s === 'off') ev.push([(s.lu || s.lc) * 1000, id, s.s ===
-              'on']); ev.sort((x, y) => x[0] - y[0]); const cur = {}; const runs = []; let on = null; for
-              (const [t, id, v] of ev) { cur[id] = v; const any = Object.values(cur).some(x => x); if (any &&
-              on === null) on = t; else if (!any && on !== null) { runs.push([on, t]); on = null; } } if (on
-              !== null) runs.push([on, end.getTime()]); const out = []; for (const [a, b] of runs) { const
-              from = a - 10000; const before = temps.filter(x => x[0] <= from); if (before.length)
-              out.push([from, before[before.length - 1][1]]); for (const x of temps) if (x[0] > from && x[0]
-              <= b) out.push([x[0], x[1]]); const last = temps.filter(x => x[0] <= b); if (last.length)
-              out.push([b, last[last.length - 1][1]]); out.push([b + 1, null]); } return out.map(p => [p[0],
-              p[1] === null ? null : Math.round(p[1] * 9 / 5 + 32)]);
+              minimal_response: false, no_attributes: false, significant_changes_only: false});
+              const temps = (r['climate.sundance_spa'] || []).map(s => [(s.lu || s.lc) * 1000, (s.a
+              || {}).current_temperature]).filter(x => typeof x[1] === 'number'); const ev = []; for
+              (const id of ['binary_sensor.sundance_spa_heating_run',
+              'binary_sensor.sundance_spa_heater']) for (const s of (r[id] || [])) if (s.s === 'on'
+              || s.s === 'off') ev.push([(s.lu || s.lc) * 1000, id, s.s === 'on']); ev.sort((x, y)
+              => x[0] - y[0]); const cur = {}; const runs = []; let on = null; for (const [t, id, v]
+              of ev) { cur[id] = v; const any = Object.values(cur).some(x => x); if (any && on ===
+              null) on = t; else if (!any && on !== null) { runs.push([on, t]); on = null; } } if
+              (on !== null) runs.push([on, end.getTime()]); const out = []; for (const [a, b] of
+              runs) { const from = a - 10000; const before = temps.filter(x => x[0] <= from); if
+              (before.length) out.push([from, before[before.length - 1][1]]); for (const x of temps)
+              if (x[0] > from && x[0] <= b) out.push([x[0], x[1]]); const last = temps.filter(x =>
+              x[0] <= b); if (last.length) out.push([b, last[last.length - 1][1]]); out.push([b + 1,
+              null]); } return out.map(p => [p[0], p[1] === null ? null : Math.round(p[1] * 9 / 5 +
+              32)]);
             show:
               in_header: false
           - entity: climate.sundance_spa
@@ -877,13 +897,14 @@ sections:
             yaxis_id: temp
             data_generator: >-
               const r = await hass.callWS({type: 'history/history_during_period', start_time:
-              start.toISOString(), end_time: end.toISOString(), entity_ids: ['climate.sundance_spa'],
-              minimal_response: false, no_attributes: false, significant_changes_only: false}); const st =
-              r['climate.sundance_spa'] || []; const out = []; for (let i = 0; i < st.length; i++) { const t
-              = Math.max((st[i].lu || st[i].lc) * 1000, start.getTime()); const v0 = (st[i].a ||
-              {}).temperature; const ok = typeof v0 === 'number'; const v = ok ? Math.round(v0 * 9 / 5 + 32)
-              : null; const tn = (i + 1 < st.length) ? (st[i + 1].lu || st[i + 1].lc) * 1000 :
-              end.getTime(); out.push([t, v]); if (ok) out.push([Math.max(tn - 1, t), v]); } return out;
+              start.toISOString(), end_time: end.toISOString(), entity_ids:
+              ['climate.sundance_spa'], minimal_response: false, no_attributes: false,
+              significant_changes_only: false}); const st = r['climate.sundance_spa'] || []; const
+              out = []; for (let i = 0; i < st.length; i++) { const t = Math.max((st[i].lu ||
+              st[i].lc) * 1000, start.getTime()); const v0 = (st[i].a || {}).temperature; const ok =
+              typeof v0 === 'number'; const v = ok ? Math.round(v0 * 9 / 5 + 32) : null; const tn =
+              (i + 1 < st.length) ? (st[i + 1].lu || st[i + 1].lc) * 1000 : end.getTime();
+              out.push([t, v]); if (ok) out.push([Math.max(tn - 1, t), v]); } return out;
             show:
               in_header: false
           - entity: sensor.spa_water_f
@@ -915,8 +936,8 @@ sections:
             9 / 5 + 32) | round(0) -%}{%- set g = (g * 9 / 5 + 32) | round(0) -%}{%- set c =
             '#f44336' if w > g else ('#ff9800' if g == w else '#2196f3') -%}#header__states >
             *:nth-child(1) > *:first-child > *:first-child { color: {{ c }} !important; }
-            #header__states > *:nth-child(2) > *:first-child > *:first-child {
-            color: #ff9800 !important; }
+            #header__states > *:nth-child(2) > *:first-child > *:first-child { color: #ff9800
+            !important; }
         update_delay: 7s
       - type: custom:mushroom-template-card
         entity: sensor.spa_next_plan
@@ -1007,14 +1028,32 @@ sections:
         icon: mdi:wrench-clock
         heading: Maintenance
       - type: custom:mushroom-template-card
-        entity: input_datetime.last_maintenance
-        primary: Last Maintenance
+        entity: input_datetime.spa_last_bromine
+        primary: Last Bromine
         secondary: >-
-          {%- set t = state_attr('input_datetime.last_maintenance', 'timestamp') | float(0) -%}{%-
+          {%- set t = state_attr('input_datetime.spa_last_bromine', 'timestamp') | float(0) -%}{%-
           set due = today_at('08:00') + timedelta(days=(as_local(as_datetime(t)).date() -
-          now().date()).days + 8) -%}{%- if due <= now() -%}{%- set due = today_at('08:00') if
-          today_at('08:00') > now() else today_at('08:00') + timedelta(days=1) -%}{%- endif -%}{{ t
-          | timestamp_custom('%d/%m %H:%M') }} · Next {{ due.strftime('%d/%m %H:%M') }}
+          now().date()).days + (states('input_number.spa_reminder_bromine_days') | int(4))) -%}{%-
+          if due <= now() -%}{%- set due = today_at('08:00') if today_at('08:00') > now() else
+          today_at('08:00') + timedelta(days=1) -%}{%- endif -%}{{ 'Not set' if t < 172800 else t |
+          timestamp_custom('%d/%m %H:%M') }} · Next {{ due.strftime('%d/%m %H:%M') }}
+        icon: mdi:bottle-tonic-plus
+        icon_color: green
+        tap_action:
+          action: more-info
+        grid_options:
+          columns: 12
+          rows: 1
+      - type: custom:mushroom-template-card
+        entity: input_datetime.last_shock
+        primary: Last Shock
+        secondary: >-
+          {%- set t = state_attr('input_datetime.last_shock', 'timestamp') | float(0) -%}{%- set due
+          = today_at('08:00') + timedelta(days=(as_local(as_datetime(t)).date() - now().date()).days
+          + (states('input_number.spa_reminder_shock_days') | int(8))) -%}{%- if due <= now() -%}{%-
+          set due = today_at('08:00') if today_at('08:00') > now() else today_at('08:00') +
+          timedelta(days=1) -%}{%- endif -%}{{ t | timestamp_custom('%d/%m %H:%M') }} · Next {{
+          due.strftime('%d/%m %H:%M') }}
         icon: mdi:flask-outline
         icon_color: white
         tap_action:
@@ -1023,37 +1062,53 @@ sections:
           columns: 12
           rows: 1
       - type: custom:mushroom-template-card
+        entity: input_datetime.spa_last_stick_test
+        primary: Last Stick Test
+        secondary: >-
+          {%- set t = state_attr('input_datetime.spa_last_stick_test', 'timestamp') | float(0)
+          -%}{%- set due = today_at('08:00') + timedelta(days=(as_local(as_datetime(t)).date() -
+          now().date()).days + (states('input_number.spa_reminder_stick_test_days') | int(10)))
+          -%}{%- if due <= now() -%}{%- set due = today_at('08:00') if today_at('08:00') > now()
+          else today_at('08:00') + timedelta(days=1) -%}{%- endif -%}{{ 'Not set' if t < 172800 else
+          t | timestamp_custom('%d/%m %H:%M') }} · Next {{ due.strftime('%d/%m %H:%M') }}
+        icon: mdi:test-tube
+        icon_color: purple
+        tap_action:
+          action: more-info
+        grid_options:
+          columns: 12
+          rows: 1
+      - type: custom:mushroom-template-card
+        entity: input_datetime.spa_last_chemicals
+        primary: Last Chemicals
+        secondary: >-
+          {%- set t = state_attr('input_datetime.spa_last_chemicals', 'timestamp') | float(0) -%}{%-
+          set w = states('input_text.spa_last_chemicals_added') -%}{{ 'None yet' if t < 172800 else
+          (w if w not in ['', 'unknown', 'unavailable'] else 'Chemicals') ~ ' · ' ~ (t |
+          timestamp_custom('%d/%m %H:%M')) }}
+        icon: mdi:flask-outline
+        icon_color: teal
+        tap_action:
+          action: more-info
+        grid_options:
+          columns: 12
+          rows: 1
+      - type: custom:mushroom-template-card
         entity: input_datetime.last_rinse_filter
-        primary: Filter - Last Rinse
+        primary: Last Filter Rinse
         secondary: >-
           {%- set t = state_attr('input_datetime.last_rinse_filter', 'timestamp') | float(0) -%}{%-
           set due = today_at('08:00') + timedelta(days=(as_local(as_datetime(t)).date() -
-          now().date()).days + 30) -%}{%- if due <= now() -%}{%- set due = today_at('08:00') if
-          today_at('08:00') > now() else today_at('08:00') + timedelta(days=1) -%}{%- endif -%}{{ t
-          | timestamp_custom('%d/%m %H:%M') }} · Next {{ due.strftime('%d/%m %H:%M') }}
+          now().date()).days + (states('input_number.spa_reminder_filter_rinse_days') | int(30)))
+          -%}{%- if due <= now() -%}{%- set due = today_at('08:00') if today_at('08:00') > now()
+          else today_at('08:00') + timedelta(days=1) -%}{%- endif -%}{{ t | timestamp_custom('%d/%m
+          %H:%M') }} · Next {{ due.strftime('%d/%m %H:%M') }}
         icon: mdi:shower-head
         icon_color: blue
         tap_action:
           action: more-info
         grid_options:
           columns: full
-          rows: 1
-      - type: custom:mushroom-template-card
-        entity: input_datetime.spa_last_bromine
-        primary: Last Bromine
-        secondary: >-
-          {%- set t = state_attr('input_datetime.spa_last_bromine', 'timestamp') | float(0) -%}{%-
-          set due = today_at('08:00') + timedelta(days=(as_local(as_datetime(t)).date() -
-          now().date()).days + 4) -%}{%- if due <= now() -%}{%- set due = today_at('08:00') if
-          today_at('08:00') > now() else today_at('08:00') + timedelta(days=1) -%}{%- endif -%}{{
-          'Not set' if t < 172800 else t | timestamp_custom('%d/%m %H:%M') }} · Next {{
-          due.strftime('%d/%m %H:%M') }}
-        icon: mdi:bottle-tonic-plus
-        icon_color: green
-        tap_action:
-          action: more-info
-        grid_options:
-          columns: 12
           rows: 1
   - type: grid
     cards:

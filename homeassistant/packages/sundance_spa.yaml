@@ -33,8 +33,8 @@ input_boolean:
   spa_plan_5_on:
     name: Spa Plan 5 On
 input_datetime:
-  last_maintenance:
-    name: Last Maintenance (Storage)
+  last_shock:
+    name: Last Shock (Storage)
     icon: mdi:flask-outline
     has_date: true
     has_time: true
@@ -106,6 +106,16 @@ input_datetime:
     icon: mdi:bell-ring
     has_date: false
     has_time: true
+  spa_last_stick_test:
+    name: Spa Last Stick Test
+    icon: mdi:test-tube
+    has_date: true
+    has_time: true
+  spa_last_chemicals:
+    name: Spa Last Chemicals
+    icon: mdi:flask-outline
+    has_date: true
+    has_time: true
 input_number:
   spa_soaking_minutes_total:
     name: Spa Real Use Minutes Total
@@ -137,6 +147,42 @@ input_number:
     step: 5
     unit_of_measurement: min
     mode: slider
+  spa_reminder_shock_days:
+    name: Spa Reminder Shock Days
+    icon: mdi:flask-round-bottom
+    min: 1
+    max: 30
+    step: 1
+    initial: 8
+    mode: slider
+    unit_of_measurement: days
+  spa_reminder_bromine_days:
+    name: Spa Reminder Bromine Days
+    icon: mdi:beaker-outline
+    min: 1
+    max: 14
+    step: 1
+    initial: 4
+    mode: slider
+    unit_of_measurement: days
+  spa_reminder_stick_test_days:
+    name: Spa Reminder Stick Test Days
+    icon: mdi:test-tube
+    min: 1
+    max: 30
+    step: 1
+    initial: 10
+    mode: slider
+    unit_of_measurement: days
+  spa_reminder_filter_rinse_days:
+    name: Spa Reminder Filter Rinse Days
+    icon: mdi:air-filter
+    min: 7
+    max: 90
+    step: 1
+    initial: 30
+    mode: slider
+    unit_of_measurement: days
 input_select:
   spa_plan_mode:
     name: Spa Plan Mode
@@ -333,6 +379,12 @@ input_text:
     min: 0
     max: 30
     mode: text
+  spa_last_chemicals_added:
+    name: Spa Last Chemicals Added
+    icon: mdi:flask-outline
+    min: 0
+    max: 100
+    mode: text
   spa_notify_service:
     name: Spa Notify Service
     icon: mdi:cellphone-message
@@ -348,8 +400,8 @@ counter:
     step: 1
     restore: true
     maximum: null
-  spa_maintenance_sessions_total:
-    name: Spa Maintenance Sessions Total
+  spa_shock_total:
+    name: Spa Shock Count (Storage)
     icon: mdi:flask-outline
     initial: 0
     minimum: 0
@@ -439,23 +491,23 @@ utility_meter:
     cycle: monthly
     periodically_resetting: false
     always_available: true
-  sundance_spa_maintenance_count_today:
-    name: Spa Maintenance Count Today
-    source: sensor.sundance_spa_maintenance_count_total
+  sundance_spa_shock_count_today:
+    name: Spa Shock Count Today
+    source: sensor.sundance_spa_shock_count_total
     cycle: daily
     periodically_resetting: false
     always_available: true
-  sundance_spa_maintenance_count_week:
-    name: Spa Maintenance Count Week
-    source: sensor.sundance_spa_maintenance_count_total
+  sundance_spa_shock_count_week:
+    name: Spa Shock Count Week
+    source: sensor.sundance_spa_shock_count_total
     cycle: weekly
     offset:
       days: 6
     periodically_resetting: false
     always_available: true
-  sundance_spa_maintenance_count_month:
-    name: Spa Maintenance Count Month
-    source: sensor.sundance_spa_maintenance_count_total
+  sundance_spa_shock_count_month:
+    name: Spa Shock Count Month
+    source: sensor.sundance_spa_shock_count_total
     cycle: monthly
     periodically_resetting: false
     always_available: true
@@ -633,12 +685,12 @@ template:
         state_class: total_increasing
         availability: '{{ has_value(''counter.spa_soaking_sessions_total'') }}'
         default_entity_id: sensor.sundance_spa_soaking_count_total
-      - name: Spa Maintenance Count Total
-        unique_id: sundance_spa_spa_maintenance_count_total
-        state: '{{ states(''counter.spa_maintenance_sessions_total'') | int(0) }}'
+      - name: Spa Shock Count Total
+        unique_id: sundance_spa_spa_shock_count_total
+        state: '{{ states(''counter.spa_shock_total'') | int(0) }}'
         state_class: total_increasing
-        availability: '{{ has_value(''counter.spa_maintenance_sessions_total'') }}'
-        default_entity_id: sensor.sundance_spa_maintenance_count_total
+        availability: '{{ has_value(''counter.spa_shock_total'') }}'
+        default_entity_id: sensor.sundance_spa_shock_count_total
       - name: Spa Bromine Count Total
         unique_id: sundance_spa_spa_bromine_count_total
         state: '{{ states(''counter.spa_bromine_additions_total'') | int(0) }}'
@@ -669,12 +721,12 @@ template:
           {% set d = states('input_datetime.last_soak') %}{{ as_datetime(d).strftime('%d/%m/%Y
           %H:%M') if d >= '2000' else none }}
         default_entity_id: sensor.sundance_spa_last_soak
-      - name: Last Spa Maintenance
-        unique_id: sundance_spa_last_spa_maintenance
+      - name: Last Spa Shock
+        unique_id: sundance_spa_last_spa_shock
         state: >-
-          {% set d = states('input_datetime.last_maintenance') %}{{
-          as_datetime(d).strftime('%d/%m/%Y %H:%M') if d >= '2000' else none }}
-        default_entity_id: sensor.sundance_spa_last_maintenance
+          {% set d = states('input_datetime.last_shock') %}{{ as_datetime(d).strftime('%d/%m/%Y
+          %H:%M') if d >= '2000' else none }}
+        default_entity_id: sensor.sundance_spa_last_shock
       - name: Last Rinse Filter
         unique_id: sundance_spa_last_rinse_filter
         state: >-
@@ -1341,20 +1393,26 @@ automation:
       there was no follow-up, otherwise from the start of the first run to the end of the last one,
       gaps included (time spent in the spa with the pump off counts; the 5-min wait itself is never
       added). Soaking -> Spa Soaking totals + Last Soak (end of the last run); Maintenance -> Spa
-      Maintenance totals + Last Maintenance. No answer within 12 h -> counted in neither (still in
-      Pumps Time). Runs under 10 min that are not follow-ups are not asked about.
-      input_boolean.spa_session_merging blocks a second question while follow-ups are collected
-      (forced off at HA start). Revised 2026-10-26: follow-up merge. Revised 2026-10-28: dates
-      renamed to input_datetime.last_soak / last_maintenance. Revised 2026-10-31: triggered by
-      binary_sensor.sundance_spa_in_use going off from any state (on -> unavailable -> off was
-      missed on 31/10 07:41), with the run start from input_datetime.spa_in_use_since (set by "Spa -
-      Track In Use Start", reset to 1970 once used); runs under 10 min are ignored as before.
-      Revised 2026-11-01: no question in the spa quiet hours 23:00-06:30 by default, set on the Hot
-      Tub Settings page - it waits and asks when they end. Revised 2026-11-06: a recorded soak first
-      copies the old input_datetime.last_soak to input_datetime.spa_previous_soak (shown as
-      'Previous Soak' on the Hot Tub page). Revised 2026-11-08: quiet hours from
-      binary_sensor.spa_quiet_hours (the two time helpers). Revised 2026-11-16: a recorded
-      maintenance is also written to calendar.spa_log.
+      Maintenance time, then a second question: Shock / Chemicals / Other (typed); Chemicals asks
+      pH+ / pH- / Alkalinity+. Shock -> Shock count + Last Shock; a chemical -> Last Chemicals
+      (input_datetime.spa_last_chemicals + input_text.spa_last_chemicals_added) and the stick test
+      date (input_datetime.spa_last_stick_test) if it was earlier. Each one is written to
+      calendar.spa_log (Shock / Chemicals: <name>; no answer to the second question: Maintenance).
+      No answer within 12 h -> counted in neither (still in Pumps Time). Runs under 10 min that are
+      not follow-ups are not asked about. input_boolean.spa_session_merging blocks a second question
+      while follow-ups are collected (forced off at HA start). Revised 2026-10-26: follow-up merge.
+      Revised 2026-10-28: dates renamed to input_datetime.last_soak / last_maintenance. Revised
+      2026-10-31: triggered by binary_sensor.sundance_spa_in_use going off from any state (on ->
+      unavailable -> off was missed on 31/10 07:41), with the run start from
+      input_datetime.spa_in_use_since (set by "Spa - Track In Use Start", reset to 1970 once used);
+      runs under 10 min are ignored as before. Revised 2026-11-01: no question in the spa quiet
+      hours 23:00-06:30 by default, set on the Hot Tub Settings page - it waits and asks when they
+      end. Revised 2026-11-06: a recorded soak first copies the old input_datetime.last_soak to
+      input_datetime.spa_previous_soak (shown as 'Previous Soak' on the Hot Tub page). Revised
+      2026-11-08: quiet hours from binary_sensor.spa_quiet_hours (the two time helpers). Revised
+      2026-11-16: a recorded maintenance is also written to calendar.spa_log. Revised 2026-11-26
+      (owner): maintenance split into Shock and chemicals (Maintenance renamed to Shock:
+      input_datetime.last_shock, counter.spa_shock_total).
     triggers:
       - trigger: state
         entity_id: binary_sensor.sundance_spa_in_use
@@ -1558,18 +1616,6 @@ automation:
               - condition: template
                 value_template: '{{ answer == ''MAINT'' }}'
             sequence:
-              - action: counter.increment
-                target:
-                  entity_id: counter.spa_maintenance_sessions_total
-              - action: calendar.create_event
-                target:
-                  entity_id: calendar.spa_log
-                data:
-                  summary: Maintenance
-                  start_date_time: '{{ ended | float(0) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
-                  end_date_time: '{{ (ended | float(0) + 60) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
-                continue_on_error: true
-                note: 'Spa Log: one event at the end of the session'
               - action: input_number.set_value
                 target:
                   entity_id: input_number.spa_maintenance_minutes_total
@@ -1577,12 +1623,169 @@ automation:
                   value: >-
                     {{ (states('input_number.spa_maintenance_minutes_total') | float(0) + minutes |
                     float(0)) | round(1) }}
-              - action: input_datetime.set_datetime
-                target:
-                  entity_id: input_datetime.last_maintenance
+                note: Maintenance time counts every maintenance session (shock or chemicals).
+              - variables:
+                  kind: none
+                  added: ''
+              - action: '{{ states(''input_text.spa_notify_service'') }}'
                 data:
-                  timestamp: '{{ ended }}'
-                note: Session end time
+                  title: Spa maintenance
+                  message: What did you add?
+                  data:
+                    tag: '{{ tag }}'
+                    sticky: true
+                    persistent: true
+                    clickAction: noAction
+                    priority: high
+                    ttl: 0
+                    actions:
+                      - action: SHOCK_{{ tag }}
+                        title: Shock
+                      - action: CHEM_{{ tag }}
+                        title: Chemicals
+                      - action: OTHER_{{ tag }}
+                        title: Other
+                        behavior: textInput
+                        textInputButtonTitle: Save
+                        textInputPlaceholder: What did you add?
+              - wait_for_trigger:
+                  - trigger: event
+                    event_type: mobile_app_notification_action
+                    event_data:
+                      action: SHOCK_{{ tag }}
+                  - trigger: event
+                    event_type: mobile_app_notification_action
+                    event_data:
+                      action: CHEM_{{ tag }}
+                  - trigger: event
+                    event_type: mobile_app_notification_action
+                    event_data:
+                      action: OTHER_{{ tag }}
+                timeout:
+                  hours: 12
+                continue_on_timeout: true
+              - variables:
+                  kind: >-
+                    {{ wait.trigger.event.data.action.split('_')[0] if wait.trigger is not none else
+                    'none' }}
+                  added: >-
+                    {{ ((wait.trigger.event.data.get('reply_text', '') | string | trim) or 'Other')
+                    if wait.trigger is not none and
+                    wait.trigger.event.data.action.startswith('OTHER_') else '' }}
+              - if:
+                  - condition: template
+                    value_template: '{{ kind == ''CHEM'' }}'
+                then:
+                  - action: '{{ states(''input_text.spa_notify_service'') }}'
+                    data:
+                      title: Spa maintenance
+                      message: Which chemical?
+                      data:
+                        tag: '{{ tag }}'
+                        sticky: true
+                        persistent: true
+                        clickAction: noAction
+                        priority: high
+                        ttl: 0
+                        actions:
+                          - action: PHUP_{{ tag }}
+                            title: pH+
+                          - action: PHDOWN_{{ tag }}
+                            title: pH-
+                          - action: ALK_{{ tag }}
+                            title: Alkalinity+
+                  - wait_for_trigger:
+                      - trigger: event
+                        event_type: mobile_app_notification_action
+                        event_data:
+                          action: PHUP_{{ tag }}
+                      - trigger: event
+                        event_type: mobile_app_notification_action
+                        event_data:
+                          action: PHDOWN_{{ tag }}
+                      - trigger: event
+                        event_type: mobile_app_notification_action
+                        event_data:
+                          action: ALK_{{ tag }}
+                    timeout:
+                      hours: 12
+                    continue_on_timeout: true
+                  - variables:
+                      added: >-
+                        {{ {'PHUP': 'pH+', 'PHDOWN': 'pH-', 'ALK':
+                        'Alkalinity+'}[wait.trigger.event.data.action.split('_')[0]] if wait.trigger
+                        is not none else '' }}
+                note: 'Chemicals: one of the three common ones (one chemical per session).'
+              - choose:
+                  - conditions:
+                      - condition: template
+                        value_template: '{{ kind == ''SHOCK'' }}'
+                    sequence:
+                      - action: counter.increment
+                        target:
+                          entity_id: counter.spa_shock_total
+                      - action: calendar.create_event
+                        target:
+                          entity_id: calendar.spa_log
+                        data:
+                          summary: Shock
+                          start_date_time: '{{ ended | float(0) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
+                          end_date_time: '{{ (ended | float(0) + 60) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
+                        continue_on_error: true
+                        note: 'Spa Log: one event at the end of the session'
+                      - action: input_datetime.set_datetime
+                        target:
+                          entity_id: input_datetime.last_shock
+                        data:
+                          timestamp: '{{ ended }}'
+                        note: Session end time
+                  - conditions:
+                      - condition: template
+                        value_template: '{{ added | length > 0 }}'
+                    sequence:
+                      - action: calendar.create_event
+                        target:
+                          entity_id: calendar.spa_log
+                        data:
+                          summary: 'Chemicals: {{ added }}'
+                          start_date_time: '{{ ended | float(0) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
+                          end_date_time: '{{ (ended | float(0) + 60) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
+                        continue_on_error: true
+                        note: 'Spa Log: one event at the end of the session'
+                      - action: input_text.set_value
+                        target:
+                          entity_id: input_text.spa_last_chemicals_added
+                        data:
+                          value: '{{ added[:100] }}'
+                      - action: input_datetime.set_datetime
+                        target:
+                          entity_id: input_datetime.spa_last_chemicals
+                        data:
+                          timestamp: '{{ ended }}'
+                      - if:
+                          - condition: template
+                            value_template: >-
+                              {{ (state_attr('input_datetime.spa_last_stick_test', 'timestamp') |
+                              float(0)) < ended | float(0) }}
+                        then:
+                          - action: input_datetime.set_datetime
+                            target:
+                              entity_id: input_datetime.spa_last_stick_test
+                            data:
+                              timestamp: '{{ ended }}'
+                        note: >-
+                          Chemicals are added only after a stick test, so the test counts as done
+                          (never moved back).
+                default:
+                  - action: calendar.create_event
+                    target:
+                      entity_id: calendar.spa_log
+                    data:
+                      summary: Maintenance
+                      start_date_time: '{{ ended | float(0) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
+                      end_date_time: '{{ (ended | float(0) + 60) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
+                    continue_on_error: true
+                    note: 'No answer to what was added: logged as plain Maintenance.'
         note: 'No answer within 12 h: nothing is counted.'
       - action: '{{ states(''input_text.spa_notify_service'') }}'
         data:
@@ -1595,14 +1798,16 @@ automation:
   - id: sundance_spa_spa_bromine_reminder
     alias: Spa - Bromine reminder
     description: >-
-      Every morning at 08:00, if bromine was last added 4 or more calendar days ago
+      Every morning at 08:00, if bromine was last added the number of days set on the Hot Tub
+      Settings page (input_number.spa_reminder_bromine_days, default 4) or more calendar days ago
       (input_datetime.spa_last_bromine, or never), asks the phone 'Added bromine?' with Yes / No.
-      Yes sets the date and time to now, so the next question comes 4 days later, and adds one to
-      the bromine counter (counter.spa_bromine_additions_total). No, or no answer: asked again the
-      next morning at 08:00. The answer is its own trigger, so it still works after an HA restart.
-      The date can also be set by hand from the Hot Tub page (counted by 'Spa - Count manual bromine
-      date'). Created 2026-11-05. Revised 2026-11-16: Yes also counts. Yes also writes the addition
-      to calendar.spa_log.
+      Yes sets the date and time to now, so the next question comes that many days later, and adds
+      one to the bromine counter (counter.spa_bromine_additions_total). No, or no answer: asked
+      again the next morning at 08:00. The answer is its own trigger, so it still works after an HA
+      restart. The date can also be set by hand from the Hot Tub page (counted by 'Spa - Count
+      manual bromine date'). Created 2026-11-05. Revised 2026-11-16: Yes also counts. Yes also
+      writes the addition to calendar.spa_log. Revised 2026-11-26 (owner): days from the slider
+      instead of a fixed 4.
     triggers:
       - trigger: time
         at: '08:00:00'
@@ -1625,8 +1830,11 @@ automation:
               - condition: template
                 value_template: >-
                   {%- set t = state_attr('input_datetime.spa_last_bromine', 'timestamp') | float(0)
-                  -%}{{ (now().date() - as_local(as_datetime(t)).date()).days >= 4 }}
-                note: 4 or more calendar days since the last addition.
+                  -%}{{ (now().date() - as_local(as_datetime(t)).date()).days >=
+                  states('input_number.spa_reminder_bromine_days') | int(4) }}
+                note: >-
+                  The slider days (input_number.spa_reminder_bromine_days) or more since the last
+                  addition.
             sequence:
               - action: '{{ states(''input_text.spa_notify_service'') }}'
                 data:
@@ -1668,8 +1876,8 @@ automation:
                   summary: Bromine
                   start_date_time: '{{ now().strftime(''%Y-%m-%d %H:%M:%S'') }}'
                   end_date_time: '{{ (now() + timedelta(minutes=1)).strftime(''%Y-%m-%d %H:%M:%S'') }}'
-                continue_on_error: true
                 note: Spa Log
+                continue_on_error: true
               - action: '{{ states(''input_text.spa_notify_service'') }}'
                 data:
                   message: clear_notification
@@ -1726,19 +1934,21 @@ automation:
             timestamp_custom('%Y-%m-%d %H:%M:%S') }}
         note: 'Spa Log: the date and time as entered'
     mode: restart
-  - id: sundance_spa_spa_count_manual_maintenance_date
-    alias: Spa - Count manual maintenance date
+  - id: sundance_spa_spa_count_manual_shock_date
+    alias: Spa - Count manual shock date
     description: >-
-      When Last Maintenance (input_datetime.last_maintenance) is set by hand from the dashboard,
-      adds one to counter.spa_maintenance_sessions_total, which feeds the Today / Week / Month /
-      Total counters. Waits 2 minutes after the LAST change (every new change restarts the wait), so
-      stepping through the date and time picker counts once. Changes made by automations (the phone
-      answers) have no user and are ignored here, they already count themselves. The counters count
-      at the moment this runs, so a date from an earlier day is still counted as now. Created
-      2026-11-16. Also writes the entered date and time to calendar.spa_log.
+      When Last Shock (input_datetime.last_shock) is set by hand from the dashboard, counts one
+      Shock in counter.spa_shock_total, which feeds the Today / Week / Month / Total Shock counters.
+      Waits 2 minutes after the LAST change (every new change restarts the wait), so stepping
+      through the date and time picker counts once. Changes made by automations (the phone Done
+      answer, the Soaking or Maintenance question) have no user and are ignored here, they already
+      count themselves. The counters count at the moment this runs, so a date from an earlier day is
+      still counted as now. Also writes Shock with the entered date and time to calendar.spa_log.
+      Created 2026-11-16 as 'Count manual maintenance date'. Revised 2026-11-26 (owner): Maintenance
+      renamed to Shock.
     triggers:
       - trigger: state
-        entity_id: input_datetime.last_maintenance
+        entity_id: input_datetime.last_shock
         not_from:
           - unavailable
           - unknown
@@ -1755,16 +1965,16 @@ automation:
         note: Wait for the last change of the date and time picker.
       - action: counter.increment
         target:
-          entity_id: counter.spa_maintenance_sessions_total
+          entity_id: counter.spa_shock_total
       - action: calendar.create_event
         target:
           entity_id: calendar.spa_log
         data:
-          summary: Maintenance
-          start_date_time: '{{ states(''input_datetime.last_maintenance'') }}'
+          summary: Shock
+          start_date_time: '{{ states(''input_datetime.last_shock'') }}'
           end_date_time: >-
-            {{ (as_timestamp(states('input_datetime.last_maintenance')) + 60) |
-            timestamp_custom('%Y-%m-%d %H:%M:%S') }}
+            {{ (as_timestamp(states('input_datetime.last_shock')) + 60) | timestamp_custom('%Y-%m-%d
+            %H:%M:%S') }}
         note: 'Spa Log: the date and time as entered'
     mode: restart
   - id: sundance_spa_spa_decoder_notice
@@ -1929,12 +2139,14 @@ automation:
   - id: sundance_spa_spa_filter_rinse_reminder
     alias: Spa - Filter rinse reminder
     description: >-
-      From 30 calendar days after the last filter rinse (input_datetime.last_rinse_filter), asks the
-      phone every morning at 08:00 until it is done. Done sets the date and time to now. A rinse
-      recorded by the power-off question ('Spa - Ask: Filter Rinsed After Power Off') or by hand
-      moves the date as well and clears the question. Not yet, or no answer: asked again the next
-      morning. Answers are their own triggers, so they still work after an HA restart. Created
-      2026-11-05.
+      From the number of days set on the Hot Tub Settings page
+      (input_number.spa_reminder_filter_rinse_days, default 30) after the last filter rinse
+      (input_datetime.last_rinse_filter), asks the phone every morning at 08:00 until it is done.
+      Done sets the date and time to now. A rinse recorded by the power-off question ('Spa - Ask:
+      Filter Rinsed After Power Off') or by hand moves the date as well and clears the question. Not
+      yet, or no answer: asked again the next morning. Answers are their own triggers, so they still
+      work after an HA restart. Created 2026-11-05. Revised 2026-11-26 (owner): days from the slider
+      instead of a fixed 30.
     triggers:
       - trigger: time
         at: '08:00:00'
@@ -1963,8 +2175,11 @@ automation:
               - condition: template
                 value_template: >-
                   {%- set t = state_attr('input_datetime.last_rinse_filter', 'timestamp') | float(0)
-                  -%}{{ (now().date() - as_local(as_datetime(t)).date()).days >= 30 }}
-                note: 30 or more calendar days since the last rinse.
+                  -%}{{ (now().date() - as_local(as_datetime(t)).date()).days >=
+                  states('input_number.spa_reminder_filter_rinse_days') | int(30) }}
+                note: >-
+                  The slider days (input_number.spa_reminder_filter_rinse_days) or more since the
+                  last rinse.
             sequence:
               - action: '{{ states(''input_text.spa_notify_service'') }}'
                 data:
@@ -2548,108 +2763,6 @@ automation:
                 timestamp_custom('%Y-%m-%d') }}
             continue_on_error: true
         note: A date with a time is a short event, a date only is all-day.
-  - id: sundance_spa_spa_maintenance_reminder
-    alias: Spa - Maintenance reminder
-    description: >-
-      From the 8th day without maintenance (8 or more calendar days since
-      input_datetime.last_maintenance, i.e. 7 full days without), asks the phone every morning at
-      08:00 until it is done. Done sets the date and time to now; a maintenance session recorded by
-      'Spa - Ask: Soaking or Maintenance' moves the date as well and clears the question. Not yet,
-      or no answer: asked again the next morning. Done also adds one to the maintenance count
-      (counter.spa_maintenance_sessions_total); maintenance time counts only real pump sessions.
-      Answers are their own triggers, so they still work after an HA restart. Created 2026-11-05.
-      Revised 2026-11-16: Done also writes the maintenance to calendar.spa_log.
-    triggers:
-      - trigger: time
-        at: '08:00:00'
-        id: morning
-      - trigger: event
-        event_type: mobile_app_notification_action
-        event_data:
-          action: SPA_MAINTENANCE_DONE
-        id: done
-      - trigger: event
-        event_type: mobile_app_notification_action
-        event_data:
-          action: SPA_MAINTENANCE_LATER
-        id: later
-      - trigger: state
-        entity_id: input_datetime.last_maintenance
-        not_to:
-          - unavailable
-          - unknown
-        id: recorded
-    actions:
-      - choose:
-          - conditions:
-              - condition: trigger
-                id: morning
-              - condition: template
-                value_template: >-
-                  {%- set t = state_attr('input_datetime.last_maintenance', 'timestamp') | float(0)
-                  -%}{{ (now().date() - as_local(as_datetime(t)).date()).days >= 8 }}
-                note: 8 or more calendar days since the last maintenance.
-            sequence:
-              - action: '{{ states(''input_text.spa_notify_service'') }}'
-                data:
-                  title: Spa maintenance
-                  message: >-
-                    {%- set t = state_attr('input_datetime.last_maintenance', 'timestamp') |
-                    float(0) -%}Maintenance is due. Last done {{ t | timestamp_custom('%d/%m %H:%M')
-                    }} ({{ (now().date() - as_local(as_datetime(t)).date()).days }} days ago). Done?
-                  data:
-                    tag: spa_maintenance
-                    actions:
-                      - action: SPA_MAINTENANCE_DONE
-                        title: Done
-                      - action: SPA_MAINTENANCE_LATER
-                        title: Not yet
-                    sticky: true
-                    persistent: true
-                    clickAction: noAction
-                    priority: high
-                    ttl: 0
-          - conditions:
-              - condition: trigger
-                id: done
-            sequence:
-              - action: counter.increment
-                target:
-                  entity_id: counter.spa_maintenance_sessions_total
-                note: >-
-                  Counts in the Today / Week / Month / Total maintenance counters; maintenance time
-                  stays with real pump sessions.
-              - action: input_datetime.set_datetime
-                target:
-                  entity_id: input_datetime.last_maintenance
-                data:
-                  timestamp: '{{ as_timestamp(now()) | int }}'
-              - action: calendar.create_event
-                target:
-                  entity_id: calendar.spa_log
-                data:
-                  summary: Maintenance
-                  start_date_time: '{{ now().strftime(''%Y-%m-%d %H:%M:%S'') }}'
-                  end_date_time: '{{ (now() + timedelta(minutes=1)).strftime(''%Y-%m-%d %H:%M:%S'') }}'
-                continue_on_error: true
-                note: Spa Log
-              - action: '{{ states(''input_text.spa_notify_service'') }}'
-                data:
-                  message: clear_notification
-                  data:
-                    tag: spa_maintenance
-          - conditions:
-              - condition: trigger
-                id:
-                  - later
-                  - recorded
-            sequence:
-              - action: '{{ states(''input_text.spa_notify_service'') }}'
-                data:
-                  message: clear_notification
-                  data:
-                    tag: spa_maintenance
-    mode: queued
   - id: sundance_spa_spa_plan_form_when_stays_in_the_future
     alias: 'Spa - Plan form: When stays in the future'
     description: >-
@@ -3267,7 +3380,10 @@ automation:
       the values the spa allows: Primary Filter start 00:00-23:00; Filter Change Off, 10-180 (steps
       of 10); ClearRay Off, 10-360 and 365; Water Refresh Off, 30-180 (steps of 30). A current value
       off that grid (e.g. 141 days, or Change Now) is put at the top of its list. 'Spa - Settings
-      dropdowns: send a change' writes a pick to the spa. Created 2026-11-03.
+      dropdowns: send a change' writes a pick to the spa. Created 2026-11-03. 2026-11-22: when a
+      counter changes (e.g. 305 -> 304 days at midnight) the old selected value is kept in the list
+      for the moment between the new list and the new pick, so Home Assistant no longer logs
+      'Current option ... no longer valid' every day.
     triggers:
       - trigger: state
         entity_id:
@@ -3305,9 +3421,16 @@ automation:
                 opts: >-
                   {%- set c = states(repeat.item.src) | string -%}{%- set g =
                   repeat.item.grid.split(',') -%}{{ g if c in g else [c] + g }}
+                with_old: >-
+                  {%- set c = states(repeat.item.src) | string -%}{%- set g =
+                  repeat.item.grid.split(',') -%}{%- set o = states(repeat.item.sel) | string -%}{%-
+                  set n = g if c in g else [c] + g -%}{{ n if (o in n or o in ['unknown',
+                  'unavailable', '']) else n + [o] }}
               note: >-
                 Compared as text: a variable holding 170 renders as a number (bug of 2026-11-03: 170
-                was added twice and set_options failed).
+                was added twice and set_options failed). with_old = the new list plus the value
+                selected now, so the list never loses the selected value (no 'no longer valid'
+                warning).
             - if:
                 - condition: template
                   value_template: '{{ states(repeat.item.src) not in [''unknown'', ''unavailable'', ''''] }}'
@@ -3320,7 +3443,7 @@ automation:
                       target:
                         entity_id: '{{ repeat.item.sel }}'
                       data:
-                        options: '{{ opts }}'
+                        options: '{{ with_old }}'
                 - if:
                     - condition: template
                       value_template: '{{ states(repeat.item.sel) != (states(repeat.item.src) | string) }}'
@@ -3330,6 +3453,15 @@ automation:
                         entity_id: '{{ repeat.item.sel }}'
                       data:
                         option: '{{ states(repeat.item.src) | string }}'
+                - if:
+                    - condition: template
+                      value_template: '{{ state_attr(repeat.item.sel, ''options'') != opts }}'
+                  then:
+                    - action: input_select.set_options
+                      target:
+                        entity_id: '{{ repeat.item.sel }}'
+                      data:
+                        options: '{{ opts }}'
     mode: queued
     max: 5
   - id: sundance_spa_spa_settings_dropdowns_send_a_change
@@ -3401,6 +3533,211 @@ automation:
             int if trigger.id == 'pf' else pick | int) }}
     mode: queued
     max: 10
+  - id: sundance_spa_spa_shock_reminder
+    alias: Spa - Shock reminder
+    description: >-
+      From the day set on the Hot Tub Settings page (input_number.spa_reminder_shock_days, default
+      8: that many or more calendar days since input_datetime.last_shock), asks the phone every
+      morning at 08:00 until it is done. Done sets the date and time to now; a Shock recorded by
+      'Spa - Ask: Soaking or Maintenance' moves the date as well and clears the question. Not yet,
+      or no answer: asked again the next morning. Done also adds one to the Shock count
+      (counter.spa_shock_total) and writes Shock to calendar.spa_log; maintenance time counts only
+      real pump sessions. Answers are their own triggers, so they still work after an HA restart.
+      Created 2026-11-05 as the Maintenance reminder. Revised 2026-11-16: Done also writes to
+      calendar.spa_log. Revised 2026-11-26 (owner): renamed Shock (what maintenance meant), days
+      from the slider instead of a fixed 8.
+    triggers:
+      - trigger: time
+        at: '08:00:00'
+        id: morning
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: SPA_SHOCK_DONE
+        id: done
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: SPA_SHOCK_LATER
+        id: later
+      - trigger: state
+        entity_id: input_datetime.last_shock
+        not_to:
+          - unavailable
+          - unknown
+        id: recorded
+    actions:
+      - choose:
+          - conditions:
+              - condition: trigger
+                id: morning
+              - condition: template
+                value_template: >-
+                  {%- set t = state_attr('input_datetime.last_shock', 'timestamp') | float(0) -%}{{
+                  (now().date() - as_local(as_datetime(t)).date()).days >=
+                  states('input_number.spa_reminder_shock_days') | int(8) }}
+                note: The slider's days or more since the last Shock.
+            sequence:
+              - action: '{{ states(''input_text.spa_notify_service'') }}'
+                data:
+                  title: Spa shock
+                  message: >-
+                    {%- set t = state_attr('input_datetime.last_shock', 'timestamp') | float(0)
+                    -%}Shock is due. Last done {{ t | timestamp_custom('%d/%m %H:%M') }} ({{
+                    (now().date() - as_local(as_datetime(t)).date()).days }} days ago). Done?
+                  data:
+                    tag: spa_shock
+                    actions:
+                      - action: SPA_SHOCK_DONE
+                        title: Done
+                      - action: SPA_SHOCK_LATER
+                        title: Not yet
+                    sticky: true
+                    persistent: true
+                    clickAction: noAction
+                    priority: high
+                    ttl: 0
+          - conditions:
+              - condition: trigger
+                id: done
+            sequence:
+              - action: counter.increment
+                target:
+                  entity_id: counter.spa_shock_total
+                note: >-
+                  Counts in the Today / Week / Month / Total Shock counters; maintenance time stays
+                  with real pump sessions.
+              - action: input_datetime.set_datetime
+                target:
+                  entity_id: input_datetime.last_shock
+                data:
+                  timestamp: '{{ as_timestamp(now()) | int }}'
+              - action: calendar.create_event
+                target:
+                  entity_id: calendar.spa_log
+                data:
+                  summary: Shock
+                  start_date_time: '{{ now().strftime(''%Y-%m-%d %H:%M:%S'') }}'
+                  end_date_time: '{{ (now() + timedelta(minutes=1)).strftime(''%Y-%m-%d %H:%M:%S'') }}'
+                note: Spa Log
+                continue_on_error: true
+              - action: '{{ states(''input_text.spa_notify_service'') }}'
+                data:
+                  message: clear_notification
+                  data:
+                    tag: spa_shock
+          - conditions:
+              - condition: trigger
+                id:
+                  - later
+                  - recorded
+            sequence:
+              - action: '{{ states(''input_text.spa_notify_service'') }}'
+                data:
+                  message: clear_notification
+                  data:
+                    tag: spa_shock
+    mode: queued
+  - id: sundance_spa_spa_stick_test_reminder
+    alias: Spa - Stick test reminder
+    description: >-
+      From the number of days set on the Hot Tub Settings page
+      (input_number.spa_reminder_stick_test_days, default 10) after the last stick (test strip)
+      check (input_datetime.spa_last_stick_test), asks the phone every morning at 08:00 'Test the
+      water?' until it is done. Tested sets the date and time to now and writes 'Stick test' to
+      calendar.spa_log. Not yet, or no answer: asked again the next morning. A chemical recorded by
+      'Spa - Ask: Soaking or Maintenance' also moves the date (chemicals are added only after a
+      test) and clears the question; so does a date set by hand. The reminder is the minimum: after
+      adding a chemical the owner tests again as needed. Answers are their own triggers, so they
+      still work after an HA restart. Created 2026-11-26 (owner).
+    triggers:
+      - trigger: time
+        at: '08:00:00'
+        id: morning
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: SPA_STICK_DONE
+        id: done
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: SPA_STICK_LATER
+        id: later
+      - trigger: state
+        entity_id: input_datetime.spa_last_stick_test
+        not_to:
+          - unavailable
+          - unknown
+        id: recorded
+    actions:
+      - choose:
+          - conditions:
+              - condition: trigger
+                id: morning
+              - condition: template
+                value_template: >-
+                  {%- set t = state_attr('input_datetime.spa_last_stick_test', 'timestamp') |
+                  float(0) -%}{{ (now().date() - as_local(as_datetime(t)).date()).days >=
+                  states('input_number.spa_reminder_stick_test_days') | int(10) }}
+                note: The slider days or more since the last stick test.
+            sequence:
+              - action: '{{ states(''input_text.spa_notify_service'') }}'
+                data:
+                  title: Spa water test
+                  message: >-
+                    {%- set t = state_attr('input_datetime.spa_last_stick_test', 'timestamp') |
+                    float(0) -%}{%- if t < 172800 -%}Time to test the water with a stick. Tested?{%-
+                    else -%}Time to test the water with a stick. Last tested {{ t |
+                    timestamp_custom('%d/%m %H:%M') }} ({{ (now().date() -
+                    as_local(as_datetime(t)).date()).days }} days ago). Tested?{%- endif -%}
+                  data:
+                    tag: spa_stick_test
+                    actions:
+                      - action: SPA_STICK_DONE
+                        title: Tested
+                      - action: SPA_STICK_LATER
+                        title: Not yet
+                    sticky: true
+                    persistent: true
+                    clickAction: noAction
+                    priority: high
+                    ttl: 0
+          - conditions:
+              - condition: trigger
+                id: done
+            sequence:
+              - action: input_datetime.set_datetime
+                target:
+                  entity_id: input_datetime.spa_last_stick_test
+                data:
+                  timestamp: '{{ as_timestamp(now()) | int }}'
+              - action: calendar.create_event
+                target:
+                  entity_id: calendar.spa_log
+                data:
+                  summary: Stick test
+                  start_date_time: '{{ now().strftime(''%Y-%m-%d %H:%M:%S'') }}'
+                  end_date_time: '{{ (now() + timedelta(minutes=1)).strftime(''%Y-%m-%d %H:%M:%S'') }}'
+                note: Spa Log
+                continue_on_error: true
+              - action: '{{ states(''input_text.spa_notify_service'') }}'
+                data:
+                  message: clear_notification
+                  data:
+                    tag: spa_stick_test
+          - conditions:
+              - condition: trigger
+                id:
+                  - later
+                  - recorded
+            sequence:
+              - action: '{{ states(''input_text.spa_notify_service'') }}'
+                data:
+                  message: clear_notification
+                  data:
+                    tag: spa_stick_test
+    mode: queued
   - id: sundance_spa_spa_track_in_use_start
     alias: Spa - Track In Use Start
     description: >-
@@ -3428,24 +3765,13 @@ automation:
       temperature itself crosses the limit, so changing the target (by hand or by a plan) does not
       fire it, and at most once an hour. Sent through script.spa_notify, so in the spa quiet hours
       (23:00-06:30 by default) it is held until they end; tapping it opens the Hot Tub page. Created
-      2026-11-17.
+      2026-11-17. 2026-11-22: the temperatures are read with attributes.get(...), so a state without
+      attributes (the ESP unavailable after a Wi-Fi drop) no longer logs 'no attribute
+      current_temperature'.
     triggers:
       - trigger: state
         entity_id: climate.sundance_spa
         attribute: current_temperature
-    variables:
-      tw: '{{ trigger.to_state.attributes.current_temperature | float(none) }}'
-      tg: '{{ trigger.to_state.attributes.temperature | float(none) }}'
-      fw: >-
-        {{ trigger.from_state.attributes.current_temperature | float(none) if trigger.from_state is
-        not none else none }}
-      fg: >-
-        {{ trigger.from_state.attributes.temperature | float(none) if trigger.from_state is not none
-        else none }}
-      kind: >-
-        {%- if tw is number and tg is number and fw is number and fg is number and tg == fg -%}{%-
-        if tw <= tg - 1.5 and fw > fg - 1.5 -%}below{%- elif tw >= tg + 2 and fw < fg + 2
-        -%}above{%- else -%}none{%- endif -%}{%- else -%}none{%- endif -%}
     conditions:
       - condition: template
         value_template: '{{ kind != ''none'' }}'
@@ -3479,6 +3805,19 @@ automation:
                     now().strftime('%H:%M') }}). Consider opening the cover to release some heat.
                   tag: spa_water_temp
                   url: /home-control/hot-tub
+    variables:
+      tw: '{{ trigger.to_state.attributes.get(''current_temperature'') | float(none) }}'
+      tg: '{{ trigger.to_state.attributes.get(''temperature'') | float(none) }}'
+      fw: >-
+        {{ trigger.from_state.attributes.get('current_temperature') | float(none) if
+        trigger.from_state is not none else none }}
+      fg: >-
+        {{ trigger.from_state.attributes.get('temperature') | float(none) if trigger.from_state is
+        not none else none }}
+      kind: >-
+        {%- if tw is number and tg is number and fw is number and fg is number and tg == fg -%}{%-
+        if tw <= tg - 1.5 and fw > fg - 1.5 -%}below{%- elif tw >= tg + 2 and fw < fg + 2
+        -%}above{%- else -%}none{%- endif -%}{%- else -%}none{%- endif -%}
     mode: single
     max_exceeded: silent
 script:

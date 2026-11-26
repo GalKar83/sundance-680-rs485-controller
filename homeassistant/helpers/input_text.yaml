@@ -82,3 +82,9 @@ spa_audio_bluetooth_mac:
   min: 0
   max: 17
   mode: text
+spa_last_chemicals_added:
+  name: Spa Last Chemicals Added
+  icon: mdi:flask-outline
+  min: 0
+  max: 100
+  mode: text

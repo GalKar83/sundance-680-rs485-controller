@@ -1,0 +1,99 @@
+alias: Spa - Stick test reminder
+description: >-
+  From the number of days set on the Hot Tub Settings page
+  (input_number.spa_reminder_stick_test_days, default 10) after the last stick (test strip) check
+  (input_datetime.spa_last_stick_test), asks the phone every morning at 08:00 'Test the water?'
+  until it is done. Tested sets the date and time to now and writes 'Stick test' to
+  calendar.spa_log. Not yet, or no answer: asked again the next morning. A chemical recorded by 'Spa
+  - Ask: Soaking or Maintenance' also moves the date (chemicals are added only after a test) and
+  clears the question; so does a date set by hand. The reminder is the minimum: after adding a
+  chemical the owner tests again as needed. Answers are their own triggers, so they still work after
+  an HA restart. Created 2026-11-26 (owner).
+triggers:
+  - trigger: time
+    at: '08:00:00'
+    id: morning
+  - trigger: event
+    event_type: mobile_app_notification_action
+    event_data:
+      action: SPA_STICK_DONE
+    id: done
+  - trigger: event
+    event_type: mobile_app_notification_action
+    event_data:
+      action: SPA_STICK_LATER
+    id: later
+  - trigger: state
+    entity_id: input_datetime.spa_last_stick_test
+    not_to:
+      - unavailable
+      - unknown
+    id: recorded
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: morning
+          - condition: template
+            value_template: >-
+              {%- set t = state_attr('input_datetime.spa_last_stick_test', 'timestamp') | float(0)
+              -%}{{ (now().date() - as_local(as_datetime(t)).date()).days >=
+              states('input_number.spa_reminder_stick_test_days') | int(10) }}
+            note: The slider days or more since the last stick test.
+        sequence:
+          - action: notify.mobile_app_your_phone
+            data:
+              title: Spa water test
+              message: >-
+                {%- set t = state_attr('input_datetime.spa_last_stick_test', 'timestamp') | float(0)
+                -%}{%- if t < 172800 -%}Time to test the water with a stick. Tested?{%- else -%}Time
+                to test the water with a stick. Last tested {{ t | timestamp_custom('%d/%m %H:%M')
+                }} ({{ (now().date() - as_local(as_datetime(t)).date()).days }} days ago).
+                Tested?{%- endif -%}
+              data:
+                tag: spa_stick_test
+                actions:
+                  - action: SPA_STICK_DONE
+                    title: Tested
+                  - action: SPA_STICK_LATER
+                    title: Not yet
+                sticky: true
+                persistent: true
+                clickAction: noAction
+                priority: high
+                ttl: 0
+      - conditions:
+          - condition: trigger
+            id: done
+        sequence:
+          - action: input_datetime.set_datetime
+            target:
+              entity_id: input_datetime.spa_last_stick_test
+            data:
+              timestamp: '{{ as_timestamp(now()) | int }}'
+          - action: calendar.create_event
+            target:
+              entity_id: calendar.spa_log
+            data:
+              summary: Stick test
+              start_date_time: '{{ now().strftime(''%Y-%m-%d %H:%M:%S'') }}'
+              end_date_time: '{{ (now() + timedelta(minutes=1)).strftime(''%Y-%m-%d %H:%M:%S'') }}'
+            note: Spa Log
+            continue_on_error: true
+          - action: notify.mobile_app_your_phone
+            data:
+              message: clear_notification
+              data:
+                tag: spa_stick_test
+      - conditions:
+          - condition: trigger
+            id:
+              - later
+              - recorded
+        sequence:
+          - action: notify.mobile_app_your_phone
+            data:
+              message: clear_notification
+              data:
+                tag: spa_stick_test
+mode: queued

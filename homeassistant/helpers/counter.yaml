@@ -8,8 +8,8 @@ spa_soaking_sessions_total:
   step: 1
   restore: true
   maximum: null
-spa_maintenance_sessions_total:
-  name: Spa Maintenance Sessions Total
+spa_shock_total:
+  name: Spa Shock Count (Storage)
   icon: mdi:flask-outline
   initial: 0
   minimum: 0

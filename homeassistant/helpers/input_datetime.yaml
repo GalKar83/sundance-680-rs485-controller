@@ -1,7 +1,7 @@
 # input_datetime helpers used by the spa setup. Create them in the UI (Settings > Devices & services > Helpers) with these options,
 # or paste each block into configuration.yaml under "input_datetime:".
-last_maintenance:
-  name: Last Maintenance (Storage)
+last_shock:
+  name: Last Shock (Storage)
   icon: mdi:flask-outline
   has_date: true
   has_time: true
@@ -72,4 +72,14 @@ spa_quiet_hours_end:
   name: Spa Quiet Hours End
   icon: mdi:bell-ring
   has_date: false
+  has_time: true
+spa_last_stick_test:
+  name: Spa Last Stick Test
+  icon: mdi:test-tube
+  has_date: true
+  has_time: true
+spa_last_chemicals:
+  name: Spa Last Chemicals
+  icon: mdi:flask-outline
+  has_date: true
   has_time: true

@@ -90,12 +90,12 @@
     state_class: total_increasing
     template_type: sensor
 - domain: template
-  title: Maintenance Count Total
+  title: Shock Count Total
   options:
     additional_options:
-      availability: '{{ has_value(''counter.spa_maintenance_sessions_total'') }}'
-    name: Spa Maintenance Count Total
-    state: '{{ states(''counter.spa_maintenance_sessions_total'') | int(0) }}'
+      availability: '{{ has_value(''counter.spa_shock_total'') }}'
+    name: Spa Shock Count Total
+    state: '{{ states(''counter.spa_shock_total'') | int(0) }}'
     state_class: total_increasing
     template_type: sensor
 - domain: utility_meter
@@ -171,40 +171,40 @@
     source: sensor.sundance_spa_soaking_count_total
     tariffs: []
 - domain: utility_meter
-  title: Maintenance Count Today
+  title: Shock Count Today
   options:
     always_available: true
     cycle: daily
     delta_values: false
-    name: Spa Maintenance Count Today
+    name: Spa Shock Count Today
     net_consumption: false
     offset: 0
     periodically_resetting: false
-    source: sensor.sundance_spa_maintenance_count_total
+    source: sensor.sundance_spa_shock_count_total
     tariffs: []
 - domain: utility_meter
-  title: Maintenance Count Week
+  title: Shock Count Week
   options:
     always_available: true
     cycle: weekly
     delta_values: false
-    name: Spa Maintenance Count Week
+    name: Spa Shock Count Week
     net_consumption: false
     offset: 6
     periodically_resetting: false
-    source: sensor.sundance_spa_maintenance_count_total
+    source: sensor.sundance_spa_shock_count_total
     tariffs: []
 - domain: utility_meter
-  title: Maintenance Count Month
+  title: Shock Count Month
   options:
     always_available: true
     cycle: monthly
     delta_values: false
-    name: Spa Maintenance Count Month
+    name: Spa Shock Count Month
     net_consumption: false
     offset: 0
     periodically_resetting: false
-    source: sensor.sundance_spa_maintenance_count_total
+    source: sensor.sundance_spa_shock_count_total
     tariffs: []
 - domain: template
   title: Bromine Count Total
@@ -296,11 +296,11 @@
       if d >= '2000' else none }}
     template_type: sensor
 - domain: template
-  title: Last Maintenance
+  title: Last Shock
   options:
-    name: Last Spa Maintenance
+    name: Last Spa Shock
     state: >-
-      {% set d = states('input_datetime.last_maintenance') %}{{ as_datetime(d).strftime('%d/%m/%Y
+      {% set d = states('input_datetime.last_shock') %}{{ as_datetime(d).strftime('%d/%m/%Y
       %H:%M') if d >= '2000' else none }}
     template_type: sensor
 - domain: utility_meter
