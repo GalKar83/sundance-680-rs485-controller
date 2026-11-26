@@ -1,6 +1,6 @@
 alias: Spa - Shock reminder
 description: >-
-  From the day set on the Hot Tub Settings page (input_number.spa_reminder_shock_days, default 8:
+  From the day set on the Hot Tub Settings page (input_select.spa_reminder_shock_days, default 8:
   that many or more calendar days since input_datetime.last_shock), asks the phone every morning at
   08:00 until it is done. Done sets the date and time to now; a Shock recorded by 'Spa - Ask:
   Soaking or Maintenance' moves the date as well and clears the question. Not yet, or no answer:
@@ -9,7 +9,8 @@ description: >-
   Answers are their own triggers, so they still work after an HA restart. Created 2026-11-05 as the
   Maintenance reminder. Revised 2026-11-16: Done also writes to calendar.spa_log. Revised 2026-11-26
   (owner): renamed Shock (what maintenance meant), days from the slider instead of a fixed 8.
-  Revised 2026-11-26: the count follows the log (no own increment).
+  Revised 2026-11-26: the count follows the log (no own increment). Revised 2026-11-26 (owner): the
+  days are a dropdown (input_select) instead of a slider.
 triggers:
   - trigger: time
     at: '08:00:00'
@@ -39,8 +40,8 @@ actions:
             value_template: >-
               {%- set t = state_attr('input_datetime.last_shock', 'timestamp') | float(0) -%}{{
               (now().date() - as_local(as_datetime(t)).date()).days >=
-              states('input_number.spa_reminder_shock_days') | int(8) }}
-            note: The slider's days or more since the last Shock.
+              states('input_select.spa_reminder_shock_days') | int(8) }}
+            note: The days picked in the Reminders dropdown or more since the last Shock.
         sequence:
           - action: notify.mobile_app_your_phone
             data:

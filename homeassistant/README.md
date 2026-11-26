@@ -105,7 +105,7 @@ Contents
 | `input_datetime.last_soak`, `input_datetime.last_shock` | date + time | end of the last soak / Shock |
 | `input_datetime.spa_last_chemicals`, `input_text.spa_last_chemicals_added` | date + time, text max 100 | the last chemical added (pH+, pH-, Alkalinity+ or a typed name) and when |
 | `input_datetime.spa_last_stick_test` | date + time | the last water test with a stick (test strip) |
-| `input_number.spa_reminder_shock_days`, `…_bromine_days`, `…_stick_test_days`, `…_filter_rinse_days` | slider, days (1–30, 1–14, 1–30, 7–90; default 8, 4, 10, 30) | the *Reminders* section of the Settings page: days from the last time until the reminder starts |
+| `input_select.spa_reminder_shock_days`, `…_bromine_days`, `…_stick_test_days`, `…_filter_rinse_days` | dropdown, days (1–30, 1–14, 1–30, 7–90; default 8, 4, 10, 30) | the *Reminders* section of the Settings page: days from the last time until the reminder starts |
 | `input_datetime.last_rinse_filter` | date + time | when the spa came back on after the last power cut answered "Yes, rinsed" |
 | `input_datetime.last_replacement_filter_date`, `…_clearray_bulb_date`, `…_water_date` | date | date of the counter reset answered "Yes, replaced" |
 | `counter.spa_soaking_sessions_total`, `counter.spa_shock_total` | counter | number of soaks / Shocks |
@@ -291,10 +291,10 @@ The chain from power to energy:
 | `Spa - Plan form: When stays in the future` | keeps the form's time at the earliest possible moment | one-off plans only |
 | `Spa - Plan temperature follows the panel unit` | swaps the form's temperature list between °C and °F | also at HA start |
 | `Spa - Settings dropdowns: follow the spa` / `send a change` | the settings page dropdowns show the spa's value and send a pick through the ESP's number controls | details below |
-| `Spa - Bromine reminder` | 08:00, from 4 calendar days (slider) after the last addition | Yes / No buttons; Yes also counts and logs the addition |
-| `Spa - Shock reminder` | 08:00, from 8 calendar days (slider) after the last Shock | Done / Not yet |
-| `Spa - Stick test reminder` | 08:00, from 10 calendar days (slider) after the last stick test | Tested / Not yet |
-| `Spa - Filter rinse reminder` | 08:00, from 30 calendar days (slider) after the last rinse | Done / Not yet |
+| `Spa - Bromine reminder` | 08:00, from 4 calendar days (Reminders dropdown) after the last addition | Yes / No buttons; Yes also counts and logs the addition |
+| `Spa - Shock reminder` | 08:00, from 8 calendar days (Reminders dropdown) after the last Shock | Done / Not yet |
+| `Spa - Stick test reminder` | 08:00, from 10 calendar days (Reminders dropdown) after the last stick test | Tested / Not yet |
+| `Spa - Filter rinse reminder` | 08:00, from 30 calendar days (Reminders dropdown) after the last rinse | Done / Not yet |
 | `spa_count_manual_shock_date` / `spa_count_manual_bromine_date` | a date typed by hand into *Last Shock* / *Last Bromine* adds one to the Shock / bromine count and is logged to `calendar.spa_log` | waits 2 minutes after the last change (restart mode), so the date and time picker counts once; changes made by automations have no user and are ignored |
 | `script.spa_add_chemicals` | tapping *Last Chemicals* opens it: pick pH+ / pH- / Alkalinity+ / Other (typed) and the time (empty = now); logs it like the phone answer and moves Last Chemicals and the stick test date | the manual way to record a chemical |
 | `spa_log_updates_the_last_dates` | an entry in the Spa Log newer than the matching Last date (added or moved by hand in the calendar) moves that date forward: Soak (end; old one to Previous Soak), Shock, Bromine, Stick test, Chemicals (with its name), Filter rinse, Filter / ClearRay bulb / Water replaced | never moves a date back; also sets the Shock / Bromine counters to the number of entries in the log (added by hand: counts; deleted: taken off); reads `sensor.spa_log_recent` |
@@ -384,7 +384,7 @@ automation still reports a new unknown status value once.
 ### Reminders
 
 Four morning reminders, each at 08:00, each with phone buttons that are their own triggers. The number of days of each is a
-slider in the *Reminders* section of the Settings page (`input_number.spa_reminder_*_days`); the defaults are below.
+dropdown in the *Reminders* section of the Settings page (`input_select.spa_reminder_*_days`); the defaults are below.
 
 | Reminder | Asks when | Buttons | Moves the date |
 |---|---|---|---|

@@ -1,14 +1,15 @@
 alias: Spa - Stick test reminder
 description: >-
   From the number of days set on the Hot Tub Settings page
-  (input_number.spa_reminder_stick_test_days, default 10) after the last stick (test strip) check
+  (input_select.spa_reminder_stick_test_days, default 10) after the last stick (test strip) check
   (input_datetime.spa_last_stick_test), asks the phone every morning at 08:00 'Test the water?'
   until it is done. Tested sets the date and time to now and writes 'Stick test' to
   calendar.spa_log. Not yet, or no answer: asked again the next morning. A chemical recorded by 'Spa
   - Ask: Soaking or Maintenance' also moves the date (chemicals are added only after a test) and
   clears the question; so does a date set by hand. The reminder is the minimum: after adding a
   chemical the owner tests again as needed. Answers are their own triggers, so they still work after
-  an HA restart. Created 2026-11-26 (owner).
+  an HA restart. Created 2026-11-26 (owner). Revised 2026-11-26 (owner): the days are a dropdown
+  (input_select) instead of a slider.
 triggers:
   - trigger: time
     at: '08:00:00'
@@ -38,8 +39,8 @@ actions:
             value_template: >-
               {%- set t = state_attr('input_datetime.spa_last_stick_test', 'timestamp') | float(0)
               -%}{{ (now().date() - as_local(as_datetime(t)).date()).days >=
-              states('input_number.spa_reminder_stick_test_days') | int(10) }}
-            note: The slider days or more since the last stick test.
+              states('input_select.spa_reminder_stick_test_days') | int(10) }}
+            note: The days picked in the Reminders dropdown or more since the last stick test.
         sequence:
           - action: notify.mobile_app_your_phone
             data:

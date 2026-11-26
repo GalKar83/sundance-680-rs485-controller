@@ -147,42 +147,6 @@ input_number:
     step: 5
     unit_of_measurement: min
     mode: slider
-  spa_reminder_shock_days:
-    name: Spa Reminder Shock Days
-    icon: mdi:flask-round-bottom
-    min: 1
-    max: 30
-    step: 1
-    initial: 8
-    mode: slider
-    unit_of_measurement: days
-  spa_reminder_bromine_days:
-    name: Spa Reminder Bromine Days
-    icon: mdi:beaker-outline
-    min: 1
-    max: 14
-    step: 1
-    initial: 4
-    mode: slider
-    unit_of_measurement: days
-  spa_reminder_stick_test_days:
-    name: Spa Reminder Stick Test Days
-    icon: mdi:test-tube
-    min: 1
-    max: 30
-    step: 1
-    initial: 10
-    mode: slider
-    unit_of_measurement: days
-  spa_reminder_filter_rinse_days:
-    name: Spa Reminder Filter Rinse Days
-    icon: mdi:air-filter
-    min: 7
-    max: 90
-    step: 1
-    initial: 30
-    mode: slider
-    unit_of_measurement: days
 input_select:
   spa_plan_mode:
     name: Spa Plan Mode
@@ -303,6 +267,184 @@ input_select:
       - Soaks
       - Soaking time (min)
     initial: Energy (kWh)
+  spa_reminder_shock_days:
+    name: Spa Reminder Shock Days
+    icon: mdi:flask-round-bottom
+    options:
+      - '1'
+      - '2'
+      - '3'
+      - '4'
+      - '5'
+      - '6'
+      - '7'
+      - '8'
+      - '9'
+      - '10'
+      - '11'
+      - '12'
+      - '13'
+      - '14'
+      - '15'
+      - '16'
+      - '17'
+      - '18'
+      - '19'
+      - '20'
+      - '21'
+      - '22'
+      - '23'
+      - '24'
+      - '25'
+      - '26'
+      - '27'
+      - '28'
+      - '29'
+      - '30'
+    initial: '8'
+  spa_reminder_bromine_days:
+    name: Spa Reminder Bromine Days
+    icon: mdi:beaker-outline
+    options:
+      - '1'
+      - '2'
+      - '3'
+      - '4'
+      - '5'
+      - '6'
+      - '7'
+      - '8'
+      - '9'
+      - '10'
+      - '11'
+      - '12'
+      - '13'
+      - '14'
+    initial: '4'
+  spa_reminder_stick_test_days:
+    name: Spa Reminder Stick Test Days
+    icon: mdi:test-tube
+    options:
+      - '1'
+      - '2'
+      - '3'
+      - '4'
+      - '5'
+      - '6'
+      - '7'
+      - '8'
+      - '9'
+      - '10'
+      - '11'
+      - '12'
+      - '13'
+      - '14'
+      - '15'
+      - '16'
+      - '17'
+      - '18'
+      - '19'
+      - '20'
+      - '21'
+      - '22'
+      - '23'
+      - '24'
+      - '25'
+      - '26'
+      - '27'
+      - '28'
+      - '29'
+      - '30'
+    initial: '10'
+  spa_reminder_filter_rinse_days:
+    name: Spa Reminder Filter Rinse Days
+    icon: mdi:air-filter
+    options:
+      - '7'
+      - '8'
+      - '9'
+      - '10'
+      - '11'
+      - '12'
+      - '13'
+      - '14'
+      - '15'
+      - '16'
+      - '17'
+      - '18'
+      - '19'
+      - '20'
+      - '21'
+      - '22'
+      - '23'
+      - '24'
+      - '25'
+      - '26'
+      - '27'
+      - '28'
+      - '29'
+      - '30'
+      - '31'
+      - '32'
+      - '33'
+      - '34'
+      - '35'
+      - '36'
+      - '37'
+      - '38'
+      - '39'
+      - '40'
+      - '41'
+      - '42'
+      - '43'
+      - '44'
+      - '45'
+      - '46'
+      - '47'
+      - '48'
+      - '49'
+      - '50'
+      - '51'
+      - '52'
+      - '53'
+      - '54'
+      - '55'
+      - '56'
+      - '57'
+      - '58'
+      - '59'
+      - '60'
+      - '61'
+      - '62'
+      - '63'
+      - '64'
+      - '65'
+      - '66'
+      - '67'
+      - '68'
+      - '69'
+      - '70'
+      - '71'
+      - '72'
+      - '73'
+      - '74'
+      - '75'
+      - '76'
+      - '77'
+      - '78'
+      - '79'
+      - '80'
+      - '81'
+      - '82'
+      - '83'
+      - '84'
+      - '85'
+      - '86'
+      - '87'
+      - '88'
+      - '89'
+      - '90'
+    initial: '30'
 input_text:
   spa_decoder_seen:
     name: Spa Decoder Seen
@@ -1879,7 +2021,7 @@ automation:
     alias: Spa - Bromine reminder
     description: >-
       Every morning at 08:00, if bromine was last added the number of days set on the Hot Tub
-      Settings page (input_number.spa_reminder_bromine_days, default 4) or more calendar days ago
+      Settings page (input_select.spa_reminder_bromine_days, default 4) or more calendar days ago
       (input_datetime.spa_last_bromine, or never), asks the phone 'Added bromine?' with Yes / No.
       Yes sets the date and time to now, so the next question comes that many days later, and writes
       Bromine to calendar.spa_log, which the bromine counter (counter.spa_bromine_additions_total)
@@ -1888,7 +2030,8 @@ automation:
       Tub page (counted by 'Spa - Count manual bromine date'). Created 2026-11-05. Revised
       2026-11-16: Yes also counts. Yes also writes the addition to calendar.spa_log. Revised
       2026-11-26 (owner): days from the slider instead of a fixed 4. Revised 2026-11-26: the count
-      follows the log (no own increment).
+      follows the log (no own increment). Revised 2026-11-26 (owner): the days are a dropdown
+      (input_select) instead of a slider.
     triggers:
       - trigger: time
         at: '08:00:00'
@@ -1912,10 +2055,8 @@ automation:
                 value_template: >-
                   {%- set t = state_attr('input_datetime.spa_last_bromine', 'timestamp') | float(0)
                   -%}{{ (now().date() - as_local(as_datetime(t)).date()).days >=
-                  states('input_number.spa_reminder_bromine_days') | int(4) }}
-                note: >-
-                  The slider days (input_number.spa_reminder_bromine_days) or more since the last
-                  addition.
+                  states('input_select.spa_reminder_bromine_days') | int(4) }}
+                note: The days picked in the Reminders dropdown or more since the last addition.
             sequence:
               - action: '{{ states(''input_text.spa_notify_service'') }}'
                 data:
@@ -2216,13 +2357,14 @@ automation:
     alias: Spa - Filter rinse reminder
     description: >-
       From the number of days set on the Hot Tub Settings page
-      (input_number.spa_reminder_filter_rinse_days, default 30) after the last filter rinse
+      (input_select.spa_reminder_filter_rinse_days, default 30) after the last filter rinse
       (input_datetime.last_rinse_filter), asks the phone every morning at 08:00 until it is done.
       Done sets the date and time to now. A rinse recorded by the power-off question ('Spa - Ask:
       Filter Rinsed After Power Off') or by hand moves the date as well and clears the question. Not
       yet, or no answer: asked again the next morning. Answers are their own triggers, so they still
       work after an HA restart. Created 2026-11-05. Revised 2026-11-26 (owner): days from the slider
-      instead of a fixed 30.
+      instead of a fixed 30. Revised 2026-11-26 (owner): the days are a dropdown (input_select)
+      instead of a slider.
     triggers:
       - trigger: time
         at: '08:00:00'
@@ -2252,10 +2394,8 @@ automation:
                 value_template: >-
                   {%- set t = state_attr('input_datetime.last_rinse_filter', 'timestamp') | float(0)
                   -%}{{ (now().date() - as_local(as_datetime(t)).date()).days >=
-                  states('input_number.spa_reminder_filter_rinse_days') | int(30) }}
-                note: >-
-                  The slider days (input_number.spa_reminder_filter_rinse_days) or more since the
-                  last rinse.
+                  states('input_select.spa_reminder_filter_rinse_days') | int(30) }}
+                note: The days picked in the Reminders dropdown or more since the last rinse.
             sequence:
               - action: '{{ states(''input_text.spa_notify_service'') }}'
                 data:
@@ -3845,7 +3985,7 @@ automation:
   - id: sundance_spa_spa_shock_reminder
     alias: Spa - Shock reminder
     description: >-
-      From the day set on the Hot Tub Settings page (input_number.spa_reminder_shock_days, default
+      From the day set on the Hot Tub Settings page (input_select.spa_reminder_shock_days, default
       8: that many or more calendar days since input_datetime.last_shock), asks the phone every
       morning at 08:00 until it is done. Done sets the date and time to now; a Shock recorded by
       'Spa - Ask: Soaking or Maintenance' moves the date as well and clears the question. Not yet,
@@ -3855,7 +3995,8 @@ automation:
       Created 2026-11-05 as the Maintenance reminder. Revised 2026-11-16: Done also writes to
       calendar.spa_log. Revised 2026-11-26 (owner): renamed Shock (what maintenance meant), days
       from the slider instead of a fixed 8. Revised 2026-11-26: the count follows the log (no own
-      increment).
+      increment). Revised 2026-11-26 (owner): the days are a dropdown (input_select) instead of a
+      slider.
     triggers:
       - trigger: time
         at: '08:00:00'
@@ -3885,8 +4026,8 @@ automation:
                 value_template: >-
                   {%- set t = state_attr('input_datetime.last_shock', 'timestamp') | float(0) -%}{{
                   (now().date() - as_local(as_datetime(t)).date()).days >=
-                  states('input_number.spa_reminder_shock_days') | int(8) }}
-                note: The slider's days or more since the last Shock.
+                  states('input_select.spa_reminder_shock_days') | int(8) }}
+                note: The days picked in the Reminders dropdown or more since the last Shock.
             sequence:
               - action: '{{ states(''input_text.spa_notify_service'') }}'
                 data:
@@ -3946,14 +4087,15 @@ automation:
     alias: Spa - Stick test reminder
     description: >-
       From the number of days set on the Hot Tub Settings page
-      (input_number.spa_reminder_stick_test_days, default 10) after the last stick (test strip)
+      (input_select.spa_reminder_stick_test_days, default 10) after the last stick (test strip)
       check (input_datetime.spa_last_stick_test), asks the phone every morning at 08:00 'Test the
       water?' until it is done. Tested sets the date and time to now and writes 'Stick test' to
       calendar.spa_log. Not yet, or no answer: asked again the next morning. A chemical recorded by
       'Spa - Ask: Soaking or Maintenance' also moves the date (chemicals are added only after a
       test) and clears the question; so does a date set by hand. The reminder is the minimum: after
       adding a chemical the owner tests again as needed. Answers are their own triggers, so they
-      still work after an HA restart. Created 2026-11-26 (owner).
+      still work after an HA restart. Created 2026-11-26 (owner). Revised 2026-11-26 (owner): the
+      days are a dropdown (input_select) instead of a slider.
     triggers:
       - trigger: time
         at: '08:00:00'
@@ -3983,8 +4125,8 @@ automation:
                 value_template: >-
                   {%- set t = state_attr('input_datetime.spa_last_stick_test', 'timestamp') |
                   float(0) -%}{{ (now().date() - as_local(as_datetime(t)).date()).days >=
-                  states('input_number.spa_reminder_stick_test_days') | int(10) }}
-                note: The slider days or more since the last stick test.
+                  states('input_select.spa_reminder_stick_test_days') | int(10) }}
+                note: The days picked in the Reminders dropdown or more since the last stick test.
             sequence:
               - action: '{{ states(''input_text.spa_notify_service'') }}'
                 data:

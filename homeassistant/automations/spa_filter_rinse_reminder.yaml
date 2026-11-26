@@ -1,13 +1,13 @@
 alias: Spa - Filter rinse reminder
 description: >-
   From the number of days set on the Hot Tub Settings page
-  (input_number.spa_reminder_filter_rinse_days, default 30) after the last filter rinse
+  (input_select.spa_reminder_filter_rinse_days, default 30) after the last filter rinse
   (input_datetime.last_rinse_filter), asks the phone every morning at 08:00 until it is done. Done
   sets the date and time to now. A rinse recorded by the power-off question ('Spa - Ask: Filter
   Rinsed After Power Off') or by hand moves the date as well and clears the question. Not yet, or no
   answer: asked again the next morning. Answers are their own triggers, so they still work after an
   HA restart. Created 2026-11-05. Revised 2026-11-26 (owner): days from the slider instead of a
-  fixed 30.
+  fixed 30. Revised 2026-11-26 (owner): the days are a dropdown (input_select) instead of a slider.
 triggers:
   - trigger: time
     at: '08:00:00'
@@ -37,10 +37,8 @@ actions:
             value_template: >-
               {%- set t = state_attr('input_datetime.last_rinse_filter', 'timestamp') | float(0)
               -%}{{ (now().date() - as_local(as_datetime(t)).date()).days >=
-              states('input_number.spa_reminder_filter_rinse_days') | int(30) }}
-            note: >-
-              The slider days (input_number.spa_reminder_filter_rinse_days) or more since the last
-              rinse.
+              states('input_select.spa_reminder_filter_rinse_days') | int(30) }}
+            note: The days picked in the Reminders dropdown or more since the last rinse.
         sequence:
           - action: notify.mobile_app_your_phone
             data:

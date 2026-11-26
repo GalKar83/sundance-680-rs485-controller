@@ -1,7 +1,7 @@
 alias: Spa - Bromine reminder
 description: >-
   Every morning at 08:00, if bromine was last added the number of days set on the Hot Tub Settings
-  page (input_number.spa_reminder_bromine_days, default 4) or more calendar days ago
+  page (input_select.spa_reminder_bromine_days, default 4) or more calendar days ago
   (input_datetime.spa_last_bromine, or never), asks the phone 'Added bromine?' with Yes / No. Yes
   sets the date and time to now, so the next question comes that many days later, and writes Bromine
   to calendar.spa_log, which the bromine counter (counter.spa_bromine_additions_total) follows. No,
@@ -9,7 +9,8 @@ description: >-
   works after an HA restart. The date can also be set by hand from the Hot Tub page (counted by 'Spa
   - Count manual bromine date'). Created 2026-11-05. Revised 2026-11-16: Yes also counts. Yes also
   writes the addition to calendar.spa_log. Revised 2026-11-26 (owner): days from the slider instead
-  of a fixed 4. Revised 2026-11-26: the count follows the log (no own increment).
+  of a fixed 4. Revised 2026-11-26: the count follows the log (no own increment). Revised 2026-11-26
+  (owner): the days are a dropdown (input_select) instead of a slider.
 triggers:
   - trigger: time
     at: '08:00:00'
@@ -33,10 +34,8 @@ actions:
             value_template: >-
               {%- set t = state_attr('input_datetime.spa_last_bromine', 'timestamp') | float(0)
               -%}{{ (now().date() - as_local(as_datetime(t)).date()).days >=
-              states('input_number.spa_reminder_bromine_days') | int(4) }}
-            note: >-
-              The slider days (input_number.spa_reminder_bromine_days) or more since the last
-              addition.
+              states('input_select.spa_reminder_bromine_days') | int(4) }}
+            note: The days picked in the Reminders dropdown or more since the last addition.
         sequence:
           - action: notify.mobile_app_your_phone
             data:
