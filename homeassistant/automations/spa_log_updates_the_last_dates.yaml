@@ -5,12 +5,14 @@ description: >-
   (its end; the old Last Soak becomes Previous Soak), Shock, Bromine, Stick test, Chemicals: <name>
   (also the name), Filter rinse, Filter / ClearRay bulb / Water replaced (date only). So an entry
   added or moved later by hand in the calendar shows on the tiles. A date never moves back. The
-  Shock and Bromine counters (counter.spa_shock_total, counter.spa_bromine_additions_total) are set
-  to the number of Shock / Bromine entries in the whole calendar, so an entry added by hand counts
-  and a deleted one is taken off; this automation is their only writer (the phone answers and the
-  tile dates only write the log). Revised 2026-11-26 (owner): counting from the log, including
-  deletions. Entries written by the automations themselves equal their dates, so nothing happens for
-  them. Created 2026-11-26 (owner).
+  Shock, Bromine and Soak counters (counter.spa_shock_total, counter.spa_bromine_additions_total,
+  counter.spa_soaking_sessions_total) are set to the number of Shock / Bromine / Soak entries in the
+  whole calendar, and input_number.spa_soaking_minutes_total to the sum of the Soak entries (start
+  to end), so an entry added by hand counts and a deleted one is taken off; this automation is their
+  only writer (the phone answers and the tile dates only write the log). Revised 2026-11-26 (owner):
+  counting from the log, including deletions. Entries written by the automations themselves equal
+  their dates, so nothing happens for them. Created 2026-11-26 (owner). Revised 2026-11-26: soaks
+  too.
 triggers:
   - trigger: state
     entity_id: sensor.spa_log_recent
@@ -141,8 +143,28 @@ actions:
               entity_id: counter.spa_bromine_additions_total
             data:
               value: '{{ cnt.Bromine.total }}'
+      - if:
+          - condition: template
+            value_template: '{{ cnt.Soak.total != states(''counter.spa_soaking_sessions_total'') | int(-1) }}'
+        then:
+          - action: counter.set_value
+            target:
+              entity_id: counter.spa_soaking_sessions_total
+            data:
+              value: '{{ cnt.Soak.total }}'
+      - if:
+          - condition: template
+            value_template: >-
+              {{ (cnt.Soak.min_total | float(0) - states('input_number.spa_soaking_minutes_total') |
+              float(-1)) | abs > 0.05 }}
+        then:
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.spa_soaking_minutes_total
+            data:
+              value: '{{ cnt.Soak.min_total | round(1) }}'
     alias: >-
-      The Shock and Bromine counters follow the number of entries in the log (the only writer of
-      these counters).
+      The Shock, Bromine and Soak counters (and the soaking minutes) follow the entries in the log
+      (their only writer).
 mode: queued
 max: 3

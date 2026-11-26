@@ -451,46 +451,6 @@ utility_meter:
     cycle: monthly
     periodically_resetting: false
     always_available: true
-  sundance_spa_soaking_time_today:
-    name: Spa Real Use Time Today
-    source: sensor.sundance_spa_soaking_time_total
-    cycle: daily
-    periodically_resetting: false
-    always_available: true
-  sundance_spa_soaking_time_week:
-    name: Spa Real Use Time Week
-    source: sensor.sundance_spa_soaking_time_total
-    cycle: weekly
-    offset:
-      days: 6
-    periodically_resetting: false
-    always_available: true
-  sundance_spa_soaking_time_month:
-    name: Spa Real Use Time Month
-    source: sensor.sundance_spa_soaking_time_total
-    cycle: monthly
-    periodically_resetting: false
-    always_available: true
-  sundance_spa_soaking_count_today:
-    name: Spa Real Use Count Today
-    source: sensor.sundance_spa_soaking_count_total
-    cycle: daily
-    periodically_resetting: false
-    always_available: true
-  sundance_spa_soaking_count_week:
-    name: Spa Real Use Count Week
-    source: sensor.sundance_spa_soaking_count_total
-    cycle: weekly
-    offset:
-      days: 6
-    periodically_resetting: false
-    always_available: true
-  sundance_spa_soaking_count_month:
-    name: Spa Real Use Count Month
-    source: sensor.sundance_spa_soaking_count_total
-    cycle: monthly
-    periodically_resetting: false
-    always_available: true
   sundance_spa_pumps_time_week:
     name: Sundance Spa Pump Run Time Week
     source: sensor.sundance_spa_pumps_total_time
@@ -629,7 +589,7 @@ template:
         state: '{{ states(''input_number.spa_soaking_minutes_total'') | float(0) }}'
         unit_of_measurement: min
         device_class: duration
-        state_class: total_increasing
+        state_class: total
         availability: '{{ has_value(''input_number.spa_soaking_minutes_total'') }}'
         default_entity_id: sensor.sundance_spa_soaking_time_total
       - name: Spa Maintenance Time Total
@@ -642,7 +602,7 @@ template:
       - name: Spa Real Use Count Total
         unique_id: sundance_spa_spa_real_use_count_total
         state: '{{ states(''counter.spa_soaking_sessions_total'') | int(0) }}'
-        state_class: total_increasing
+        state_class: total
         availability: '{{ has_value(''counter.spa_soaking_sessions_total'') }}'
         default_entity_id: sensor.sundance_spa_soaking_count_total
       - name: Spa Shock Count Total
@@ -828,13 +788,19 @@ template:
           counts: >-
             {%- set ev = full['calendar.spa_log'].events if ok else [] -%} {%- set today =
             now().date() -%} {%- set week = today - timedelta(days=(today.weekday() + 1) % 7) -%}
-            {%- set ns = namespace(o={}) -%} {%- for name in ['Shock', 'Bromine'] -%} {%- set c =
-            namespace(t=0, d=0, w=0, m=0) -%} {%- for e in ev if e.summary == name -%} {%- set dt =
-            as_local(as_datetime(e.start | string)).date() -%} {%- set c.t = c.t + 1 -%} {%- if dt
-            == today %}{% set c.d = c.d + 1 %}{% endif -%} {%- if dt >= week %}{% set c.w = c.w + 1
-            %}{% endif -%} {%- if dt.year == today.year and dt.month == today.month %}{% set c.m =
-            c.m + 1 %}{% endif -%} {%- endfor -%} {%- set ns.o = dict(ns.o, **{name: {'total': c.t,
-            'today': c.d, 'week': c.w, 'month': c.m}}) -%} {%- endfor -%} {{ ns.o }}
+            {%- set ns = namespace(o={}) -%} {%- for name in ['Shock', 'Bromine', 'Stick test',
+            'Soak'] -%} {%- set c = namespace(t=0, d=0, w=0, m=0, mt=0.0, md=0.0, mw=0.0, mm=0.0)
+            -%} {%- for e in ev if (e.summary.startswith('Soak') if name == 'Soak' else e.summary ==
+            name) -%} {%- set dt = as_local(as_datetime(e.start | string)).date() -%} {%- set mins =
+            ((as_timestamp(e.end | string, 0) - as_timestamp(e.start | string, 0)) / 60) if name ==
+            'Soak' else 0 -%} {%- set c.t = c.t + 1 -%}{%- set c.mt = c.mt + mins -%} {%- if dt ==
+            today %}{% set c.d = c.d + 1 %}{% set c.md = c.md + mins %}{% endif -%} {%- if dt >=
+            week %}{% set c.w = c.w + 1 %}{% set c.mw = c.mw + mins %}{% endif -%} {%- if dt.year ==
+            today.year and dt.month == today.month %}{% set c.m = c.m + 1 %}{% set c.mm = c.mm +
+            mins %}{% endif -%} {%- endfor -%} {%- set ns.o = dict(ns.o, **{name: {'total': c.t,
+            'today': c.d, 'week': c.w, 'month': c.m,
+                'min_total': c.mt | round(1), 'min_today': c.md | round(1), 'min_week': c.mw | round(1), 'min_month': c.mm | round(1)}}) -%}
+            {%- endfor -%} {{ ns.o }}
     sensor:
       - name: Spa Log Recent
         unique_id: spa_log_recent
@@ -881,6 +847,73 @@ template:
         icon: mdi:bottle-tonic-plus
         availability: '{{ ok }}'
         state: '{{ counts.Bromine.month }}'
+      - name: Soaking Count Today
+        unique_id: spa_log_soaking_count_today
+        default_entity_id: sensor.sundance_spa_soaking_count_today
+        icon: mdi:hot-tub
+        availability: '{{ ok }}'
+        state: '{{ counts.Soak.today }}'
+      - name: Soaking Count Week
+        unique_id: spa_log_soaking_count_week
+        default_entity_id: sensor.sundance_spa_soaking_count_week
+        icon: mdi:hot-tub
+        availability: '{{ ok }}'
+        state: '{{ counts.Soak.week }}'
+      - name: Soaking Count Month
+        unique_id: spa_log_soaking_count_month
+        default_entity_id: sensor.sundance_spa_soaking_count_month
+        icon: mdi:hot-tub
+        availability: '{{ ok }}'
+        state: '{{ counts.Soak.month }}'
+      - name: Soaking Time Today
+        unique_id: spa_log_soaking_time_today
+        default_entity_id: sensor.sundance_spa_soaking_time_today
+        icon: mdi:hot-tub
+        availability: '{{ ok }}'
+        state: '{{ counts.Soak.min_today }}'
+        unit_of_measurement: min
+        device_class: duration
+      - name: Soaking Time Week
+        unique_id: spa_log_soaking_time_week
+        default_entity_id: sensor.sundance_spa_soaking_time_week
+        icon: mdi:hot-tub
+        availability: '{{ ok }}'
+        state: '{{ counts.Soak.min_week }}'
+        unit_of_measurement: min
+        device_class: duration
+      - name: Soaking Time Month
+        unique_id: spa_log_soaking_time_month
+        default_entity_id: sensor.sundance_spa_soaking_time_month
+        icon: mdi:hot-tub
+        availability: '{{ ok }}'
+        state: '{{ counts.Soak.min_month }}'
+        unit_of_measurement: min
+        device_class: duration
+      - name: Stick Test Count Today
+        unique_id: spa_log_stick_test_count_today
+        default_entity_id: sensor.sundance_spa_stick_test_count_today
+        icon: mdi:test-tube
+        availability: '{{ ok }}'
+        state: '{{ counts[''Stick test''].today }}'
+      - name: Stick Test Count Week
+        unique_id: spa_log_stick_test_count_week
+        default_entity_id: sensor.sundance_spa_stick_test_count_week
+        icon: mdi:test-tube
+        availability: '{{ ok }}'
+        state: '{{ counts[''Stick test''].week }}'
+      - name: Stick Test Count Month
+        unique_id: spa_log_stick_test_count_month
+        default_entity_id: sensor.sundance_spa_stick_test_count_month
+        icon: mdi:test-tube
+        availability: '{{ ok }}'
+        state: '{{ counts[''Stick test''].month }}'
+      - name: Stick Test Count Total
+        unique_id: spa_log_stick_test_count_total
+        default_entity_id: sensor.sundance_spa_stick_test_count_total
+        icon: mdi:test-tube
+        availability: '{{ ok }}'
+        state: '{{ counts[''Stick test''].total }}'
+        state_class: total
 automation:
   - id: sundance_spa_spa_after_a_service_lock_filter_rinsed
     alias: 'Spa - After a Service Lock: filter rinsed?'
@@ -1456,7 +1489,8 @@ automation:
       maintenance is also written to calendar.spa_log. Revised 2026-11-26 (owner): maintenance split
       into Shock and chemicals (Maintenance renamed to Shock: input_datetime.last_shock,
       counter.spa_shock_total). Revised 2026-11-26 (owner): soaks are written to the Spa Log too.
-      Revised 2026-11-26: the Shock count follows the Spa Log (no own increment).
+      Revised 2026-11-26: the Shock count follows the Spa Log (no own increment). Revised
+      2026-11-26: the soak count and minutes follow the Spa Log (the Soak entry), no own increment.
     triggers:
       - trigger: state
         entity_id: binary_sensor.sundance_spa_in_use
@@ -1640,16 +1674,6 @@ automation:
                 note: >-
                   Keep the soak that was Last Soak until now, for 'Previous Soak' on the Hot Tub
                   page.
-              - action: counter.increment
-                target:
-                  entity_id: counter.spa_soaking_sessions_total
-              - action: input_number.set_value
-                target:
-                  entity_id: input_number.spa_soaking_minutes_total
-                data:
-                  value: >-
-                    {{ (states('input_number.spa_soaking_minutes_total') | float(0) + minutes |
-                    float(0)) | round(1) }}
               - action: input_datetime.set_datetime
                 target:
                   entity_id: input_datetime.last_soak
@@ -2879,13 +2903,15 @@ automation:
       Soak (its end; the old Last Soak becomes Previous Soak), Shock, Bromine, Stick test,
       Chemicals: <name> (also the name), Filter rinse, Filter / ClearRay bulb / Water replaced (date
       only). So an entry added or moved later by hand in the calendar shows on the tiles. A date
-      never moves back. The Shock and Bromine counters (counter.spa_shock_total,
-      counter.spa_bromine_additions_total) are set to the number of Shock / Bromine entries in the
-      whole calendar, so an entry added by hand counts and a deleted one is taken off; this
-      automation is their only writer (the phone answers and the tile dates only write the log).
-      Revised 2026-11-26 (owner): counting from the log, including deletions. Entries written by the
-      automations themselves equal their dates, so nothing happens for them. Created 2026-11-26
-      (owner).
+      never moves back. The Shock, Bromine and Soak counters (counter.spa_shock_total,
+      counter.spa_bromine_additions_total, counter.spa_soaking_sessions_total) are set to the number
+      of Shock / Bromine / Soak entries in the whole calendar, and
+      input_number.spa_soaking_minutes_total to the sum of the Soak entries (start to end), so an
+      entry added by hand counts and a deleted one is taken off; this automation is their only
+      writer (the phone answers and the tile dates only write the log). Revised 2026-11-26 (owner):
+      counting from the log, including deletions. Entries written by the automations themselves
+      equal their dates, so nothing happens for them. Created 2026-11-26 (owner). Revised
+      2026-11-26: soaks too.
     triggers:
       - trigger: state
         entity_id: sensor.spa_log_recent
@@ -3019,9 +3045,29 @@ automation:
                   entity_id: counter.spa_bromine_additions_total
                 data:
                   value: '{{ cnt.Bromine.total }}'
+          - if:
+              - condition: template
+                value_template: '{{ cnt.Soak.total != states(''counter.spa_soaking_sessions_total'') | int(-1) }}'
+            then:
+              - action: counter.set_value
+                target:
+                  entity_id: counter.spa_soaking_sessions_total
+                data:
+                  value: '{{ cnt.Soak.total }}'
+          - if:
+              - condition: template
+                value_template: >-
+                  {{ (cnt.Soak.min_total | float(0) -
+                  states('input_number.spa_soaking_minutes_total') | float(-1)) | abs > 0.05 }}
+            then:
+              - action: input_number.set_value
+                target:
+                  entity_id: input_number.spa_soaking_minutes_total
+                data:
+                  value: '{{ cnt.Soak.min_total | round(1) }}'
         alias: >-
-          The Shock and Bromine counters follow the number of entries in the log (the only writer of
-          these counters).
+          The Shock, Bromine and Soak counters (and the soaking minutes) follow the entries in the
+          log (their only writer).
     mode: queued
     max: 3
   - id: sundance_spa_spa_plan_form_when_stays_in_the_future

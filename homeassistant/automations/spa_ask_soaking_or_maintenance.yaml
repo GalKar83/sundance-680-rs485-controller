@@ -29,6 +29,8 @@ description: >-
   2026-11-26 (owner): maintenance split into Shock and chemicals (Maintenance renamed to Shock:
   input_datetime.last_shock, counter.spa_shock_total). Revised 2026-11-26 (owner): soaks are written
   to the Spa Log too. Revised 2026-11-26: the Shock count follows the Spa Log (no own increment).
+  Revised 2026-11-26: the soak count and minutes follow the Spa Log (the Soak entry), no own
+  increment.
 triggers:
   - trigger: state
     entity_id: binary_sensor.sundance_spa_in_use
@@ -208,16 +210,6 @@ actions:
                 data:
                   timestamp: '{{ state_attr(''input_datetime.last_soak'', ''timestamp'') | int(0) }}'
             note: Keep the soak that was Last Soak until now, for 'Previous Soak' on the Hot Tub page.
-          - action: counter.increment
-            target:
-              entity_id: counter.spa_soaking_sessions_total
-          - action: input_number.set_value
-            target:
-              entity_id: input_number.spa_soaking_minutes_total
-            data:
-              value: >-
-                {{ (states('input_number.spa_soaking_minutes_total') | float(0) + minutes |
-                float(0)) | round(1) }}
           - action: input_datetime.set_datetime
             target:
               entity_id: input_datetime.last_soak

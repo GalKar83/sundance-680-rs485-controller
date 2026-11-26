@@ -68,7 +68,7 @@
     device_class: duration
     name: Spa Real Use Time Total
     state: '{{ states(''input_number.spa_soaking_minutes_total'') | float(0) }}'
-    state_class: total_increasing
+    state_class: total
     template_type: sensor
     unit_of_measurement: min
 - domain: template
@@ -87,7 +87,7 @@
       availability: '{{ has_value(''counter.spa_soaking_sessions_total'') }}'
     name: Spa Real Use Count Total
     state: '{{ states(''counter.spa_soaking_sessions_total'') | int(0) }}'
-    state_class: total_increasing
+    state_class: total
     template_type: sensor
 - domain: template
   title: Shock Count Total
@@ -98,78 +98,6 @@
     state: '{{ states(''counter.spa_shock_total'') | int(0) }}'
     state_class: total
     template_type: sensor
-- domain: utility_meter
-  title: Soaking Time Today
-  options:
-    always_available: true
-    cycle: daily
-    delta_values: false
-    name: Spa Real Use Time Today
-    net_consumption: false
-    offset: 0
-    periodically_resetting: false
-    source: sensor.sundance_spa_soaking_time_total
-    tariffs: []
-- domain: utility_meter
-  title: Soaking Time Week
-  options:
-    always_available: true
-    cycle: weekly
-    delta_values: false
-    name: Spa Real Use Time Week
-    net_consumption: false
-    offset: 6
-    periodically_resetting: false
-    source: sensor.sundance_spa_soaking_time_total
-    tariffs: []
-- domain: utility_meter
-  title: Soaking Time Month
-  options:
-    always_available: true
-    cycle: monthly
-    delta_values: false
-    name: Spa Real Use Time Month
-    net_consumption: false
-    offset: 0
-    periodically_resetting: false
-    source: sensor.sundance_spa_soaking_time_total
-    tariffs: []
-- domain: utility_meter
-  title: Soaking Count Today
-  options:
-    always_available: true
-    cycle: daily
-    delta_values: false
-    name: Spa Real Use Count Today
-    net_consumption: false
-    offset: 0
-    periodically_resetting: false
-    source: sensor.sundance_spa_soaking_count_total
-    tariffs: []
-- domain: utility_meter
-  title: Soaking Count Week
-  options:
-    always_available: true
-    cycle: weekly
-    delta_values: false
-    name: Spa Real Use Count Week
-    net_consumption: false
-    offset: 6
-    periodically_resetting: false
-    source: sensor.sundance_spa_soaking_count_total
-    tariffs: []
-- domain: utility_meter
-  title: Soaking Count Month
-  options:
-    always_available: true
-    cycle: monthly
-    delta_values: false
-    name: Spa Real Use Count Month
-    net_consumption: false
-    offset: 0
-    periodically_resetting: false
-    source: sensor.sundance_spa_soaking_count_total
-    tariffs: []
 - domain: template
   title: Bromine Count Total
   options:

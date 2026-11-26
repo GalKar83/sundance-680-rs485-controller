@@ -1,12 +1,14 @@
-# Spa Log: the recent entries for the phone list, and the Shock / Bromine counts. YAML only (a trigger-based
-# template with actions cannot be made in the UI): paste the template: block into configuration.yaml, or use the
-# package (packages/sundance_spa.yaml), which includes it.
+# Spa Log: the recent entries for the phone list, and the Shock / Bromine / Stick test / Soak counts. YAML only (a
+# trigger-based template with actions cannot be made in the UI): paste the template: block into configuration.yaml,
+# or use the package (packages/sundance_spa.yaml), which includes it.
 # The calendar card colours by calendar, not by event, and its month grid shows only dots on a phone.
 # sensor.spa_log_recent copies the recent events of calendar.spa_log (last 120 days, newest first, at most 80)
 # into an attribute; the Spa Log page renders them as a list with each action's own icon and colour.
-# The Shock / Bromine counts (total, today, this week from Sunday, this month) are counted from the entries of
+# The Shock / Bromine / Stick test / Soak counts (total, today, this week from Sunday, this month; soaks also in
+# minutes, from each entry's start to its end) are counted from the entries of
 # the whole calendar, so an entry added, moved or deleted by hand in the calendar counts right away; the
-# counters counter.spa_shock_total / counter.spa_bromine_additions_total follow the totals
+# counters counter.spa_shock_total / counter.spa_bromine_additions_total / counter.spa_soaking_sessions_total and
+# input_number.spa_soaking_minutes_total follow the totals
 # (Spa - Spa Log updates the Last dates). Needs the Local Calendar named "Spa Log". Refreshed every 2 minutes.
 template:
   - triggers:
@@ -40,16 +42,18 @@ template:
             {%- set today = now().date() -%}
             {%- set week = today - timedelta(days=(today.weekday() + 1) % 7) -%}
             {%- set ns = namespace(o={}) -%}
-            {%- for name in ['Shock', 'Bromine'] -%}
-            {%- set c = namespace(t=0, d=0, w=0, m=0) -%}
-            {%- for e in ev if e.summary == name -%}
+            {%- for name in ['Shock', 'Bromine', 'Stick test', 'Soak'] -%}
+            {%- set c = namespace(t=0, d=0, w=0, m=0, mt=0.0, md=0.0, mw=0.0, mm=0.0) -%}
+            {%- for e in ev if (e.summary.startswith('Soak') if name == 'Soak' else e.summary == name) -%}
             {%- set dt = as_local(as_datetime(e.start | string)).date() -%}
-            {%- set c.t = c.t + 1 -%}
-            {%- if dt == today %}{% set c.d = c.d + 1 %}{% endif -%}
-            {%- if dt >= week %}{% set c.w = c.w + 1 %}{% endif -%}
-            {%- if dt.year == today.year and dt.month == today.month %}{% set c.m = c.m + 1 %}{% endif -%}
+            {%- set mins = ((as_timestamp(e.end | string, 0) - as_timestamp(e.start | string, 0)) / 60) if name == 'Soak' else 0 -%}
+            {%- set c.t = c.t + 1 -%}{%- set c.mt = c.mt + mins -%}
+            {%- if dt == today %}{% set c.d = c.d + 1 %}{% set c.md = c.md + mins %}{% endif -%}
+            {%- if dt >= week %}{% set c.w = c.w + 1 %}{% set c.mw = c.mw + mins %}{% endif -%}
+            {%- if dt.year == today.year and dt.month == today.month %}{% set c.m = c.m + 1 %}{% set c.mm = c.mm + mins %}{% endif -%}
             {%- endfor -%}
-            {%- set ns.o = dict(ns.o, **{name: {'total': c.t, 'today': c.d, 'week': c.w, 'month': c.m}}) -%}
+            {%- set ns.o = dict(ns.o, **{name: {'total': c.t, 'today': c.d, 'week': c.w, 'month': c.m,
+                'min_total': c.mt | round(1), 'min_today': c.md | round(1), 'min_week': c.mw | round(1), 'min_month': c.mm | round(1)}}) -%}
             {%- endfor -%}
             {{ ns.o }}
     sensor:
@@ -98,3 +102,70 @@ template:
         icon: mdi:bottle-tonic-plus
         availability: "{{ ok }}"
         state: "{{ counts.Bromine.month }}"
+      - name: Soaking Count Today
+        unique_id: spa_log_soaking_count_today
+        default_entity_id: sensor.sundance_spa_soaking_count_today
+        icon: mdi:hot-tub
+        availability: "{{ ok }}"
+        state: "{{ counts.Soak.today }}"
+      - name: Soaking Count Week
+        unique_id: spa_log_soaking_count_week
+        default_entity_id: sensor.sundance_spa_soaking_count_week
+        icon: mdi:hot-tub
+        availability: "{{ ok }}"
+        state: "{{ counts.Soak.week }}"
+      - name: Soaking Count Month
+        unique_id: spa_log_soaking_count_month
+        default_entity_id: sensor.sundance_spa_soaking_count_month
+        icon: mdi:hot-tub
+        availability: "{{ ok }}"
+        state: "{{ counts.Soak.month }}"
+      - name: Soaking Time Today
+        unique_id: spa_log_soaking_time_today
+        default_entity_id: sensor.sundance_spa_soaking_time_today
+        icon: mdi:hot-tub
+        availability: "{{ ok }}"
+        state: "{{ counts.Soak.min_today }}"
+        unit_of_measurement: min
+        device_class: duration
+      - name: Soaking Time Week
+        unique_id: spa_log_soaking_time_week
+        default_entity_id: sensor.sundance_spa_soaking_time_week
+        icon: mdi:hot-tub
+        availability: "{{ ok }}"
+        state: "{{ counts.Soak.min_week }}"
+        unit_of_measurement: min
+        device_class: duration
+      - name: Soaking Time Month
+        unique_id: spa_log_soaking_time_month
+        default_entity_id: sensor.sundance_spa_soaking_time_month
+        icon: mdi:hot-tub
+        availability: "{{ ok }}"
+        state: "{{ counts.Soak.min_month }}"
+        unit_of_measurement: min
+        device_class: duration
+      - name: Stick Test Count Today
+        unique_id: spa_log_stick_test_count_today
+        default_entity_id: sensor.sundance_spa_stick_test_count_today
+        icon: mdi:test-tube
+        availability: "{{ ok }}"
+        state: "{{ counts['Stick test'].today }}"
+      - name: Stick Test Count Week
+        unique_id: spa_log_stick_test_count_week
+        default_entity_id: sensor.sundance_spa_stick_test_count_week
+        icon: mdi:test-tube
+        availability: "{{ ok }}"
+        state: "{{ counts['Stick test'].week }}"
+      - name: Stick Test Count Month
+        unique_id: spa_log_stick_test_count_month
+        default_entity_id: sensor.sundance_spa_stick_test_count_month
+        icon: mdi:test-tube
+        availability: "{{ ok }}"
+        state: "{{ counts['Stick test'].month }}"
+      - name: Stick Test Count Total
+        unique_id: spa_log_stick_test_count_total
+        default_entity_id: sensor.sundance_spa_stick_test_count_total
+        icon: mdi:test-tube
+        availability: "{{ ok }}"
+        state: "{{ counts['Stick test'].total }}"
+        state_class: total

@@ -188,12 +188,12 @@ drop does not lose time.
 | Heater Count Today | `binary_sensor.sundance_spa_heater`, on | count | Heater Count Week / Month |
 | ClearRay Bulb Time Today | `sensor.sundance_spa_clearray_bulb`, `On` | time | ClearRay Bulb Time Week / Month |
 
-Soaking meters are utility meters on the totals above, with *periodically resetting* off: Soaking Time
-Today / Week / Month and Soaking Count Today / Week / Month. **Shock and Bromine are counted from the Spa Log**:
-Shock / Bromine Count Today / Week (from Sunday) / Month are YAML template sensors in
-`helpers/spa_log_recent_template.yaml`, counted from the entries of the whole calendar, and `counter.spa_shock_total` /
-`counter.spa_bromine_additions_total` are set to the number of entries by `spa_log_updates_the_last_dates` (their only
-writer; the Total sensors have state class `total`, so they may go down). An entry added by hand in the calendar
+**Soaks, Shock, Bromine and stick tests are counted from the Spa Log**: Soaking Count / Time, Shock Count, Bromine
+Count and Stick Test Count Today / Week (from Sunday) / Month (and Stick Test Count Total) are YAML template sensors in
+`helpers/spa_log_recent_template.yaml`, counted from the entries of the whole calendar (soaking time = each Soak entry
+from start to end), and `counter.spa_soaking_sessions_total`, `input_number.spa_soaking_minutes_total`,
+`counter.spa_shock_total` and `counter.spa_bromine_additions_total` are set to the totals by
+`spa_log_updates_the_last_dates` (their only writer; the Total sensors have state class `total`, so they may go down). An entry added by hand in the calendar
 counts, a deleted one is taken off, an entry for an earlier day counts on that day.
 
 Meter cycles:
