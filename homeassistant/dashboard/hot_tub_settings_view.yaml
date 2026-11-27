@@ -569,12 +569,18 @@ sections:
         content: >-
           <small>Days from the last time until the phone reminder starts, and the time of day it is
           sent (every day at that time, until it is marked done).</small>
+      - type: markdown
+        grid_options:
+          columns: full
+        content: >-
+          <small>The times you can pick are the hours in which notifications can be received: the
+          spa quiet hours ({{ states('input_datetime.spa_quiet_hours_start')[:5] }}-{{
+          states('input_datetime.spa_quiet_hours_end')[:5] }}, set on the Quiet Hours page) are left
+          out.</small>
       - type: custom:mushroom-template-card
         entity: input_select.spa_reminder_bromine_days
         primary: Bromine
-        secondary: >-
-          {%- set x = states('input_select.spa_reminder_bromine_days') -%}{{ x ~ (' day' if x == '1'
-          else ' days') }}
+        secondary: days
         icon: mdi:bottle-tonic-plus
         icon_color: blue
         features:
@@ -583,12 +589,12 @@ sections:
         tap_action:
           action: more-info
         grid_options:
-          columns: full
+          columns: 7
           rows: 1
       - type: custom:mushroom-template-card
         entity: input_select.spa_reminder_bromine_time
-        primary: Bromine time
-        secondary: '{{ states(''input_select.spa_reminder_bromine_time'') }}'
+        primary: ''
+        secondary: ''
         icon: mdi:clock-outline
         icon_color: blue
         features:
@@ -597,14 +603,12 @@ sections:
         tap_action:
           action: more-info
         grid_options:
-          columns: full
+          columns: 5
           rows: 1
       - type: custom:mushroom-template-card
         entity: input_select.spa_reminder_shock_days
         primary: Shock
-        secondary: >-
-          {%- set x = states('input_select.spa_reminder_shock_days') -%}{{ x ~ (' day' if x == '1'
-          else ' days') }}
+        secondary: days
         icon: mdi:flask-outline
         icon_color: blue
         features:
@@ -613,12 +617,12 @@ sections:
         tap_action:
           action: more-info
         grid_options:
-          columns: full
+          columns: 7
           rows: 1
       - type: custom:mushroom-template-card
         entity: input_select.spa_reminder_shock_time
-        primary: Shock time
-        secondary: '{{ states(''input_select.spa_reminder_shock_time'') }}'
+        primary: ''
+        secondary: ''
         icon: mdi:clock-outline
         icon_color: blue
         features:
@@ -627,14 +631,12 @@ sections:
         tap_action:
           action: more-info
         grid_options:
-          columns: full
+          columns: 5
           rows: 1
       - type: custom:mushroom-template-card
         entity: input_select.spa_reminder_stick_test_days
         primary: Stick test
-        secondary: >-
-          {%- set x = states('input_select.spa_reminder_stick_test_days') -%}{{ x ~ (' day' if x ==
-          '1' else ' days') }}
+        secondary: days
         icon: mdi:test-tube
         icon_color: blue
         features:
@@ -643,12 +645,12 @@ sections:
         tap_action:
           action: more-info
         grid_options:
-          columns: full
+          columns: 7
           rows: 1
       - type: custom:mushroom-template-card
         entity: input_select.spa_reminder_stick_test_time
-        primary: Stick test time
-        secondary: '{{ states(''input_select.spa_reminder_stick_test_time'') }}'
+        primary: ''
+        secondary: ''
         icon: mdi:clock-outline
         icon_color: blue
         features:
@@ -657,14 +659,12 @@ sections:
         tap_action:
           action: more-info
         grid_options:
-          columns: full
+          columns: 5
           rows: 1
       - type: custom:mushroom-template-card
         entity: input_select.spa_reminder_filter_rinse_days
         primary: Filter rinse
-        secondary: >-
-          {%- set x = states('input_select.spa_reminder_filter_rinse_days') -%}{{ x ~ (' day' if x
-          == '1' else ' days') }}
+        secondary: days
         icon: mdi:shower-head
         icon_color: blue
         features:
@@ -673,12 +673,12 @@ sections:
         tap_action:
           action: more-info
         grid_options:
-          columns: full
+          columns: 7
           rows: 1
       - type: custom:mushroom-template-card
         entity: input_select.spa_reminder_filter_rinse_time
-        primary: Filter rinse time
-        secondary: '{{ states(''input_select.spa_reminder_filter_rinse_time'') }}'
+        primary: ''
+        secondary: ''
         icon: mdi:clock-outline
         icon_color: blue
         features:
@@ -687,7 +687,7 @@ sections:
         tap_action:
           action: more-info
         grid_options:
-          columns: full
+          columns: 5
           rows: 1
   - type: grid
     cards:

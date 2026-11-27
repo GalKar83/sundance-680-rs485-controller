@@ -1,0 +1,68 @@
+alias: Spa - Reminder times follow the quiet hours
+description: >-
+  The time dropdowns of the four spa reminders (input_select.spa_reminder_*_time, Reminders section
+  of the Settings page) list only the half hours outside the spa quiet hours
+  (input_datetime.spa_quiet_hours_start / _end, 22:30-06:30 by default), i.e. the times a
+  notification can be received. Runs when the quiet hours change and at HA start (set_options is not
+  kept over a restart). A reminder whose time is now inside the quiet hours moves to the first time
+  after they end, and the phone is told (through script.spa_notify). Added 2026-11-27 (owner).
+triggers:
+  - trigger: state
+    entity_id:
+      - input_datetime.spa_quiet_hours_start
+      - input_datetime.spa_quiet_hours_end
+    not_to:
+      - unknown
+      - unavailable
+  - trigger: homeassistant
+    event: start
+actions:
+  - variables:
+      allowed: >-
+        {%- set s = states('input_datetime.spa_quiet_hours_start')[:5] -%}{%- set e =
+        states('input_datetime.spa_quiet_hours_end')[:5] -%}{%- set ns = namespace(o=[]) -%}{%- for
+        h in range(24) -%}{%- for m in ['00', '30'] -%}{%- set t = '%02d' % h ~ ':' ~ m -%}{%- set
+        quiet = (s != e) and ((t >= s or t < e) if s > e else (s <= t < e)) -%}{%- if not quiet
+        -%}{%- set ns.o = ns.o + [t] -%}{%- endif -%}{%- endfor -%}{%- endfor -%}{{ ns.o }}
+      end: '{{ states(''input_datetime.spa_quiet_hours_end'')[:5] }}'
+      first: '{{ (allowed | select(''ge'', end) | list + allowed) | first }}'
+  - condition: template
+    value_template: '{{ allowed | count > 0 }}'
+  - repeat:
+      for_each:
+        - entity: input_select.spa_reminder_bromine_time
+          name: Bromine
+        - entity: input_select.spa_reminder_shock_time
+          name: Shock
+        - entity: input_select.spa_reminder_stick_test_time
+          name: Stick test
+        - entity: input_select.spa_reminder_filter_rinse_time
+          name: Filter rinse
+      sequence:
+        - variables:
+            old: '{{ states(repeat.item.entity) }}'
+        - action: input_select.set_options
+          target:
+            entity_id: '{{ repeat.item.entity }}'
+          data:
+            options: '{{ allowed }}'
+        - action: input_select.select_option
+          target:
+            entity_id: '{{ repeat.item.entity }}'
+          data:
+            option: '{{ old if old in allowed else first }}'
+        - if:
+            - condition: template
+              value_template: '{{ old not in allowed and old not in [''unknown'', ''unavailable'', ''''] }}'
+          then:
+            - action: script.spa_notify
+              data:
+                title: Spa reminder time moved
+                message: >-
+                  {{ repeat.item.name }} reminder: {{ old }} is inside the spa quiet hours ({{
+                  states('input_datetime.spa_quiet_hours_start')[:5] }}-{{ end }}), moved to {{
+                  first }}.
+                tag: spa_reminder_time
+                url: /home-control/hot-tub-settings
+mode: queued
+max: 5
