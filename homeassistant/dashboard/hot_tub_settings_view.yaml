@@ -580,7 +580,9 @@ sections:
       - type: custom:mushroom-template-card
         entity: input_select.spa_reminder_bromine_days
         primary: Bromine
-        secondary: days
+        secondary: >-
+          {%- set x = states('input_select.spa_reminder_bromine_days') -%}Every {{ x }} {{ 'day' if
+          x == '1' else 'days' }}
         icon: mdi:bottle-tonic-plus
         icon_color: blue
         features:
@@ -608,7 +610,9 @@ sections:
       - type: custom:mushroom-template-card
         entity: input_select.spa_reminder_shock_days
         primary: Shock
-        secondary: days
+        secondary: >-
+          {%- set x = states('input_select.spa_reminder_shock_days') -%}Every {{ x }} {{ 'day' if x
+          == '1' else 'days' }}
         icon: mdi:flask-outline
         icon_color: blue
         features:
@@ -636,7 +640,9 @@ sections:
       - type: custom:mushroom-template-card
         entity: input_select.spa_reminder_stick_test_days
         primary: Stick test
-        secondary: days
+        secondary: >-
+          {%- set x = states('input_select.spa_reminder_stick_test_days') -%}Every {{ x }} {{ 'day'
+          if x == '1' else 'days' }}
         icon: mdi:test-tube
         icon_color: blue
         features:
@@ -664,7 +670,9 @@ sections:
       - type: custom:mushroom-template-card
         entity: input_select.spa_reminder_filter_rinse_days
         primary: Filter rinse
-        secondary: days
+        secondary: >-
+          {%- set x = states('input_select.spa_reminder_filter_rinse_days') -%}Every {{ x }} {{
+          'day' if x == '1' else 'days' }}
         icon: mdi:shower-head
         icon_color: blue
         features:
