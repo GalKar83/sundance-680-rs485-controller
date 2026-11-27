@@ -1,6 +1,6 @@
 alias: 'Spa - Ask: Soaking or Maintenance'
 description: >-
-  When a spa session of 10+ minutes ends (Jet 2 on or Jet 1 high,
+  When a spa session of 5+ minutes ends (Jet 2 on or Jet 1 high,
   binary_sensor.sundance_spa_in_use_session), wait 5 min: any further run (any length) starting
   within 5 min of the last end is added to the same session (up to 6 runs). Then ask the owner's phone
   once (buttons Soaking / Maintenance / Soaking (edit time) - the last one lets the owner type the
@@ -14,7 +14,7 @@ description: >-
   input_text.spa_last_chemicals_added) and the stick test date (input_datetime.spa_last_stick_test)
   if it was earlier. Each one is written to calendar.spa_log (Shock / Chemicals: <name>; no answer
   to the second question: Maintenance); a soak too, as "Soak · N min" from its start to its end. No
-  answer within 12 h -> counted in neither (still in Pumps Time). Runs under 10 min that are not
+  answer within 12 h -> counted in neither (still in Pumps Time). Runs under 5 min that are not
   follow-ups are not asked about. input_boolean.spa_session_merging blocks a second question while
   follow-ups are collected (forced off at HA start). Revised 2026-10-26: follow-up merge. Revised
   2026-10-28: dates renamed to input_datetime.last_soak / last_maintenance. Revised 2026-10-31:
@@ -33,7 +33,8 @@ description: >-
   increment. Revised 2026-11-27 (owner): the question and the recording moved to
   script.spa_session_question, and the session is kept in input_text.spa_pending_session, so an HA
   restart while waiting for the answer (or while collecting follow-ups) no longer loses it: "Spa -
-  Resume session question after restart" sends it again.
+  Resume session question after restart" sends it again. Revised 2026-11-27 (owner): asked from 5
+  minutes instead of 10.
 triggers:
   - trigger: state
     entity_id: binary_sensor.sundance_spa_in_use
@@ -59,8 +60,8 @@ actions:
       datetime: '1970-01-01 00:00:00'
     note: Close the run, so a later reconnect (unavailable -> off with no run open) does not ask.
   - condition: template
-    value_template: '{{ start_ts > 1000000000 and as_timestamp(now()) - start_ts >= 600 }}'
-    note: A run was open and lasted 10+ minutes.
+    value_template: '{{ start_ts > 1000000000 and as_timestamp(now()) - start_ts >= 300 }}'
+    note: A run was open and lasted 5+ minutes.
   - variables:
       minutes: '{{ ((as_timestamp(now()) - start_ts) / 60) | round(1) }}'
       tag: spa_session_{{ as_timestamp(now()) | int }}

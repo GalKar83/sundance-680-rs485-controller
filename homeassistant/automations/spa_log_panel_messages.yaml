@@ -1,0 +1,30 @@
+alias: Spa - Log panel messages
+description: >-
+  Writes each message the spa shows (sensor.sundance_spa_alert: an error, or a service reminder) to
+  the Spa Log once, at the moment it appears: "Error: <name>" or "Panel: Change Water / Change
+  Filter / Change ClearRay Bulb". Not again while it stays; after it was reset (None) it is logged
+  again if it comes back. An ESP outage while it shows (unavailable and back) does not log it twice.
+  Added 2026-11-27 (owner).
+triggers:
+  - trigger: state
+    entity_id: sensor.sundance_spa_alert
+    not_to:
+      - None
+      - unknown
+      - unavailable
+    not_from:
+      - unknown
+      - unavailable
+actions:
+  - action: calendar.create_event
+    target:
+      entity_id: calendar.spa_log
+    continue_on_error: true
+    data:
+      summary: >-
+        {{ ('Panel: ' if trigger.to_state.state in ['Change Filter','Change Water','Change ClearRay
+        Bulb'] else 'Error: ') ~ trigger.to_state.state }}
+      start_date_time: '{{ (now()).strftime(''%Y-%m-%d %H:%M:%S'') }}'
+      end_date_time: '{{ (now() + timedelta(minutes=1)).strftime(''%Y-%m-%d %H:%M:%S'') }}'
+mode: queued
+max: 10

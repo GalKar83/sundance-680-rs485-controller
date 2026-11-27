@@ -102,6 +102,7 @@ Contents
 | `input_boolean.spa_session_merging` | toggle, `initial: false` | soak question: blocks a second question while follow-up runs are merged |
 | `input_boolean.spa_panel_alert_sent` | toggle | panel-used-while-away: one alert per absence |
 | `input_datetime.spa_in_use_since` | date + time | start of the current jet run; 1970-01-01 = none open |
+| `input_text.spa_log_settings_last` | text, max 255 | Spa Log: the last logged value of each setting (JSON) |
 | `input_text.spa_pending_session` | text, max 255 | soak question: the session still waiting for an answer (JSON), so an HA restart does not lose it; empty = none |
 | `input_datetime.last_soak`, `input_datetime.last_shock` | date + time | end of the last soak / Shock |
 | `input_datetime.spa_last_chemicals`, `input_text.spa_last_chemicals_added` | date + time, text max 100 | the last chemical added (pH+, pH-, Alkalinity+ or a typed name) and when |
@@ -273,7 +274,7 @@ The chain from power to energy:
 | File | What it does | Notes |
 |---|---|---|
 | `spa_track_in_use_start` | stores the start of a jet run in `input_datetime.spa_in_use_since` | the soak question reads it |
-| `spa_ask_soaking_or_maintenance` | after a jet run of 10+ min, asks *Soaking / Maintenance / Soaking (edit time)*; Maintenance then asks *Shock / Chemicals / Other* (through `script.spa_session_question`) | details below |
+| `spa_ask_soaking_or_maintenance` | after a jet run of 5+ min, asks *Soaking / Maintenance / Soaking (edit time)*; Maintenance then asks *Shock / Chemicals / Other* (through `script.spa_session_question`) | details below |
 | `spa_resume_session_question_after_restart` | HA start with a question still waiting | sends the same question again (same notification tag), so its buttons work after a restart |
 | `spa_ask_filter_bulb_water_replaced` | when a service counter is reset at the panel, asks whether the item was replaced | sets the Last Replacement date only on Yes |
 | `spa_after_esp_outage` | after the ESP was offline: power cut → filter-rinse question; Wi-Fi drop → adds the estimated energy | details below |
@@ -408,15 +409,27 @@ time as entered. The calendar is a file that is never purged, so the exact times
 counters themselves are kept as long-term statistics (hourly, forever). Without the calendar everything else works (the calendar
 actions are `continue_on_error`).
 
+**More in the Spa Log** (needs [Spook](https://github.com/frenck/spook) for `calendar.delete_event`, used to move entries that are still ahead):
+- **Settings** that held for 5 minutes: Heater Mode, Primary Filter Start / Cycles / Duration, Temperature Unit, Lock and the target
+  temperature (`Spa - Log settings changes`, entry `Heater Mode: Auto → Eco` at the time of the change; a value tried and put back
+  within 5 minutes is not logged; the last logged values are kept in `input_text.spa_log_settings_last`).
+- **Panel messages** at the moment they appear (`Spa - Log panel messages`): `Error: <name>`, or `Panel: Change Water` for the three
+  service reminders; once per appearance.
+- **Coming heating plans** (`script.spa_log_sync_heating_plans`): every enabled plan for the next 31 days at its plan time, each day of
+  a daily plan; deleted, switched off or changed plans leave the coming days at once, past entries stay.
+- **Coming service dates** (`script.spa_log_sync_due_dates`): `ClearRay bulb due`, `Water refresh due`, `Filter change due` as all-day
+  entries on today + the remaining days; they move when a counter is reset.
+Both are run by `Spa - Log keeps future plans and due dates`.
+
 ### Soaking or maintenance
 
 The point is to count real soaks, and to tell them apart from runs for adding chemicals. After a
-jet run of 10+ minutes ends, the automation waits 5 minutes:
+jet run of 5+ minutes ends, the automation waits 5 minutes:
 
 - **Follow-up runs.** Another run of any length that starts within 5 minutes belongs to the same
   session (up to 6 runs). You often stay in the water between runs, so the session lasts from
   the first start to the last end, gaps included. The 5-minute wait itself is not added.
-- **Short runs.** A run under 10 minutes that is not a follow-up is not asked about.
+- **Short runs.** A run under 5 minutes that is not a follow-up is not asked about.
 - **"Soaking (edit time)"** opens a text field for the minutes you actually spent in the water.
   It accepts digits only, 1–300. Anything else re-asks with the same notification.
 - **Maintenance** adds the minutes to the maintenance time and asks what was added: *Shock*, *Chemicals*

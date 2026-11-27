@@ -94,3 +94,9 @@ spa_pending_session:
   min: 0
   max: 255
   mode: text
+spa_log_settings_last:
+  name: Spa Log Settings Last
+  icon: mdi:cog-outline
+  min: 0
+  max: 255
+  mode: text

@@ -1,0 +1,72 @@
+alias: Spa - Log sync due dates
+description: >-
+  Keeps the coming service dates in the Spa Log as all-day entries: "ClearRay bulb due", "Water
+  refresh due", "Filter change due" on today + the remaining days the spa reports
+  (sensor.sundance_spa_remaining_days_*; Off or 0 = none ahead). When a counter is reset or changed
+  the entry moves; one whose day has come stays as the record. The replacement itself is logged when
+  done ("... replaced"). Needs Spook (calendar.delete_event). Run by "Spa - Log keeps future plans
+  and due dates" when a counter changes (not at midnight, so the date does not jump before the spa
+  counts the day down). Added 2026-11-27 (owner).
+icon: mdi:calendar-alert
+mode: queued
+max: 5
+sequence:
+  - action: calendar.get_events
+    target:
+      entity_id: calendar.spa_log
+    data:
+      start_date_time: '{{ now().isoformat() }}'
+      end_date_time: '{{ (now() + timedelta(days=1000)).isoformat() }}'
+    response_variable: r
+  - variables:
+      want: >-
+        {%- set ns = namespace(out=[]) -%}{%- for s, e in [['ClearRay bulb due',
+        'sensor.sundance_spa_remaining_days_clearray_bulb'], ['Water refresh due',
+        'sensor.sundance_spa_remaining_days_water_refresh'], ['Filter change due',
+        'sensor.sundance_spa_remaining_days_filter_change']] -%}{%- set n = states(e) -%}{%- if n |
+        is_number and n | int >= 1 -%}{%- set ns.out = ns.out + [{'summary': s, 'date':
+        (now().date() + timedelta(days=n | int)) | string}] -%}{%- endif -%}{%- endfor -%}{{ ns.out
+        }}
+      have: >-
+        {%- set names = ['ClearRay bulb due','Water refresh due','Filter change due'] -%}{%- set ns
+        = namespace(out=[]) -%}{%- for e in r['calendar.spa_log'].events if e.summary in names and
+        (e.start | string)[:10] > now().date() | string -%}{%- set ns.out = ns.out + [{'summary':
+        e.summary, 'date': (e.start | string)[:10]}] -%}{%- endfor -%}{{ ns.out }}
+  - variables:
+      want_keys: >-
+        {%- set ns = namespace(k=[]) -%}{%- for i in want -%}{%- set ns.k = ns.k + [i.summary ~ '|'
+        ~ i.date] -%}{%- endfor -%}{{ ns.k }}
+      have_keys: >-
+        {%- set ns = namespace(k=[]) -%}{%- for i in have -%}{%- set ns.k = ns.k + [i.summary ~ '|'
+        ~ i.date] -%}{%- endfor -%}{{ ns.k }}
+  - repeat:
+      for_each: '{{ have }}'
+      sequence:
+        - if:
+            - condition: template
+              value_template: '{{ (repeat.item.summary ~ ''|'' ~ repeat.item.date) not in want_keys }}'
+          then:
+            - action: calendar.delete_event
+              target:
+                entity_id: calendar.spa_log
+              continue_on_error: true
+              data:
+                summary: '{{ repeat.item.summary }}'
+                start_date_time: '{{ repeat.item.date }} 11:00:00'
+                end_date_time: '{{ repeat.item.date }} 13:00:00'
+    note: Remove a coming due date that moved.
+  - repeat:
+      for_each: '{{ want }}'
+      sequence:
+        - if:
+            - condition: template
+              value_template: '{{ (repeat.item.summary ~ ''|'' ~ repeat.item.date) not in have_keys }}'
+          then:
+            - action: calendar.create_event
+              target:
+                entity_id: calendar.spa_log
+              continue_on_error: true
+              data:
+                summary: '{{ repeat.item.summary }}'
+                start_date: '{{ repeat.item.date }}'
+                end_date: '{{ (as_datetime(repeat.item.date) + timedelta(days=1)).strftime(''%Y-%m-%d'') }}'

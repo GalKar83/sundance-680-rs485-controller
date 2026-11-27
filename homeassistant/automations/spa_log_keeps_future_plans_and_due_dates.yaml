@@ -1,0 +1,67 @@
+alias: Spa - Log keeps future plans and due dates
+description: >-
+  Runs script.spa_log_sync_heating_plans when a heating plan is added, changed, deleted or switched,
+  the panel unit changes, HA starts, and every night at 00:10 (the 31-day window moves on); runs
+  script.spa_log_sync_due_dates when a service counter (remaining days of ClearRay, water, filter)
+  changes. Added 2026-11-27 (owner).
+triggers:
+  - trigger: state
+    entity_id:
+      - input_text.spa_plan_1
+      - input_text.spa_plan_2
+      - input_text.spa_plan_3
+      - input_text.spa_plan_4
+      - input_text.spa_plan_5
+      - input_boolean.spa_plan_1_on
+      - input_boolean.spa_plan_2_on
+      - input_boolean.spa_plan_3_on
+      - input_boolean.spa_plan_4_on
+      - input_boolean.spa_plan_5_on
+    not_to:
+      - unknown
+      - unavailable
+    id: plans
+  - trigger: state
+    entity_id: sensor.sundance_spa_temperature_format
+    not_to:
+      - unknown
+      - unavailable
+    not_from:
+      - unknown
+      - unavailable
+    id: plans
+  - trigger: time
+    at: '00:10:00'
+    id: plans
+  - trigger: homeassistant
+    event: start
+    id: plans
+  - trigger: state
+    entity_id:
+      - sensor.sundance_spa_remaining_days_clearray_bulb
+      - sensor.sundance_spa_remaining_days_water_refresh
+      - sensor.sundance_spa_remaining_days_filter_change
+    not_to:
+      - unknown
+      - unavailable
+    not_from:
+      - unknown
+      - unavailable
+    id: due
+actions:
+  - delay:
+      seconds: 5
+    note: Several plan helpers change together when a plan is added or deleted.
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: plans
+        sequence:
+          - action: script.spa_log_sync_heating_plans
+      - conditions:
+          - condition: trigger
+            id: due
+        sequence:
+          - action: script.spa_log_sync_due_dates
+mode: queued
+max: 10

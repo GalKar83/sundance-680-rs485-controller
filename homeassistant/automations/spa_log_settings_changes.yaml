@@ -1,0 +1,108 @@
+alias: Spa - Log settings changes
+description: >-
+  Writes a change of a spa setting to the Spa Log (calendar.spa_log) once the new value has held for
+  5 minutes, so a value tried and put back within 5 minutes (tests) is not logged: Heater Mode,
+  Primary Filter Start / Cycles / Duration, Temperature Unit, Lock (the values the spa reports,
+  whoever changed them) and the target temperature (climate.sundance_spa, also when a heating plan,
+  the quiet hours or the question after a plan change it). Entry "<setting>: <old> → <new>" at the
+  time of the change (5 min before the log). The last logged value of each is kept in
+  input_text.spa_log_settings_last (JSON), so an ESP outage (unavailable and back to the same value)
+  is not a change and a change made during one still is. The service counters (Filter Change,
+  ClearRay, Water Refresh) are not logged here: their replacement is logged when done, and their due
+  date is kept ahead in the log ("Spa - Log keeps future plans and due dates"). Added 2026-11-27
+  (owner).
+triggers:
+  - trigger: state
+    entity_id: sensor.sundance_spa_heater_mode
+    not_to:
+      - unknown
+      - unavailable
+    for:
+      minutes: 5
+    id: Heater Mode
+  - trigger: state
+    entity_id: sensor.sundance_spa_primary_filter_start
+    not_to:
+      - unknown
+      - unavailable
+    for:
+      minutes: 5
+    id: Filter Start
+  - trigger: state
+    entity_id: sensor.sundance_spa_primary_filter_cycles
+    not_to:
+      - unknown
+      - unavailable
+    for:
+      minutes: 5
+    id: Filter Cycles
+  - trigger: state
+    entity_id: sensor.sundance_spa_primary_filter_duration
+    not_to:
+      - unknown
+      - unavailable
+    for:
+      minutes: 5
+    id: Filter Duration
+  - trigger: state
+    entity_id: sensor.sundance_spa_temperature_format
+    not_to:
+      - unknown
+      - unavailable
+    for:
+      minutes: 5
+    id: Temperature Unit
+  - trigger: state
+    entity_id: sensor.sundance_spa_lock
+    not_to:
+      - unknown
+      - unavailable
+    for:
+      minutes: 5
+    id: Lock
+  - trigger: state
+    entity_id: climate.sundance_spa
+    attribute: temperature
+    for:
+      minutes: 5
+    id: Target
+actions:
+  - variables:
+      k: '{{ trigger.id }}'
+      cur: >-
+        {%- set m = {'Heater Mode': 'sensor.sundance_spa_heater_mode', 'Filter Start':
+        'sensor.sundance_spa_primary_filter_start', 'Filter Cycles':
+        'sensor.sundance_spa_primary_filter_cycles', 'Filter Duration':
+        'sensor.sundance_spa_primary_filter_duration', 'Temperature Unit':
+        'sensor.sundance_spa_temperature_format', 'Lock': 'sensor.sundance_spa_lock'} -%}{%- if k ==
+        'Target' -%}{%- set v = state_attr('climate.sundance_spa', 'temperature') -%}{%- if v is
+        number -%}{{ (v | int if v == v | int else v) ~ '°' }}{%- endif -%}{%- else -%}{%- set v =
+        states(m[k]) -%}{%- if v not in ['unknown', 'unavailable', ''] -%}{%- if k in ['Filter
+        Cycles', 'Filter Duration'] and v | is_number -%}{{ v | float | int }}{{ ' h' if k ==
+        'Filter Duration' else '' }}{%- else -%}{{ v }}{%- endif -%}{%- endif -%}{%- endif -%}
+      old: '{{ (states(''input_text.spa_log_settings_last'') | from_json(default={})).get(k, '''') }}'
+  - condition: template
+    value_template: '{{ cur | string != '''' and cur | string != old | string }}'
+    note: A new value (held 5 min) that differs from the last one logged.
+  - if:
+      - condition: template
+        value_template: '{{ old | string != '''' }}'
+    then:
+      - action: calendar.create_event
+        target:
+          entity_id: calendar.spa_log
+        continue_on_error: true
+        data:
+          summary: '{{ k }}: {{ old }} → {{ cur }}'
+          start_date_time: '{{ (now() - timedelta(minutes=5)).strftime(''%Y-%m-%d %H:%M:%S'') }}'
+          end_date_time: '{{ (now() - timedelta(minutes=4)).strftime(''%Y-%m-%d %H:%M:%S'') }}'
+    note: 'Nothing known before (first value): only remembered.'
+  - action: input_text.set_value
+    target:
+      entity_id: input_text.spa_log_settings_last
+    data:
+      value: >-
+        {{ dict(states('input_text.spa_log_settings_last') | from_json(default={}), **{k: cur |
+        string}) | to_json }}
+mode: queued
+max: 20
