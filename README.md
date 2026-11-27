@@ -98,7 +98,7 @@ part (optional) is pasted into Home Assistant by hand.
    so the whole repository goes into a folder called `sundance_spa` inside `components`:
 
    ```bash
-   git clone --depth 1 https://github.com/GalKar83/sundance-rs485-controller /config/esphome/components/sundance_spa
+   git clone --depth 1 https://github.com/GalKar83/sundance-680-rs485-controller /config/esphome/components/sundance_spa
    ```
 
    (or unzip the download there, so that `/config/esphome/components/sundance_spa/sundance_spa.h`
