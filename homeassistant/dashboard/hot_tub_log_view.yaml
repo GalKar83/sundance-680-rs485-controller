@@ -31,19 +31,19 @@ sections:
           'stick': ['mdi:test-tube', '#ab47bc'], 'rinse': ['mdi:shower-head', '#00bcd4'], 'repl':
           ['mdi:autorenew', '#ff9800'], 'setting': ['mdi:cog-outline', '#ffc107'], 'target':
           ['mdi:thermometer', '#ff7043'], 'error': ['mdi:alert-circle-outline', '#f44336'], 'plan':
-          ['mdi:calendar-clock', '#e91e63'], 'due': ['mdi:calendar-alert', '#ffb74d'], 'planned':
-          ['mdi:calendar-check', '#81c784'], 'other': ['mdi:wrench-outline', '#9e9e9e']} -%}{%- set
-          ns = namespace(d='') -%}{%- if ev | count == 0 -%}Nothing logged yet.{%- endif -%}{%- for
-          e in ev -%}{%- set s = e.start | string -%}{%- set n = e.summary | string -%}{%- set day =
-          as_datetime(s[:10]).strftime('%a %d/%m') -%}{%- set t =
-          (as_local(as_datetime(s)).strftime('%H:%M') if 'T' in s else 'all day') -%}{%- set k =
-          ('planned' if n.endswith(' planned') else 'soak' if n.startswith('Soak') else 'shock' if n
-          == 'Shock' else 'chem' if n.startswith('Chemicals') else 'bromine' if
-          n.startswith('Bromine') else 'stick' if n.startswith('Stick') else 'rinse' if
-          n.startswith('Filter rinse') else 'repl' if 'replaced' in n else 'plan' if
-          n.startswith('Heating plan') else 'due' if n.endswith(' due') else 'error' if
-          n.startswith('Error') or n.startswith('Panel') else 'target' if n.startswith('Target')
-          else 'setting' if ' → ' in n else 'other') -%}{%- if day != ns.d %}{% set ns.d = day %}
+          ['mdi:calendar-clock', '#e91e63'], 'due': ['mdi:calendar-alert', '#ffb74d'], 'other':
+          ['mdi:wrench-outline', '#9e9e9e']} -%}{%- set ns = namespace(d='') -%}{%- if ev | count ==
+          0 -%}Nothing logged yet.{%- endif -%}{%- for e in ev -%}{%- set s = e.start | string
+          -%}{%- set n = e.summary | string -%}{%- set day = as_datetime(s[:10]).strftime('%a
+          %d/%m') -%}{%- set t = (as_local(as_datetime(s)).strftime('%H:%M') if 'T' in s else 'all
+          day') -%}{%- set k = ('due' if n.endswith(' due') or n.startswith('Heating plan') else
+          'soak' if n.startswith('Soak') else 'shock' if n == 'Shock' else 'chem' if
+          n.startswith('Chemicals') else 'bromine' if n.startswith('Bromine') else 'stick' if
+          n.startswith('Stick') else 'rinse' if n.startswith('Filter rinse') else 'repl' if
+          'replaced' in n else 'plan' if n.startswith('Heating plan') else 'due' if n.endswith('
+          due') else 'error' if n.startswith('Error') or n.startswith('Panel') else 'target' if
+          n.startswith('Target') else 'setting' if ' → ' in n else 'other') -%}{%- if day != ns.d
+          %}{% set ns.d = day %}
 
 
           **{{ day }}**

@@ -4819,13 +4819,14 @@ script:
   spa_log_sync_heating_plans:
     alias: Spa - Log sync heating plans
     description: >-
-      Keeps the coming heating plans in the Spa Log: every enabled plan (input_text.spa_plan_1..5
-      with its switch on) as an entry at its plan time for the next 31 days ("Heating plan: 38°
-      ready by 07:00" or "Heating plan: start heating to 38°"), every day of a daily plan, the
-      chosen weekdays, or the one date. Entries still ahead that no longer match a plan (deleted,
-      switched off or changed) are removed; past entries stay as the record. Needs Spook
+      Keeps the coming heating plans in the Spa Log as all-day entries (like the other coming
+      entries, so they look different from what already happened), with the time in the name:
+      "Heating plan · 38° ready by 07:00" or "Heating plan · start heating to 38° at 07:00", for
+      every enabled plan (input_text.spa_plan_1..5 with its switch on) over the next 31 days: every
+      day of a daily plan, the chosen weekdays, or the one date. Coming entries that no longer match
+      a plan (deleted, switched off or changed) are removed; past entries stay. Needs Spook
       (calendar.delete_event). Run by "Spa - Log keeps future plans and due dates". Added 2026-11-27
-      (owner).
+      (owner); all-day with the time in the name 2026-11-27 (owner).
     icon: mdi:calendar-clock
     mode: queued
     max: 5
@@ -4844,31 +4845,31 @@ script:
             states('input_text.spa_plan_' ~ i) -%}{%- if is_state('input_boolean.spa_plan_' ~ i ~
             '_on', 'on') and p.count(';') == 4 -%}{%- set f = p.split(';') -%}{%- set c = f[1] |
             float(0) -%}{%- set t = ((c * 9 / 5 + 32) | round(0) | int ~ '°F') if unit_f else ((c |
-            int if c == c | int else c) ~ '°') -%}{%- set title = 'Heating plan: ' ~ (t ~ ' ready by
-            ' ~ f[2] if f[0] == 'R' else 'start heating to ' ~ t) -%}{%- for d in range(0, 32)
-            -%}{%- set dt = today_at(f[2]) + timedelta(days=d) -%}{%- set ok = f[3] == 'daily' or
-            (f[3] == 'once' and dt.date() | string == f[4]) or (f[3] not in ['daily', 'once'] and
-            dt.weekday() | string in f[3]) -%}{%- if ok and dt > now() -%}{%- set ns.out = ns.out +
-            [{'summary': title, 'ts': as_timestamp(dt) | int, 'start': dt.strftime('%Y-%m-%d
-            %H:%M:%S')}] -%}{%- endif -%}{%- endfor -%}{%- endif -%}{%- endfor -%}{{ ns.out }}
+            int if c == c | int else c) ~ '°') -%}{%- set title = 'Heating plan · ' ~ (t ~ ' ready
+            by ' ~ f[2] if f[0] == 'R' else 'start heating to ' ~ t ~ ' at ' ~ f[2]) -%}{%- for d in
+            range(0, 32) -%}{%- set dt = today_at(f[2]) + timedelta(days=d) -%}{%- set ok = f[3] ==
+            'daily' or (f[3] == 'once' and dt.date() | string == f[4]) or (f[3] not in ['daily',
+            'once'] and dt.weekday() | string in f[3]) -%}{%- if ok and dt > now() -%}{%- set ns.out
+            = ns.out + [{'summary': title, 'date': dt.date() | string}] -%}{%- endif -%}{%- endfor
+            -%}{%- endif -%}{%- endfor -%}{{ ns.out }}
           have: >-
             {%- set ns = namespace(out=[]) -%}{%- for e in r['calendar.spa_log'].events if
-            e.summary.startswith('Heating plan: ') and as_timestamp(e.start | string, 0) >
-            as_timestamp(now()) -%}{%- set ns.out = ns.out + [{'summary': e.summary, 'ts':
-            as_timestamp(e.start | string) | int}] -%}{%- endfor -%}{{ ns.out }}
+            e.summary.startswith('Heating plan') and (e.start | string)[:10] >= now().date() |
+            string -%}{%- set ns.out = ns.out + [{'summary': e.summary, 'date': (e.start |
+            string)[:10]}] -%}{%- endfor -%}{{ ns.out }}
       - variables:
           want_keys: >-
             {%- set ns = namespace(k=[]) -%}{%- for i in want -%}{%- set ns.k = ns.k + [i.summary ~
-            '|' ~ i.ts] -%}{%- endfor -%}{{ ns.k }}
+            '|' ~ i.date] -%}{%- endfor -%}{{ ns.k }}
           have_keys: >-
             {%- set ns = namespace(k=[]) -%}{%- for i in have -%}{%- set ns.k = ns.k + [i.summary ~
-            '|' ~ i.ts] -%}{%- endfor -%}{{ ns.k }}
+            '|' ~ i.date] -%}{%- endfor -%}{{ ns.k }}
       - repeat:
-          for_each: '{{ have | selectattr(''ts'', ''defined'') | list }}'
+          for_each: '{{ have }}'
           sequence:
             - if:
                 - condition: template
-                  value_template: '{{ (repeat.item.summary ~ ''|'' ~ repeat.item.ts) not in want_keys }}'
+                  value_template: '{{ (repeat.item.summary ~ ''|'' ~ repeat.item.date) not in want_keys }}'
               then:
                 - action: calendar.delete_event
                   target:
@@ -4876,15 +4877,15 @@ script:
                   continue_on_error: true
                   data:
                     summary: '{{ repeat.item.summary }}'
-                    start_date_time: '{{ (repeat.item.ts - 30) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
-                    end_date_time: '{{ (repeat.item.ts + 30) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
+                    start_date_time: '{{ repeat.item.date }} 11:00:00'
+                    end_date_time: '{{ repeat.item.date }} 13:00:00'
         note: Remove coming entries that no plan has any more.
       - repeat:
           for_each: '{{ want }}'
           sequence:
             - if:
                 - condition: template
-                  value_template: '{{ (repeat.item.summary ~ ''|'' ~ repeat.item.ts) not in have_keys }}'
+                  value_template: '{{ (repeat.item.summary ~ ''|'' ~ repeat.item.date) not in have_keys }}'
               then:
                 - action: calendar.create_event
                   target:
@@ -4892,19 +4893,19 @@ script:
                   continue_on_error: true
                   data:
                     summary: '{{ repeat.item.summary }}'
-                    start_date_time: '{{ repeat.item.start }}'
-                    end_date_time: '{{ (repeat.item.ts + 900) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
-        note: Add the missing ones (15-minute entries at the plan time).
+                    start_date: '{{ repeat.item.date }}'
+                    end_date: '{{ (as_datetime(repeat.item.date) + timedelta(days=1)).strftime(''%Y-%m-%d'') }}'
+        note: Add the missing ones.
   spa_log_sync_planned_bromine_and_shock:
     alias: Spa - Log sync planned bromine and Shock
     description: >-
-      Keeps the next planned bromine addition and Shock in the Spa Log: "Bromine planned" / "Shock
-      planned" at the day and time their reminder is due (the Last date + the days picked in
-      Settings > Reminders, at the reminder time). When the bromine or Shock is done (the Last date
-      moves), the planned entry is deleted and the next one is written; changing the days or the
-      time moves it. A planned entry whose time passed stays until it is done (overdue). Never done
-      (no Last date): none. Needs Spook (calendar.delete_event). Run by "Spa - Log keeps future
-      plans and due dates". Added 2026-11-27 (owner).
+      Keeps the next bromine addition and Shock in the Spa Log as all-day entries "Bromine due" /
+      "Shock due" on the day their reminder starts (the Last date + the days picked in Settings >
+      Reminders), named and shown like the other coming entries (Water refresh due ...). When the
+      bromine or Shock is done (the Last date moves), the entry is deleted and the next one is
+      written; changing the days moves it. One whose day passed stays until it is done (overdue).
+      Never done (no Last date): none. Needs Spook (calendar.delete_event). Run by "Spa - Log keeps
+      future plans and due dates". Added 2026-11-27 (owner); all-day "... due" 2026-11-27 (owner).
     icon: mdi:calendar-check
     mode: queued
     max: 5
@@ -4918,33 +4919,30 @@ script:
         response_variable: r
       - variables:
           want: >-
-            {%- set ns = namespace(out=[]) -%}{%- for s, e, k in [['Bromine planned',
-            'input_datetime.spa_last_bromine', 'bromine'], ['Shock planned',
+            {%- set ns = namespace(out=[]) -%}{%- for s, e, k in [['Bromine due',
+            'input_datetime.spa_last_bromine', 'bromine'], ['Shock due',
             'input_datetime.last_shock', 'shock']] -%}{%- set t = state_attr(e, 'timestamp') |
-            float(0) -%}{%- set tm = states('input_select.spa_reminder_' ~ k ~ '_time') -%}{%- set d
-            = states('input_select.spa_reminder_' ~ k ~ '_days') -%}{%- if t > 172800 and d |
-            is_number and tm | regex_match('^[0-9][0-9]:[0-9][0-9]$') -%}{%- set due = today_at(tm)
-            + timedelta(days=(as_local(as_datetime(t)).date() - now().date()).days + d | int) -%}{%-
-            set ns.out = ns.out + [{'summary': s, 'ts': as_timestamp(due) | int, 'start':
-            due.strftime('%Y-%m-%d %H:%M:%S')}] -%}{%- endif -%}{%- endfor -%}{{ ns.out }}
+            float(0) -%}{%- set d = states('input_select.spa_reminder_' ~ k ~ '_days') -%}{%- if t >
+            172800 and d | is_number -%}{%- set due = as_local(as_datetime(t)).date() +
+            timedelta(days=d | int) -%}{%- set ns.out = ns.out + [{'summary': s, 'date': due |
+            string}] -%}{%- endif -%}{%- endfor -%}{{ ns.out }}
           have: >-
-            {%- set names = ['Bromine planned','Shock planned'] -%}{%- set ns = namespace(out=[])
-            -%}{%- for e in r['calendar.spa_log'].events if e.summary in names -%}{%- set ns.out =
-            ns.out + [{'summary': e.summary, 'ts': as_timestamp(e.start | string) | int}] -%}{%-
-            endfor -%}{{ ns.out }}
+            {%- set ns = namespace(out=[]) -%}{%- for e in r['calendar.spa_log'].events if e.summary
+            in ['Bromine due', 'Shock due'] -%}{%- set ns.out = ns.out + [{'summary': e.summary,
+            'date': (e.start | string)[:10]}] -%}{%- endfor -%}{{ ns.out }}
       - variables:
           want_keys: >-
             {%- set ns = namespace(k=[]) -%}{%- for i in want -%}{%- set ns.k = ns.k + [i.summary ~
-            '|' ~ i.ts] -%}{%- endfor -%}{{ ns.k }}
+            '|' ~ i.date] -%}{%- endfor -%}{{ ns.k }}
           have_keys: >-
             {%- set ns = namespace(k=[]) -%}{%- for i in have -%}{%- set ns.k = ns.k + [i.summary ~
-            '|' ~ i.ts] -%}{%- endfor -%}{{ ns.k }}
+            '|' ~ i.date] -%}{%- endfor -%}{{ ns.k }}
       - repeat:
           for_each: '{{ have }}'
           sequence:
             - if:
                 - condition: template
-                  value_template: '{{ (repeat.item.summary ~ ''|'' ~ repeat.item.ts) not in want_keys }}'
+                  value_template: '{{ (repeat.item.summary ~ ''|'' ~ repeat.item.date) not in want_keys }}'
               then:
                 - action: calendar.delete_event
                   target:
@@ -4952,15 +4950,15 @@ script:
                   continue_on_error: true
                   data:
                     summary: '{{ repeat.item.summary }}'
-                    start_date_time: '{{ (repeat.item.ts - 30) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
-                    end_date_time: '{{ (repeat.item.ts + 30) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
-        note: 'Done, or moved: delete the old planned entry.'
+                    start_date_time: '{{ repeat.item.date }} 11:00:00'
+                    end_date_time: '{{ repeat.item.date }} 13:00:00'
+        note: 'Done, or moved: delete the old entry.'
       - repeat:
           for_each: '{{ want }}'
           sequence:
             - if:
                 - condition: template
-                  value_template: '{{ (repeat.item.summary ~ ''|'' ~ repeat.item.ts) not in have_keys }}'
+                  value_template: '{{ (repeat.item.summary ~ ''|'' ~ repeat.item.date) not in have_keys }}'
               then:
                 - action: calendar.create_event
                   target:
@@ -4968,8 +4966,9 @@ script:
                   continue_on_error: true
                   data:
                     summary: '{{ repeat.item.summary }}'
-                    start_date_time: '{{ repeat.item.start }}'
-                    end_date_time: '{{ (repeat.item.ts + 900) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
+                    start_date: '{{ repeat.item.date }}'
+                    end_date: '{{ (as_datetime(repeat.item.date) + timedelta(days=1)).strftime(''%Y-%m-%d'') }}'
+        note: Write the next one.
   spa_notify:
     alias: Spa - Notify (quiet hours aware)
     description: >-
