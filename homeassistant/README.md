@@ -384,7 +384,8 @@ automation still reports a new unknown status value once.
 
 ### Reminders
 
-Four morning reminders, each at 08:00, each with phone buttons that are their own triggers. The number of days of each is a
+Four morning reminders at 08:00, 15 seconds apart (bromine 08:00:00, Shock 08:00:15, stick test 08:00:30, filter rinse
+08:00:45, so two due on the same morning arrive one after the other), each with phone buttons that are their own triggers. The number of days of each is a
 dropdown in the *Reminders* section of the Settings page (`input_select.spa_reminder_*_days`); the defaults are below.
 
 | Reminder | Asks when | Buttons | Moves the date |
