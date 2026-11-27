@@ -575,7 +575,7 @@ sections:
         secondary: >-
           {%- set x = states('input_select.spa_reminder_shock_days') -%}{{ x ~ (' day' if x == '1'
           else ' days') }}
-        icon: mdi:flask-round-bottom
+        icon: mdi:flask-outline
         icon_color: blue
         features:
           - type: select-options
@@ -591,7 +591,7 @@ sections:
         secondary: >-
           {%- set x = states('input_select.spa_reminder_bromine_days') -%}{{ x ~ (' day' if x == '1'
           else ' days') }}
-        icon: mdi:beaker-outline
+        icon: mdi:bottle-tonic-plus
         icon_color: blue
         features:
           - type: select-options
@@ -623,7 +623,7 @@ sections:
         secondary: >-
           {%- set x = states('input_select.spa_reminder_filter_rinse_days') -%}{{ x ~ (' day' if x
           == '1' else ' days') }}
-        icon: mdi:air-filter
+        icon: mdi:shower-head
         icon_color: blue
         features:
           - type: select-options

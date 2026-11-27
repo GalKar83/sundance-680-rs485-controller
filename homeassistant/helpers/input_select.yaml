@@ -121,7 +121,7 @@ spa_history_metric:
   initial: Energy (kWh)
 spa_reminder_shock_days:
   name: Spa Reminder Shock Days
-  icon: mdi:flask-round-bottom
+  icon: mdi:flask-outline
   options:
     - '1'
     - '2'
@@ -156,7 +156,7 @@ spa_reminder_shock_days:
   initial: '8'
 spa_reminder_bromine_days:
   name: Spa Reminder Bromine Days
-  icon: mdi:beaker-outline
+  icon: mdi:bottle-tonic-plus
   options:
     - '1'
     - '2'
@@ -210,7 +210,7 @@ spa_reminder_stick_test_days:
   initial: '10'
 spa_reminder_filter_rinse_days:
   name: Spa Reminder Filter Rinse Days
-  icon: mdi:air-filter
+  icon: mdi:shower-head
   options:
     - '7'
     - '8'
