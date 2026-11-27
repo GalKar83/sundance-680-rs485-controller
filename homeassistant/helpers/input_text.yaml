@@ -88,3 +88,9 @@ spa_last_chemicals_added:
   min: 0
   max: 100
   mode: text
+spa_pending_session:
+  name: Spa Pending Session
+  icon: mdi:timer-sand
+  min: 0
+  max: 255
+  mode: text

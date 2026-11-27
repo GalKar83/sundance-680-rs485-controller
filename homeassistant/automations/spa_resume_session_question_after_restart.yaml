@@ -1,0 +1,46 @@
+alias: Spa - Resume session question after restart
+description: >-
+  At HA start, if a spa session question was still waiting (input_text.spa_pending_session, written
+  by script.spa_session_question and "Spa - Ask: Soaking or Maintenance"), start the script again
+  with the same session: the same notification (same tag) replaces the old one and its buttons work
+  again. Older than 20 h (8 h quiet hours + 12 h answer time) -> dropped and the notification
+  removed. Added 2026-11-27 (owner).
+triggers:
+  - trigger: homeassistant
+    event: start
+conditions:
+  - condition: template
+    value_template: '{{ states(''input_text.spa_pending_session'') | regex_match(''^\\{'') }}'
+    note: A session is pending.
+actions:
+  - delay:
+      seconds: 30
+    note: Let the mobile app and the integrations come up.
+  - variables:
+      p: '{{ states(''input_text.spa_pending_session'') | from_json(default={}) }}'
+  - if:
+      - condition: template
+        value_template: '{{ p.tag is defined and as_timestamp(now()) - (p.ended | float(0)) < 72000 }}'
+    then:
+      - action: script.turn_on
+        target:
+          entity_id: script.spa_session_question
+        data:
+          variables:
+            tag: '{{ p.tag }}'
+            minutes: '{{ p.minutes }}'
+            ended: '{{ p.ended }}'
+            first_start: '{{ p.first_start }}'
+            stage: '{{ p.stage | default(''ask'') }}'
+    else:
+      - action: notify.mobile_app_your_phone
+        data:
+          message: clear_notification
+          data:
+            tag: '{{ p.tag | default('''') }}'
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.spa_pending_session
+        data:
+          value: ''
+mode: single

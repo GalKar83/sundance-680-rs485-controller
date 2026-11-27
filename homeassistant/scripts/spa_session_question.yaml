@@ -1,0 +1,385 @@
+alias: Spa - Session question
+description: >-
+  The question after a spa session (Soaking / Maintenance / Soaking (edit time), then Shock /
+  Chemicals / Other) and the recording of the answer. Started by "Spa - Ask: Soaking or Maintenance"
+  once the follow-up runs are merged, and by "Spa - Resume session question after restart" when HA
+  restarted while a question was waiting. The session is kept in input_text.spa_pending_session
+  (tag, minutes, end, first start, stage: ask or maint) until it is answered or times out, so a
+  restart does not lose it: the same notification (same tag) is sent again and its buttons work.
+  Stage maint = Maintenance was answered (its minutes already added): only the second question is
+  asked again. Added 2026-11-27 (owner): an answer was lost when HA restarted while the question
+  waited.
+icon: mdi:hot-tub
+mode: parallel
+max: 5
+fields:
+  tag:
+    description: Notification tag (spa_session_<end>)
+    required: true
+    selector:
+      text: {}
+  minutes:
+    description: Session minutes
+    required: true
+    selector:
+      number:
+        min: 0
+        max: 1000
+        step: 0.1
+  ended:
+    description: Session end (Unix time)
+    required: true
+    selector:
+      number:
+        min: 0
+        max: 9999999999
+        mode: box
+  first_start:
+    description: Start of the first run (Unix time)
+    required: true
+    selector:
+      number:
+        min: 0
+        max: 9999999999
+        mode: box
+  stage:
+    description: ask (from the first question) or maint (only the second question)
+    default: ask
+    selector:
+      select:
+        options:
+          - ask
+          - maint
+sequence:
+  - variables:
+      stage: '{{ stage | default(''ask'') }}'
+      answer: '{{ ''MAINT'' if stage == ''maint'' else ''none'' }}'
+      done: false
+      prompt: '{{ minutes | round(0) | int }} min. Was it soaking or maintenance?'
+  - action: input_text.set_value
+    target:
+      entity_id: input_text.spa_pending_session
+    data:
+      value: >-
+        {{ {'tag': tag, 'minutes': minutes | float(0), 'ended': ended | int(0), 'first_start':
+        first_start | float(0), 'stage': stage} | to_json }}
+    note: Kept until answered or timed out; read by the resume automation after a restart.
+  - wait_template: '{{ is_state(''binary_sensor.spa_quiet_hours'', ''off'') }}'
+    timeout:
+      hours: 8
+    continue_on_timeout: true
+    note: 'Spa quiet hours (set on the Hot Tub Settings page): ask when they end.'
+  - if:
+      - condition: template
+        value_template: '{{ stage != ''maint'' }}'
+    then:
+      - repeat:
+          sequence:
+            - action: notify.mobile_app_your_phone
+              data:
+                title: Spa session ended
+                message: '{{ prompt }}'
+                data:
+                  tag: '{{ tag }}'
+                  actions:
+                    - action: SOAK_{{ tag }}
+                      title: Soaking
+                    - action: MAINT_{{ tag }}
+                      title: Maintenance
+                    - action: SOAKEDIT_{{ tag }}
+                      title: Soaking (edit time)
+                      behavior: textInput
+                      textInputButtonTitle: Save
+                      textInputPlaceholder: Minutes in the water
+                  sticky: true
+                  persistent: true
+                  clickAction: noAction
+                  priority: high
+                  ttl: 0
+            - wait_for_trigger:
+                - trigger: event
+                  event_type: mobile_app_notification_action
+                  event_data:
+                    action: SOAK_{{ tag }}
+                - trigger: event
+                  event_type: mobile_app_notification_action
+                  event_data:
+                    action: MAINT_{{ tag }}
+                - trigger: event
+                  event_type: mobile_app_notification_action
+                  event_data:
+                    action: SOAKEDIT_{{ tag }}
+              timeout:
+                hours: 12
+              continue_on_timeout: true
+            - variables:
+                answer: >-
+                  {{ wait.trigger.event.data.action.split('_')[0] if wait.trigger is not none else
+                  'none' }}
+            - if:
+                - condition: template
+                  value_template: '{{ answer == ''SOAKEDIT'' }}'
+              then:
+                - variables:
+                    typed: '{{ wait.trigger.event.data.get(''reply_text'', '''') | string | trim }}'
+                - if:
+                    - condition: template
+                      value_template: '{{ typed | regex_match(''^[0-9]{1,3}$'') and 1 <= typed | int <= 300 }}'
+                  then:
+                    - variables:
+                        minutes: '{{ typed | int }}'
+                        ended: '{{ (first_start | float(0) + (typed | int) * 60) | int }}'
+                        answer: SOAK
+                        done: true
+                  else:
+                    - variables:
+                        prompt: Please type the minutes as a whole number (e.g. 35).
+                        done: false
+              else:
+                - variables:
+                    done: true
+              note: >-
+                Soaking (edit time): digits only, 1-300 whole minutes; anything else re-asks with
+                the same notification tag. Last Soak = start + typed minutes.
+          until:
+            - condition: template
+              value_template: '{{ done or repeat.index >= 5 }}'
+        note: >-
+          Ask, and re-ask after an invalid typed time (max 5 rounds). No answer within 12 h ends the
+          loop with nothing recorded.
+    note: First question (skipped when resuming at the second one).
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: '{{ answer == ''SOAK'' }}'
+        sequence:
+          - if:
+              - condition: template
+                value_template: '{{ (state_attr(''input_datetime.last_soak'', ''timestamp'') | float(0)) > 172800 }}'
+            then:
+              - action: input_datetime.set_datetime
+                target:
+                  entity_id: input_datetime.spa_previous_soak
+                data:
+                  timestamp: '{{ state_attr(''input_datetime.last_soak'', ''timestamp'') | int(0) }}'
+            note: Keep the soak that was Last Soak until now, for 'Previous Soak' on the Hot Tub page.
+          - action: input_datetime.set_datetime
+            target:
+              entity_id: input_datetime.last_soak
+            data:
+              timestamp: '{{ ended }}'
+            note: Session end time
+          - action: calendar.create_event
+            target:
+              entity_id: calendar.spa_log
+            data:
+              summary: Soak · {{ minutes | round(0) | int }} min
+              start_date_time: >-
+                {{ (ended | float(0) - (minutes | float(0)) * 60) | timestamp_custom('%Y-%m-%d
+                %H:%M:%S') }}
+              end_date_time: '{{ ended | float(0) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
+            continue_on_error: true
+            note: 'Spa Log: the soak from its start to its end (typed minutes for Soaking (edit time)).'
+      - conditions:
+          - condition: template
+            value_template: '{{ answer == ''MAINT'' }}'
+        sequence:
+          - if:
+              - condition: template
+                value_template: '{{ stage != ''maint'' }}'
+            then:
+              - action: input_number.set_value
+                target:
+                  entity_id: input_number.spa_maintenance_minutes_total
+                data:
+                  value: >-
+                    {{ (states('input_number.spa_maintenance_minutes_total') | float(0) + minutes |
+                    float(0)) | round(1) }}
+                note: Maintenance time counts every maintenance session (shock or chemicals).
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.spa_pending_session
+                data:
+                  value: >-
+                    {{ {'tag': tag, 'minutes': minutes | float(0), 'ended': ended | int(0),
+                    'first_start': first_start | float(0), 'stage': 'maint'} | to_json }}
+            note: >-
+              Maintenance time counts every maintenance session (shock or chemicals). Not again when
+              the second question is resumed after a restart; from here a restart resumes at the
+              second question.
+          - variables:
+              kind: none
+              added: ''
+          - action: notify.mobile_app_your_phone
+            data:
+              title: Spa maintenance
+              message: What did you add?
+              data:
+                tag: '{{ tag }}'
+                sticky: true
+                persistent: true
+                clickAction: noAction
+                priority: high
+                ttl: 0
+                actions:
+                  - action: SHOCK_{{ tag }}
+                    title: Shock
+                  - action: CHEM_{{ tag }}
+                    title: Chemicals
+                  - action: OTHER_{{ tag }}
+                    title: Other
+                    behavior: textInput
+                    textInputButtonTitle: Save
+                    textInputPlaceholder: What did you add?
+          - wait_for_trigger:
+              - trigger: event
+                event_type: mobile_app_notification_action
+                event_data:
+                  action: SHOCK_{{ tag }}
+              - trigger: event
+                event_type: mobile_app_notification_action
+                event_data:
+                  action: CHEM_{{ tag }}
+              - trigger: event
+                event_type: mobile_app_notification_action
+                event_data:
+                  action: OTHER_{{ tag }}
+            timeout:
+              hours: 12
+            continue_on_timeout: true
+          - variables:
+              kind: >-
+                {{ wait.trigger.event.data.action.split('_')[0] if wait.trigger is not none else
+                'none' }}
+              added: >-
+                {{ ((wait.trigger.event.data.get('reply_text', '') | string | trim) or 'Other') if
+                wait.trigger is not none and wait.trigger.event.data.action.startswith('OTHER_')
+                else '' }}
+          - if:
+              - condition: template
+                value_template: '{{ kind == ''CHEM'' }}'
+            then:
+              - action: notify.mobile_app_your_phone
+                data:
+                  title: Spa maintenance
+                  message: Which chemical?
+                  data:
+                    tag: '{{ tag }}'
+                    sticky: true
+                    persistent: true
+                    clickAction: noAction
+                    priority: high
+                    ttl: 0
+                    actions:
+                      - action: PHUP_{{ tag }}
+                        title: pH+
+                      - action: PHDOWN_{{ tag }}
+                        title: pH-
+                      - action: ALK_{{ tag }}
+                        title: Alkalinity+
+              - wait_for_trigger:
+                  - trigger: event
+                    event_type: mobile_app_notification_action
+                    event_data:
+                      action: PHUP_{{ tag }}
+                  - trigger: event
+                    event_type: mobile_app_notification_action
+                    event_data:
+                      action: PHDOWN_{{ tag }}
+                  - trigger: event
+                    event_type: mobile_app_notification_action
+                    event_data:
+                      action: ALK_{{ tag }}
+                timeout:
+                  hours: 12
+                continue_on_timeout: true
+              - variables:
+                  added: >-
+                    {{ {'PHUP': 'pH+', 'PHDOWN': 'pH-', 'ALK':
+                    'Alkalinity+'}[wait.trigger.event.data.action.split('_')[0]] if wait.trigger is
+                    not none else '' }}
+            note: 'Chemicals: one of the three common ones (one chemical per session).'
+          - choose:
+              - conditions:
+                  - condition: template
+                    value_template: '{{ kind == ''SHOCK'' }}'
+                sequence:
+                  - action: calendar.create_event
+                    target:
+                      entity_id: calendar.spa_log
+                    data:
+                      summary: Shock
+                      start_date_time: '{{ ended | float(0) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
+                      end_date_time: '{{ (ended | float(0) + 60) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
+                    continue_on_error: true
+                    note: 'Spa Log: one event at the end of the session'
+                  - action: input_datetime.set_datetime
+                    target:
+                      entity_id: input_datetime.last_shock
+                    data:
+                      timestamp: '{{ ended }}'
+                    note: Session end time
+              - conditions:
+                  - condition: template
+                    value_template: '{{ added | length > 0 }}'
+                sequence:
+                  - action: calendar.create_event
+                    target:
+                      entity_id: calendar.spa_log
+                    data:
+                      summary: 'Chemicals: {{ added }}'
+                      start_date_time: '{{ ended | float(0) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
+                      end_date_time: '{{ (ended | float(0) + 60) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
+                    continue_on_error: true
+                    note: 'Spa Log: one event at the end of the session'
+                  - action: input_text.set_value
+                    target:
+                      entity_id: input_text.spa_last_chemicals_added
+                    data:
+                      value: '{{ added[:100] }}'
+                  - action: input_datetime.set_datetime
+                    target:
+                      entity_id: input_datetime.spa_last_chemicals
+                    data:
+                      timestamp: '{{ ended }}'
+                  - if:
+                      - condition: template
+                        value_template: >-
+                          {{ (state_attr('input_datetime.spa_last_stick_test', 'timestamp') |
+                          float(0)) < ended | float(0) }}
+                    then:
+                      - action: input_datetime.set_datetime
+                        target:
+                          entity_id: input_datetime.spa_last_stick_test
+                        data:
+                          timestamp: '{{ ended }}'
+                    note: >-
+                      Chemicals are added only after a stick test, so the test counts as done (never
+                      moved back).
+            default:
+              - action: calendar.create_event
+                target:
+                  entity_id: calendar.spa_log
+                data:
+                  summary: Maintenance
+                  start_date_time: '{{ ended | float(0) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
+                  end_date_time: '{{ (ended | float(0) + 60) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
+                continue_on_error: true
+                note: 'No answer to what was added: logged as plain Maintenance.'
+    note: 'No answer within 12 h: nothing is counted.'
+  - action: notify.mobile_app_your_phone
+    data:
+      message: clear_notification
+      data:
+        tag: '{{ tag }}'
+    note: 'Persistent notification: remove it from the phone once answered or timed out.'
+  - if:
+      - condition: template
+        value_template: '{{ (states(''input_text.spa_pending_session'') | from_json(default={})).get(''tag'') == tag }}'
+    then:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.spa_pending_session
+        data:
+          value: ''
+    note: 'Done: nothing left to resume (only if no newer session took the slot).'

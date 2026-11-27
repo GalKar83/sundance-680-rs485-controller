@@ -102,6 +102,7 @@ Contents
 | `input_boolean.spa_session_merging` | toggle, `initial: false` | soak question: blocks a second question while follow-up runs are merged |
 | `input_boolean.spa_panel_alert_sent` | toggle | panel-used-while-away: one alert per absence |
 | `input_datetime.spa_in_use_since` | date + time | start of the current jet run; 1970-01-01 = none open |
+| `input_text.spa_pending_session` | text, max 255 | soak question: the session still waiting for an answer (JSON), so an HA restart does not lose it; empty = none |
 | `input_datetime.last_soak`, `input_datetime.last_shock` | date + time | end of the last soak / Shock |
 | `input_datetime.spa_last_chemicals`, `input_text.spa_last_chemicals_added` | date + time, text max 100 | the last chemical added (pH+, pH-, Alkalinity+ or a typed name) and when |
 | `input_datetime.spa_last_stick_test` | date + time | the last water test with a stick (test strip) |
@@ -272,7 +273,8 @@ The chain from power to energy:
 | File | What it does | Notes |
 |---|---|---|
 | `spa_track_in_use_start` | stores the start of a jet run in `input_datetime.spa_in_use_since` | the soak question reads it |
-| `spa_ask_soaking_or_maintenance` | after a jet run of 10+ min, asks *Soaking / Maintenance / Soaking (edit time)*; Maintenance then asks *Shock / Chemicals / Other* | details below |
+| `spa_ask_soaking_or_maintenance` | after a jet run of 10+ min, asks *Soaking / Maintenance / Soaking (edit time)*; Maintenance then asks *Shock / Chemicals / Other* (through `script.spa_session_question`) | details below |
+| `spa_resume_session_question_after_restart` | HA start with a question still waiting | sends the same question again (same notification tag), so its buttons work after a restart |
 | `spa_ask_filter_bulb_water_replaced` | when a service counter is reset at the panel, asks whether the item was replaced | sets the Last Replacement date only on Yes |
 | `spa_after_esp_outage` | after the ESP was offline: power cut → filter-rinse question; Wi-Fi drop → adds the estimated energy | details below |
 | `spa_record_last_heating` | "lowest → highest °C · minutes · start" of each heating run | stateless, see §1 |
@@ -297,6 +299,7 @@ The chain from power to energy:
 | `Spa - Stick test reminder` | 08:00, from 10 calendar days (Reminders dropdown) after the last stick test | Tested / Not yet |
 | `Spa - Filter rinse reminder` | 08:00, from 30 calendar days (Reminders dropdown) after the last rinse | Done / Not yet |
 | `spa_count_manual_shock_date` / `spa_count_manual_bromine_date` | a date typed by hand into *Last Shock* / *Last Bromine* adds one to the Shock / bromine count and is logged to `calendar.spa_log` | waits 2 minutes after the last change (restart mode), so the date and time picker counts once; changes made by automations have no user and are ignored |
+| `script.spa_session_question` | started by the soak question (and again after a restart) | asks the questions and records the answer; keeps the session in `input_text.spa_pending_session` until answered |
 | `script.spa_add_chemicals` | tapping *Last Chemicals* opens it: pick pH+ / pH- / Alkalinity+ / Other (typed) and the time (empty = now); logs it like the phone answer and moves Last Chemicals and the stick test date | the manual way to record a chemical |
 | `spa_log_updates_the_last_dates` | an entry in the Spa Log newer than the matching Last date (added or moved by hand in the calendar) moves that date forward: Soak (end; old one to Previous Soak), Shock, Bromine, Stick test, Chemicals (with its name), Filter rinse, Filter / ClearRay bulb / Water replaced | never moves a date back; also sets the Shock / Bromine counters to the number of entries in the log (added by hand: counts; deleted: taken off); reads `sensor.spa_log_recent` |
 | `spa_log_manual_stick_test_date` | a date typed by hand into *Last Stick Test* is logged to `calendar.spa_log` as *Stick test* | 2-minute wait after the last change, restart mode; automation changes are ignored |
@@ -422,6 +425,10 @@ jet run of 10+ minutes ends, the automation waits 5 minutes:
   logged to the Spa Log (`Shock`, `Chemicals: pH-`, ...); no answer to this second question logs `Maintenance`.
   A soak is logged too, as `Soak · 20 min` from its start to its end.
 - **No answer within 12 h** counts the session in neither total.
+- **An HA restart does not lose the question.** The session waits in `input_text.spa_pending_session`;
+  at HA start `spa_resume_session_question_after_restart` sends the same notification again (after 30 s),
+  and its buttons work. If *Maintenance* was already answered, only the second question comes back.
+  A session older than 20 h is dropped.
 - **The start time comes from the helper, not the trigger.** The trigger is "in use → off" from
   any state, and the run start is read from `spa_in_use_since`. A Wi-Fi blip just when the jets
   stop (on → unavailable → off) once made the question disappear, because a `from: on` trigger
