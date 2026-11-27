@@ -421,7 +421,10 @@ actions are `continue_on_error`).
   a daily plan; deleted, switched off or changed plans leave the coming days at once, past entries stay.
 - **Coming service dates** (`script.spa_log_sync_due_dates`): `ClearRay bulb due`, `Water refresh due`, `Filter change due` as all-day
   entries on today + the remaining days; they move when a counter is reset.
-Both are run by `Spa - Log keeps future plans and due dates`.
+- **Planned bromine and Shock** (`script.spa_log_sync_planned_bromine_and_shock`): `Bromine planned` / `Shock planned` at the
+  day and time their reminder is due; deleted when it is done (the Last date moves) and the next one written; one whose time passed
+  stays until done.
+All three are run by `Spa - Log keeps future plans and due dates`.
 
 ### Soaking or maintenance
 

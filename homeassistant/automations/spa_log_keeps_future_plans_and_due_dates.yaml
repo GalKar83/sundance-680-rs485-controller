@@ -3,7 +3,9 @@ description: >-
   Runs script.spa_log_sync_heating_plans when a heating plan is added, changed, deleted or switched,
   the panel unit changes, HA starts, and every night at 00:10 (the 31-day window moves on); runs
   script.spa_log_sync_due_dates when a service counter (remaining days of ClearRay, water, filter)
-  changes. Added 2026-11-27 (owner).
+  changes. Added 2026-11-27 (owner). Revised 2026-11-27 (owner): also runs
+  script.spa_log_sync_planned_bromine_and_shock when the Last Bromine / Last Shock date, or their
+  days or time in Settings > Reminders, change, and at HA start.
 triggers:
   - trigger: state
     entity_id:
@@ -48,6 +50,21 @@ triggers:
       - unknown
       - unavailable
     id: due
+  - trigger: state
+    entity_id:
+      - input_datetime.spa_last_bromine
+      - input_datetime.last_shock
+      - input_select.spa_reminder_bromine_days
+      - input_select.spa_reminder_shock_days
+      - input_select.spa_reminder_bromine_time
+      - input_select.spa_reminder_shock_time
+    not_to:
+      - unknown
+      - unavailable
+    id: planned
+  - trigger: homeassistant
+    event: start
+    id: planned
 actions:
   - delay:
       seconds: 5
@@ -63,5 +80,10 @@ actions:
             id: due
         sequence:
           - action: script.spa_log_sync_due_dates
+      - conditions:
+          - condition: trigger
+            id: planned
+        sequence:
+          - action: script.spa_log_sync_planned_bromine_and_shock
 mode: queued
 max: 10

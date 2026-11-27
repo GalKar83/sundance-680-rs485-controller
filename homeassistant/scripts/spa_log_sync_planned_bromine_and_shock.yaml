@@ -1,0 +1,74 @@
+alias: Spa - Log sync planned bromine and Shock
+description: >-
+  Keeps the next planned bromine addition and Shock in the Spa Log: "Bromine planned" / "Shock
+  planned" at the day and time their reminder is due (the Last date + the days picked in Settings >
+  Reminders, at the reminder time). When the bromine or Shock is done (the Last date moves), the
+  planned entry is deleted and the next one is written; changing the days or the time moves it. A
+  planned entry whose time passed stays until it is done (overdue). Never done (no Last date): none.
+  Needs Spook (calendar.delete_event). Run by "Spa - Log keeps future plans and due dates". Added
+  2026-11-27 (owner).
+icon: mdi:calendar-check
+mode: queued
+max: 5
+sequence:
+  - action: calendar.get_events
+    target:
+      entity_id: calendar.spa_log
+    data:
+      start_date_time: '{{ (now() - timedelta(days=365)).isoformat() }}'
+      end_date_time: '{{ (now() + timedelta(days=400)).isoformat() }}'
+    response_variable: r
+  - variables:
+      want: >-
+        {%- set ns = namespace(out=[]) -%}{%- for s, e, k in [['Bromine planned',
+        'input_datetime.spa_last_bromine', 'bromine'], ['Shock planned',
+        'input_datetime.last_shock', 'shock']] -%}{%- set t = state_attr(e, 'timestamp') | float(0)
+        -%}{%- set tm = states('input_select.spa_reminder_' ~ k ~ '_time') -%}{%- set d =
+        states('input_select.spa_reminder_' ~ k ~ '_days') -%}{%- if t > 172800 and d | is_number
+        and tm | regex_match('^[0-9][0-9]:[0-9][0-9]$') -%}{%- set due = today_at(tm) +
+        timedelta(days=(as_local(as_datetime(t)).date() - now().date()).days + d | int) -%}{%- set
+        ns.out = ns.out + [{'summary': s, 'ts': as_timestamp(due) | int, 'start':
+        due.strftime('%Y-%m-%d %H:%M:%S')}] -%}{%- endif -%}{%- endfor -%}{{ ns.out }}
+      have: >-
+        {%- set names = ['Bromine planned','Shock planned'] -%}{%- set ns = namespace(out=[]) -%}{%-
+        for e in r['calendar.spa_log'].events if e.summary in names -%}{%- set ns.out = ns.out +
+        [{'summary': e.summary, 'ts': as_timestamp(e.start | string) | int}] -%}{%- endfor -%}{{
+        ns.out }}
+  - variables:
+      want_keys: >-
+        {%- set ns = namespace(k=[]) -%}{%- for i in want -%}{%- set ns.k = ns.k + [i.summary ~ '|'
+        ~ i.ts] -%}{%- endfor -%}{{ ns.k }}
+      have_keys: >-
+        {%- set ns = namespace(k=[]) -%}{%- for i in have -%}{%- set ns.k = ns.k + [i.summary ~ '|'
+        ~ i.ts] -%}{%- endfor -%}{{ ns.k }}
+  - repeat:
+      for_each: '{{ have }}'
+      sequence:
+        - if:
+            - condition: template
+              value_template: '{{ (repeat.item.summary ~ ''|'' ~ repeat.item.ts) not in want_keys }}'
+          then:
+            - action: calendar.delete_event
+              target:
+                entity_id: calendar.spa_log
+              continue_on_error: true
+              data:
+                summary: '{{ repeat.item.summary }}'
+                start_date_time: '{{ (repeat.item.ts - 30) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
+                end_date_time: '{{ (repeat.item.ts + 30) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
+    note: 'Done, or moved: delete the old planned entry.'
+  - repeat:
+      for_each: '{{ want }}'
+      sequence:
+        - if:
+            - condition: template
+              value_template: '{{ (repeat.item.summary ~ ''|'' ~ repeat.item.ts) not in have_keys }}'
+          then:
+            - action: calendar.create_event
+              target:
+                entity_id: calendar.spa_log
+              continue_on_error: true
+              data:
+                summary: '{{ repeat.item.summary }}'
+                start_date_time: '{{ repeat.item.start }}'
+                end_date_time: '{{ (repeat.item.ts + 900) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
