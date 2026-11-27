@@ -12,13 +12,15 @@ description: >-
   Revised 2026-11-26: the count follows the log (no own increment). Revised 2026-11-26 (owner): the
   days are a dropdown (input_select) instead of a slider. Revised 2026-11-27 (owner): asks at
   08:00:15, 15 s after the bromine reminder, so two notifications do not go out at the same moment.
+  Revised 2026-11-27 (owner): sent at the time picked in input_select.spa_reminder_shock_time
+  instead of 08:00 (+15 s, so reminders at the same time arrive one after the other).
 triggers:
-  - trigger: time
-    at: '08:00:15'
+  - trigger: template
+    value_template: '{{ now().strftime(''%H:%M'') == states(''input_select.spa_reminder_shock_time'') }}'
     id: morning
     note: >-
-      The spa reminders are 15 s apart (bromine 08:00:00, shock 08:00:15, stick test 08:00:30,
-      filter rinse 08:00:45), so two due on the same morning reach the phone one after the other.
+      At the time picked in the Reminders section of the Settings page
+      (input_select.spa_reminder_shock_time, half-hour steps).
   - trigger: event
     event_type: mobile_app_notification_action
     event_data:
@@ -47,6 +49,11 @@ actions:
               states('input_select.spa_reminder_shock_days') | int(8) }}
             note: The days picked in the Reminders dropdown or more since the last Shock.
         sequence:
+          - delay:
+              seconds: 15
+            note: >-
+              The spa reminders are 15 s apart (bromine +0 s, shock +15 s, stick test +30 s, filter
+              rinse +45 s), so two at the same time reach the phone one after the other.
           - action: notify.mobile_app_your_phone
             data:
               title: Spa shock

@@ -10,11 +10,15 @@ description: >-
   - Count manual bromine date'). Created 2026-11-05. Revised 2026-11-16: Yes also counts. Yes also
   writes the addition to calendar.spa_log. Revised 2026-11-26 (owner): days from the slider instead
   of a fixed 4. Revised 2026-11-26: the count follows the log (no own increment). Revised 2026-11-26
-  (owner): the days are a dropdown (input_select) instead of a slider.
+  (owner): the days are a dropdown (input_select) instead of a slider. Revised 2026-11-27 (owner):
+  sent at the time picked in input_select.spa_reminder_bromine_time instead of 08:00.
 triggers:
-  - trigger: time
-    at: '08:00:00'
+  - trigger: template
+    value_template: '{{ now().strftime(''%H:%M'') == states(''input_select.spa_reminder_bromine_time'') }}'
     id: morning
+    note: >-
+      At the time picked in the Reminders section of the Settings page
+      (input_select.spa_reminder_bromine_time, half-hour steps).
   - trigger: event
     event_type: mobile_app_notification_action
     event_data:

@@ -1032,11 +1032,14 @@ sections:
         primary: Last Bromine
         secondary: >-
           {%- set t = state_attr('input_datetime.spa_last_bromine', 'timestamp') | float(0) -%}{%-
-          set due = today_at('08:00') + timedelta(days=(as_local(as_datetime(t)).date() -
-          now().date()).days + (states('input_select.spa_reminder_bromine_days') | int(4))) -%}{%-
-          if due <= now() -%}{%- set due = today_at('08:00') if today_at('08:00') > now() else
-          today_at('08:00') + timedelta(days=1) -%}{%- endif -%}{{ 'Not set' if t < 172800 else t |
-          timestamp_custom('%d/%m %H:%M') }} · Next {{ due.strftime('%d/%m %H:%M') }}
+          set due = today_at(states('input_select.spa_reminder_bromine_time')) +
+          timedelta(days=(as_local(as_datetime(t)).date() - now().date()).days +
+          (states('input_select.spa_reminder_bromine_days') | int(4))) -%}{%- if due <= now() -%}{%-
+          set due = today_at(states('input_select.spa_reminder_bromine_time')) if
+          today_at(states('input_select.spa_reminder_bromine_time')) > now() else
+          today_at(states('input_select.spa_reminder_bromine_time')) + timedelta(days=1) -%}{%-
+          endif -%}{{ 'Not set' if t < 172800 else t | timestamp_custom('%d/%m %H:%M') }} · Next {{
+          due.strftime('%d/%m %H:%M') }}
         icon: mdi:bottle-tonic-plus
         icon_color: green
         tap_action:
@@ -1049,11 +1052,13 @@ sections:
         primary: Last Shock
         secondary: >-
           {%- set t = state_attr('input_datetime.last_shock', 'timestamp') | float(0) -%}{%- set due
-          = today_at('08:00') + timedelta(days=(as_local(as_datetime(t)).date() - now().date()).days
-          + (states('input_select.spa_reminder_shock_days') | int(8))) -%}{%- if due <= now() -%}{%-
-          set due = today_at('08:00') if today_at('08:00') > now() else today_at('08:00') +
-          timedelta(days=1) -%}{%- endif -%}{{ t | timestamp_custom('%d/%m %H:%M') }} · Next {{
-          due.strftime('%d/%m %H:%M') }}
+          = today_at(states('input_select.spa_reminder_shock_time')) +
+          timedelta(days=(as_local(as_datetime(t)).date() - now().date()).days +
+          (states('input_select.spa_reminder_shock_days') | int(8))) -%}{%- if due <= now() -%}{%-
+          set due = today_at(states('input_select.spa_reminder_shock_time')) if
+          today_at(states('input_select.spa_reminder_shock_time')) > now() else
+          today_at(states('input_select.spa_reminder_shock_time')) + timedelta(days=1) -%}{%- endif
+          -%}{{ t | timestamp_custom('%d/%m %H:%M') }} · Next {{ due.strftime('%d/%m %H:%M') }}
         icon: mdi:flask-outline
         icon_color: white
         tap_action:
@@ -1066,11 +1071,14 @@ sections:
         primary: Last Filter Rinse
         secondary: >-
           {%- set t = state_attr('input_datetime.last_rinse_filter', 'timestamp') | float(0) -%}{%-
-          set due = today_at('08:00') + timedelta(days=(as_local(as_datetime(t)).date() -
-          now().date()).days + (states('input_select.spa_reminder_filter_rinse_days') | int(30)))
-          -%}{%- if due <= now() -%}{%- set due = today_at('08:00') if today_at('08:00') > now()
-          else today_at('08:00') + timedelta(days=1) -%}{%- endif -%}{{ t | timestamp_custom('%d/%m
-          %H:%M') }} · Next {{ due.strftime('%d/%m %H:%M') }}
+          set due = today_at(states('input_select.spa_reminder_filter_rinse_time')) +
+          timedelta(days=(as_local(as_datetime(t)).date() - now().date()).days +
+          (states('input_select.spa_reminder_filter_rinse_days') | int(30))) -%}{%- if due <= now()
+          -%}{%- set due = today_at(states('input_select.spa_reminder_filter_rinse_time')) if
+          today_at(states('input_select.spa_reminder_filter_rinse_time')) > now() else
+          today_at(states('input_select.spa_reminder_filter_rinse_time')) + timedelta(days=1) -%}{%-
+          endif -%}{{ t | timestamp_custom('%d/%m %H:%M') }} · Next {{ due.strftime('%d/%m %H:%M')
+          }}
         icon: mdi:shower-head
         icon_color: blue
         tap_action:
@@ -1083,11 +1091,14 @@ sections:
         primary: Last Stick Test
         secondary: >-
           {%- set t = state_attr('input_datetime.spa_last_stick_test', 'timestamp') | float(0)
-          -%}{%- set due = today_at('08:00') + timedelta(days=(as_local(as_datetime(t)).date() -
-          now().date()).days + (states('input_select.spa_reminder_stick_test_days') | int(10)))
-          -%}{%- if due <= now() -%}{%- set due = today_at('08:00') if today_at('08:00') > now()
-          else today_at('08:00') + timedelta(days=1) -%}{%- endif -%}{{ 'Not set' if t < 172800 else
-          t | timestamp_custom('%d/%m %H:%M') }} · Next {{ due.strftime('%d/%m %H:%M') }}
+          -%}{%- set due = today_at(states('input_select.spa_reminder_stick_test_time')) +
+          timedelta(days=(as_local(as_datetime(t)).date() - now().date()).days +
+          (states('input_select.spa_reminder_stick_test_days') | int(10))) -%}{%- if due <= now()
+          -%}{%- set due = today_at(states('input_select.spa_reminder_stick_test_time')) if
+          today_at(states('input_select.spa_reminder_stick_test_time')) > now() else
+          today_at(states('input_select.spa_reminder_stick_test_time')) + timedelta(days=1) -%}{%-
+          endif -%}{{ 'Not set' if t < 172800 else t | timestamp_custom('%d/%m %H:%M') }} · Next {{
+          due.strftime('%d/%m %H:%M') }}
         icon: mdi:test-tube
         icon_color: purple
         tap_action:
