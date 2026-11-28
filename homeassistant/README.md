@@ -191,8 +191,8 @@ drop does not lose time.
 | Heater Count Today | `binary_sensor.sundance_spa_heater`, on | count | Heater Count Week / Month |
 | ClearRay Bulb Time Today | `sensor.sundance_spa_clearray_bulb`, `On` | time | ClearRay Bulb Time Week / Month |
 
-**Soaks, Shock, Bromine and stick tests are counted from the Spa Log**: Soaking Count / Time, Shock Count, Bromine
-Count and Stick Test Count Today / Week (from Sunday) / Month (and Stick Test Count Total) are template helpers (on the
+**Soaks, Shock, Bromine, stick tests and filter rinses are counted from the Spa Log**: Soaking Count / Time, Shock Count, Bromine
+Count, Stick Test Count and Filter Rinse Count Today / Week (from Sunday) / Month (and Stick Test / Filter Rinse Count Total) are template helpers (on the
 Sundance Spa device) that read the counts which `sensor.spa_log_recent` (`helpers/spa_log_recent_template.yaml`) counts
 from the entries of the whole calendar (soaking time = each Soak entry
 from start to end), and `counter.spa_soaking_sessions_total`, `input_number.spa_soaking_minutes_total`,

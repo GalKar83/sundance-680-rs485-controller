@@ -4,7 +4,7 @@
 # The calendar card colours by calendar, not by event, and its month grid shows only dots on a phone.
 # sensor.spa_log_recent copies the recent events of calendar.spa_log (last 120 days, newest first, at most 80)
 # into an attribute; the Spa Log page renders them as a list with each action's own icon and colour.
-# The Shock / Bromine / Stick test / Soak counts (total, today, this week from Sunday, this month; soaks also in
+# The Shock / Bromine / Stick test / Soak / Filter rinse counts (total, today, this week from Sunday, this month; soaks also in
 # minutes, from each entry's start to its end) are counted from the entries of
 # the whole calendar, so an entry added, moved or deleted by hand in the calendar counts right away; the
 # counters counter.spa_shock_total / counter.spa_bromine_additions_total / counter.spa_soaking_sessions_total and
@@ -44,7 +44,7 @@ template:
             {%- set today = now().date() -%}
             {%- set week = today - timedelta(days=(today.weekday() + 1) % 7) -%}
             {%- set ns = namespace(o={}) -%}
-            {%- for name in ['Shock', 'Bromine', 'Stick test', 'Soak'] -%}
+            {%- for name in ['Shock', 'Bromine', 'Stick test', 'Soak', 'Filter rinse'] -%}
             {%- set c = namespace(t=0, d=0, w=0, m=0, mt=0.0, md=0.0, mw=0.0, mm=0.0) -%}
             {%- for e in ev if (e.summary.startswith('Soak') if name == 'Soak' else e.summary == name) -%}
             {%- set dt = as_local(as_datetime(e.start | string)).date() -%}

@@ -1179,6 +1179,35 @@ template:
         state_class: total
         availability: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
         default_entity_id: sensor.sundance_spa_stick_test_count_total
+      - name: Filter Rinse Count Today
+        unique_id: sundance_spa_filter_rinse_count_today
+        state: >-
+          {{ (state_attr('sensor.spa_log_recent', 'counts') or {}).get('Filter rinse',
+          {}).get('today', 0) }}
+        availability: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+        default_entity_id: sensor.sundance_spa_filter_rinse_count_today
+      - name: Filter Rinse Count Week
+        unique_id: sundance_spa_filter_rinse_count_week
+        state: >-
+          {{ (state_attr('sensor.spa_log_recent', 'counts') or {}).get('Filter rinse',
+          {}).get('week', 0) }}
+        availability: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+        default_entity_id: sensor.sundance_spa_filter_rinse_count_week
+      - name: Filter Rinse Count Month
+        unique_id: sundance_spa_filter_rinse_count_month
+        state: >-
+          {{ (state_attr('sensor.spa_log_recent', 'counts') or {}).get('Filter rinse',
+          {}).get('month', 0) }}
+        availability: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+        default_entity_id: sensor.sundance_spa_filter_rinse_count_month
+      - name: Filter Rinse Count Total
+        unique_id: sundance_spa_filter_rinse_count_total
+        state: >-
+          {{ (state_attr('sensor.spa_log_recent', 'counts') or {}).get('Filter rinse',
+          {}).get('total', 0) }}
+        state_class: total
+        availability: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+        default_entity_id: sensor.sundance_spa_filter_rinse_count_total
       - name: Soaking Count Today
         unique_id: sundance_spa_soaking_count_today
         state: >-
@@ -1274,16 +1303,16 @@ template:
             {%- set ev = full['calendar.spa_log'].events if ok else [] -%} {%- set today =
             now().date() -%} {%- set week = today - timedelta(days=(today.weekday() + 1) % 7) -%}
             {%- set ns = namespace(o={}) -%} {%- for name in ['Shock', 'Bromine', 'Stick test',
-            'Soak'] -%} {%- set c = namespace(t=0, d=0, w=0, m=0, mt=0.0, md=0.0, mw=0.0, mm=0.0)
-            -%} {%- for e in ev if (e.summary.startswith('Soak') if name == 'Soak' else e.summary ==
-            name) -%} {%- set dt = as_local(as_datetime(e.start | string)).date() -%} {%- set mins =
-            ((as_timestamp(e.end | string, 0) - as_timestamp(e.start | string, 0)) / 60) if name ==
-            'Soak' else 0 -%} {%- set c.t = c.t + 1 -%}{%- set c.mt = c.mt + mins -%} {%- if dt ==
-            today %}{% set c.d = c.d + 1 %}{% set c.md = c.md + mins %}{% endif -%} {%- if dt >=
-            week %}{% set c.w = c.w + 1 %}{% set c.mw = c.mw + mins %}{% endif -%} {%- if dt.year ==
-            today.year and dt.month == today.month %}{% set c.m = c.m + 1 %}{% set c.mm = c.mm +
-            mins %}{% endif -%} {%- endfor -%} {%- set ns.o = dict(ns.o, **{name: {'total': c.t,
-            'today': c.d, 'week': c.w, 'month': c.m,
+            'Soak', 'Filter rinse'] -%} {%- set c = namespace(t=0, d=0, w=0, m=0, mt=0.0, md=0.0,
+            mw=0.0, mm=0.0) -%} {%- for e in ev if (e.summary.startswith('Soak') if name == 'Soak'
+            else e.summary == name) -%} {%- set dt = as_local(as_datetime(e.start | string)).date()
+            -%} {%- set mins = ((as_timestamp(e.end | string, 0) - as_timestamp(e.start | string,
+            0)) / 60) if name == 'Soak' else 0 -%} {%- set c.t = c.t + 1 -%}{%- set c.mt = c.mt +
+            mins -%} {%- if dt == today %}{% set c.d = c.d + 1 %}{% set c.md = c.md + mins %}{%
+            endif -%} {%- if dt >= week %}{% set c.w = c.w + 1 %}{% set c.mw = c.mw + mins %}{%
+            endif -%} {%- if dt.year == today.year and dt.month == today.month %}{% set c.m = c.m +
+            1 %}{% set c.mm = c.mm + mins %}{% endif -%} {%- endfor -%} {%- set ns.o = dict(ns.o,
+            **{name: {'total': c.t, 'today': c.d, 'week': c.w, 'month': c.m,
                 'min_total': c.mt | round(1), 'min_today': c.md | round(1), 'min_week': c.mw | round(1), 'min_month': c.mm | round(1)}}) -%}
             {%- endfor -%} {{ ns.o }}
     sensor:

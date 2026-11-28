@@ -654,6 +654,47 @@
     state_class: total
     template_type: sensor
 - domain: template
+  title: Filter Rinse Count Today
+  options:
+    additional_options:
+      availability: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+    name: Filter Rinse Count Today
+    state: >-
+      {{ (state_attr('sensor.spa_log_recent', 'counts') or {}).get('Filter rinse', {}).get('today', 0)
+      }}
+    template_type: sensor
+- domain: template
+  title: Filter Rinse Count Week
+  options:
+    additional_options:
+      availability: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+    name: Filter Rinse Count Week
+    state: >-
+      {{ (state_attr('sensor.spa_log_recent', 'counts') or {}).get('Filter rinse', {}).get('week', 0)
+      }}
+    template_type: sensor
+- domain: template
+  title: Filter Rinse Count Month
+  options:
+    additional_options:
+      availability: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+    name: Filter Rinse Count Month
+    state: >-
+      {{ (state_attr('sensor.spa_log_recent', 'counts') or {}).get('Filter rinse', {}).get('month', 0)
+      }}
+    template_type: sensor
+- domain: template
+  title: Filter Rinse Count Total
+  options:
+    additional_options:
+      availability: '{{ state_attr(''sensor.spa_log_recent'', ''counts'') is mapping }}'
+    name: Filter Rinse Count Total
+    state: >-
+      {{ (state_attr('sensor.spa_log_recent', 'counts') or {}).get('Filter rinse', {}).get('total', 0)
+      }}
+    state_class: total
+    template_type: sensor
+- domain: template
   title: Soaking Count Today
   options:
     additional_options:
