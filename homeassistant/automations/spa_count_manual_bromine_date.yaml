@@ -8,7 +8,10 @@ description: >-
   so a date from an earlier day is still counted as now. Created 2026-11-16. Also writes the entered
   date and time to calendar.spa_log. Revised 2026-11-26 (owner): no longer increments the counter
   itself; the entry in the log is counted by Spa - Spa Log updates the Last dates (so a deleted log
-  entry is taken off too).
+  entry is taken off too). Revised 2026-11-28 (owner): logs the value that was typed (not the
+  current one, which "Spa - Spa Log updates the Last dates" may have moved back to a newer entry
+  during the 2-minute wait - that wrote a duplicate Bromine on 28/11) and skips it when the log
+  already has a Bromine entry at that time.
 triggers:
   - trigger: state
     entity_id: input_datetime.spa_last_bromine
@@ -26,14 +29,31 @@ actions:
   - delay:
       minutes: 2
     note: Wait for the last change of the date and time picker.
+  - variables:
+      typed: '{{ trigger.to_state.state }}'
+      typed_ts: '{{ trigger.to_state.attributes.timestamp | int(0) }}'
+    note: >-
+      The value the person typed (the last change; mode restart). Not read again after the wait:
+      "Spa - Spa Log updates the Last dates" may have moved the date to a newer log entry meanwhile.
+  - action: calendar.get_events
+    target:
+      entity_id: calendar.spa_log
+    data:
+      start_date_time: '{{ (typed_ts - 60) | timestamp_custom(''%Y-%m-%dT%H:%M:%S%z'') }}'
+      end_date_time: '{{ (typed_ts + 60) | timestamp_custom(''%Y-%m-%dT%H:%M:%S%z'') }}'
+    response_variable: found
+    continue_on_error: true
+  - condition: template
+    value_template: >-
+      {{ (found or {}).get('calendar.spa_log', {}).get('events', []) | selectattr('summary', 'eq',
+      'Bromine') | selectattr('start', 'search', typed[11:19]) | list | count == 0 }}
+    note: 'Not logged twice: skip when a Bromine entry at that time is already in the log.'
   - action: calendar.create_event
     target:
       entity_id: calendar.spa_log
     data:
       summary: Bromine
-      start_date_time: '{{ states(''input_datetime.spa_last_bromine'') }}'
-      end_date_time: >-
-        {{ (as_timestamp(states('input_datetime.spa_last_bromine')) + 60) |
-        timestamp_custom('%Y-%m-%d %H:%M:%S') }}
+      start_date_time: '{{ typed }}'
+      end_date_time: '{{ (typed_ts + 60) | timestamp_custom(''%Y-%m-%d %H:%M:%S'') }}'
     note: 'Spa Log: the date and time as entered'
 mode: restart
