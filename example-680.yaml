@@ -343,10 +343,13 @@ switch:
       - lambda: id(sundance_spa_id).set_diagnostics(false);
 
 # Electrical power of each load, used by Home Assistant to estimate the spa's consumption (the spa does
-# not report power). Defaults: heater from the spec; pumps measured on the test spa against the house load
-# (one pump at high 1630 W ~ 8 A spec at PF ~0.9; Pump 1 low + ClearRay ~370 W); controller, ClearRay
-# (extra while Jet 1 runs at high - at low it is part of Circulation) and light are estimates. Kept in
-# flash, so they survive reboots and power cuts; change them if you can measure your own spa.
+# not report power). These are ESTIMATES for the tested spa, not manufacturer data: the pumps were
+# measured against the whole-house load (jet pump: the step of the house load when the jets switch on
+# and off, Nov 2026 average 1649 W; Pump 1 low + ClearRay: nightly filter cycle against the idle hours,
+# Nov 2026 average 348 W). Heater: 2700 W from the spec; the same edge method measured about 2560 W
+# (still being checked). Controller, ClearRay (extra while Jet 1 runs at high - at low it is part of
+# Circulation) and light are guesses. Kept in flash, so they survive reboots and power cuts; change them
+# if you can measure your own spa.
 number:
   - platform: template
     name: "Power Controller"
