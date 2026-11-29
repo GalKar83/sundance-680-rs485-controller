@@ -347,8 +347,8 @@ switch:
 # measured against the whole-house load (jet pump: the step of the house load when the jets switch on
 # and off, Nov 2026 average 1649 W; Pump 1 low + ClearRay: nightly filter cycle against the idle hours,
 # Nov 2026 average 348 W). Heater: 2700 W from the spec; the same edge method measured about 2560 W
-# (still being checked). Controller, ClearRay (extra while Jet 1 runs at high - at low it is part of
-# Circulation) and light are guesses. Kept in flash, so they survive reboots and power cuts; change them
+# (still being checked). ClearRay (extra while Jet 1 runs at high - at low it is part of Circulation):
+# 10 W, its 7 W UV-C lamp (spec) plus the ballast. Controller and light are estimates. Kept in flash, so they survive reboots and power cuts; change them
 # if you can measure your own spa.
 number:
   - platform: template
@@ -376,7 +376,7 @@ number:
     min_value: 0
     max_value: 60
     step: 1
-    initial_value: 20
+    initial_value: 10
     optimistic: true
     restore_value: true
   - platform: template
@@ -390,7 +390,7 @@ number:
     min_value: 0
     max_value: 50
     step: 1
-    initial_value: 5
+    initial_value: 8
     optimistic: true
     restore_value: true
   - platform: template
