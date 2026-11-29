@@ -401,7 +401,7 @@ number:
     min_value: 200
     max_value: 600
     step: 1
-    initial_value: 370
+    initial_value: 350
     optimistic: true
     restore_value: true
   - platform: template
@@ -415,7 +415,7 @@ number:
     min_value: 1000
     max_value: 2500
     step: 10
-    initial_value: 1630
+    initial_value: 1650
     optimistic: true
     restore_value: true
   - platform: template
