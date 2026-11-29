@@ -567,8 +567,8 @@ sections:
         grid_options:
           columns: full
         content: >-
-          <small>Days from the last time until the phone reminder starts, and the time of day it is
-          sent (every day at that time, until it is marked done).</small>
+          <small>Days from the last time until the phone reminder starts. All four reminders are
+          sent at the one time picked below (every day at that time, until marked done).</small>
       - type: markdown
         grid_options:
           columns: full
@@ -577,6 +577,20 @@ sections:
           spa quiet hours ({{ states('input_datetime.spa_quiet_hours_start')[:5] }}-{{
           states('input_datetime.spa_quiet_hours_end')[:5] }}, set on the Quiet Hours page) are left
           out.</small>
+      - type: custom:mushroom-template-card
+        entity: input_select.spa_reminder_time
+        primary: Reminder Time
+        secondary: For all reminders
+        icon: mdi:clock-outline
+        icon_color: blue
+        features:
+          - type: select-options
+        features_position: inline
+        tap_action:
+          action: more-info
+        grid_options:
+          columns: full
+          rows: 1
       - type: custom:mushroom-template-card
         entity: input_select.spa_reminder_bromine_days
         primary: Bromine
@@ -591,21 +605,7 @@ sections:
         tap_action:
           action: more-info
         grid_options:
-          columns: 7
-          rows: 1
-      - type: custom:mushroom-template-card
-        entity: input_select.spa_reminder_bromine_time
-        primary: ''
-        secondary: ''
-        icon: mdi:clock-outline
-        icon_color: blue
-        features:
-          - type: select-options
-        features_position: inline
-        tap_action:
-          action: more-info
-        grid_options:
-          columns: 5
+          columns: full
           rows: 1
       - type: custom:mushroom-template-card
         entity: input_select.spa_reminder_shock_days
@@ -621,21 +621,7 @@ sections:
         tap_action:
           action: more-info
         grid_options:
-          columns: 7
-          rows: 1
-      - type: custom:mushroom-template-card
-        entity: input_select.spa_reminder_shock_time
-        primary: ''
-        secondary: ''
-        icon: mdi:clock-outline
-        icon_color: blue
-        features:
-          - type: select-options
-        features_position: inline
-        tap_action:
-          action: more-info
-        grid_options:
-          columns: 5
+          columns: full
           rows: 1
       - type: custom:mushroom-template-card
         entity: input_select.spa_reminder_stick_test_days
@@ -651,21 +637,7 @@ sections:
         tap_action:
           action: more-info
         grid_options:
-          columns: 7
-          rows: 1
-      - type: custom:mushroom-template-card
-        entity: input_select.spa_reminder_stick_test_time
-        primary: ''
-        secondary: ''
-        icon: mdi:clock-outline
-        icon_color: blue
-        features:
-          - type: select-options
-        features_position: inline
-        tap_action:
-          action: more-info
-        grid_options:
-          columns: 5
+          columns: full
           rows: 1
       - type: custom:mushroom-template-card
         entity: input_select.spa_reminder_filter_rinse_days
@@ -681,21 +653,7 @@ sections:
         tap_action:
           action: more-info
         grid_options:
-          columns: 7
-          rows: 1
-      - type: custom:mushroom-template-card
-        entity: input_select.spa_reminder_filter_rinse_time
-        primary: ''
-        secondary: ''
-        icon: mdi:clock-outline
-        icon_color: blue
-        features:
-          - type: select-options
-        features_position: inline
-        tap_action:
-          action: more-info
-        grid_options:
-          columns: 5
+          columns: full
           rows: 1
   - type: grid
     cards:

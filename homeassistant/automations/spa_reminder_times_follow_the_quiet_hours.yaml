@@ -1,11 +1,13 @@
 alias: Spa - Reminder times follow the quiet hours
 description: >-
-  The time dropdowns of the four spa reminders (input_select.spa_reminder_*_time, Reminders section
-  of the Settings page) list only the half hours outside the spa quiet hours
+  The time dropdown of the spa reminders (input_select.spa_reminder_time, one for all four,
+  Reminders section of the Settings page) list only the half hours outside the spa quiet hours
   (input_datetime.spa_quiet_hours_start / _end, 22:30-06:30 by default), i.e. the times a
   notification can be received. Runs when the quiet hours change and at HA start (set_options is not
-  kept over a restart). A reminder whose time is now inside the quiet hours moves to the first time
-  after they end, and the phone is told (through script.spa_notify). Added 2026-11-27 (owner).
+  kept over a restart). If the time is now inside the quiet hours, it moves to the first time after
+  they end, and the phone is told (through script.spa_notify). Added 2026-11-27 (owner). Revised
+  2026-11-29 (owner): one time for all four spa reminders (input_select.spa_reminder_time) instead
+  of one per reminder.
 triggers:
   - trigger: state
     entity_id:
@@ -30,14 +32,8 @@ actions:
     value_template: '{{ allowed | count > 0 }}'
   - repeat:
       for_each:
-        - entity: input_select.spa_reminder_bromine_time
-          name: Bromine
-        - entity: input_select.spa_reminder_shock_time
-          name: Shock
-        - entity: input_select.spa_reminder_stick_test_time
-          name: Stick test
-        - entity: input_select.spa_reminder_filter_rinse_time
-          name: Filter rinse
+        - entity: input_select.spa_reminder_time
+          name: Spa
       sequence:
         - variables:
             old: '{{ states(repeat.item.entity) }}'

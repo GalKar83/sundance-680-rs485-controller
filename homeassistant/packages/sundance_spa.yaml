@@ -445,167 +445,8 @@ input_select:
       - '89'
       - '90'
     initial: '30'
-  spa_reminder_bromine_time:
-    name: Spa Reminder Bromine Time
-    icon: mdi:clock-outline
-    options:
-      - '00:00'
-      - '00:30'
-      - '01:00'
-      - '01:30'
-      - '02:00'
-      - '02:30'
-      - '03:00'
-      - '03:30'
-      - '04:00'
-      - '04:30'
-      - '05:00'
-      - '05:30'
-      - '06:00'
-      - '06:30'
-      - '07:00'
-      - '07:30'
-      - '08:00'
-      - '08:30'
-      - '09:00'
-      - '09:30'
-      - '10:00'
-      - '10:30'
-      - '11:00'
-      - '11:30'
-      - '12:00'
-      - '12:30'
-      - '13:00'
-      - '13:30'
-      - '14:00'
-      - '14:30'
-      - '15:00'
-      - '15:30'
-      - '16:00'
-      - '16:30'
-      - '17:00'
-      - '17:30'
-      - '18:00'
-      - '18:30'
-      - '19:00'
-      - '19:30'
-      - '20:00'
-      - '20:30'
-      - '21:00'
-      - '21:30'
-      - '22:00'
-      - '22:30'
-      - '23:00'
-      - '23:30'
-    initial: '08:00'
-  spa_reminder_shock_time:
-    name: Spa Reminder Shock Time
-    icon: mdi:clock-outline
-    options:
-      - '00:00'
-      - '00:30'
-      - '01:00'
-      - '01:30'
-      - '02:00'
-      - '02:30'
-      - '03:00'
-      - '03:30'
-      - '04:00'
-      - '04:30'
-      - '05:00'
-      - '05:30'
-      - '06:00'
-      - '06:30'
-      - '07:00'
-      - '07:30'
-      - '08:00'
-      - '08:30'
-      - '09:00'
-      - '09:30'
-      - '10:00'
-      - '10:30'
-      - '11:00'
-      - '11:30'
-      - '12:00'
-      - '12:30'
-      - '13:00'
-      - '13:30'
-      - '14:00'
-      - '14:30'
-      - '15:00'
-      - '15:30'
-      - '16:00'
-      - '16:30'
-      - '17:00'
-      - '17:30'
-      - '18:00'
-      - '18:30'
-      - '19:00'
-      - '19:30'
-      - '20:00'
-      - '20:30'
-      - '21:00'
-      - '21:30'
-      - '22:00'
-      - '22:30'
-      - '23:00'
-      - '23:30'
-    initial: '08:00'
-  spa_reminder_stick_test_time:
-    name: Spa Reminder Stick Test Time
-    icon: mdi:clock-outline
-    options:
-      - '00:00'
-      - '00:30'
-      - '01:00'
-      - '01:30'
-      - '02:00'
-      - '02:30'
-      - '03:00'
-      - '03:30'
-      - '04:00'
-      - '04:30'
-      - '05:00'
-      - '05:30'
-      - '06:00'
-      - '06:30'
-      - '07:00'
-      - '07:30'
-      - '08:00'
-      - '08:30'
-      - '09:00'
-      - '09:30'
-      - '10:00'
-      - '10:30'
-      - '11:00'
-      - '11:30'
-      - '12:00'
-      - '12:30'
-      - '13:00'
-      - '13:30'
-      - '14:00'
-      - '14:30'
-      - '15:00'
-      - '15:30'
-      - '16:00'
-      - '16:30'
-      - '17:00'
-      - '17:30'
-      - '18:00'
-      - '18:30'
-      - '19:00'
-      - '19:30'
-      - '20:00'
-      - '20:30'
-      - '21:00'
-      - '21:30'
-      - '22:00'
-      - '22:30'
-      - '23:00'
-      - '23:30'
-    initial: '08:00'
-  spa_reminder_filter_rinse_time:
-    name: Spa Reminder Filter Rinse Time
+  spa_reminder_time:
+    name: Spa Reminder Time
     icon: mdi:clock-outline
     options:
       - '00:00'
@@ -2026,14 +1867,15 @@ automation:
       2026-11-26 (owner): days from the slider instead of a fixed 4. Revised 2026-11-26: the count
       follows the log (no own increment). Revised 2026-11-26 (owner): the days are a dropdown
       (input_select) instead of a slider. Revised 2026-11-27 (owner): sent at the time picked in
-      input_select.spa_reminder_bromine_time instead of 08:00.
+      input_select.spa_reminder_bromine_time instead of 08:00. Revised 2026-11-29 (owner): one time
+      for all four spa reminders (input_select.spa_reminder_time) instead of one per reminder.
     triggers:
       - trigger: template
-        value_template: '{{ now().strftime(''%H:%M'') == states(''input_select.spa_reminder_bromine_time'') }}'
+        value_template: '{{ now().strftime(''%H:%M'') == states(''input_select.spa_reminder_time'') }}'
         id: morning
         note: >-
           At the time picked in the Reminders section of the Settings page
-          (input_select.spa_reminder_bromine_time, half-hour steps).
+          (input_select.spa_reminder_time, shared by the four spa reminders, half-hour steps).
       - trigger: event
         event_type: mobile_app_notification_action
         event_data:
@@ -2408,14 +2250,15 @@ automation:
       instead of a slider. Revised 2026-11-27 (owner): asks at 08:00:45, staggered after the other
       spa reminders. Revised 2026-11-27 (owner): sent at the time picked in
       input_select.spa_reminder_filter_rinse_time instead of 08:00 (+45 s, so reminders at the same
-      time arrive one after the other).
+      time arrive one after the other). Revised 2026-11-29 (owner): one time for all four spa
+      reminders (input_select.spa_reminder_time) instead of one per reminder.
     triggers:
       - trigger: template
-        value_template: '{{ now().strftime(''%H:%M'') == states(''input_select.spa_reminder_filter_rinse_time'') }}'
+        value_template: '{{ now().strftime(''%H:%M'') == states(''input_select.spa_reminder_time'') }}'
         id: morning
         note: >-
           At the time picked in the Reminders section of the Settings page
-          (input_select.spa_reminder_filter_rinse_time, half-hour steps).
+          (input_select.spa_reminder_time, shared by the four spa reminders, half-hour steps).
       - trigger: event
         event_type: mobile_app_notification_action
         event_data:
@@ -2965,7 +2808,9 @@ automation:
       on); runs script.spa_log_sync_due_dates when a service counter (remaining days of ClearRay,
       water, filter) changes. Added 2026-11-27 (owner). Revised 2026-11-27 (owner): also runs
       script.spa_log_sync_planned_bromine_and_shock when the Last Bromine / Last Shock date, or
-      their days or time in Settings > Reminders, change, and at HA start.
+      their days or time in Settings > Reminders, change, and at HA start. Revised 2026-11-29
+      (owner): one time for all four spa reminders (input_select.spa_reminder_time) instead of one
+      per reminder.
     triggers:
       - trigger: state
         entity_id:
@@ -3016,8 +2861,7 @@ automation:
           - input_datetime.last_shock
           - input_select.spa_reminder_bromine_days
           - input_select.spa_reminder_shock_days
-          - input_select.spa_reminder_bromine_time
-          - input_select.spa_reminder_shock_time
+          - input_select.spa_reminder_time
         not_to:
           - unknown
           - unavailable
@@ -4085,13 +3929,14 @@ automation:
   - id: sundance_spa_spa_reminder_times_follow_the_quiet_hours
     alias: Spa - Reminder times follow the quiet hours
     description: >-
-      The time dropdowns of the four spa reminders (input_select.spa_reminder_*_time, Reminders
-      section of the Settings page) list only the half hours outside the spa quiet hours
+      The time dropdown of the spa reminders (input_select.spa_reminder_time, one for all four,
+      Reminders section of the Settings page) list only the half hours outside the spa quiet hours
       (input_datetime.spa_quiet_hours_start / _end, 22:30-06:30 by default), i.e. the times a
       notification can be received. Runs when the quiet hours change and at HA start (set_options is
-      not kept over a restart). A reminder whose time is now inside the quiet hours moves to the
-      first time after they end, and the phone is told (through script.spa_notify). Added 2026-11-27
-      (owner).
+      not kept over a restart). If the time is now inside the quiet hours, it moves to the first
+      time after they end, and the phone is told (through script.spa_notify). Added 2026-11-27
+      (owner). Revised 2026-11-29 (owner): one time for all four spa reminders
+      (input_select.spa_reminder_time) instead of one per reminder.
     triggers:
       - trigger: state
         entity_id:
@@ -4117,14 +3962,8 @@ automation:
         value_template: '{{ allowed | count > 0 }}'
       - repeat:
           for_each:
-            - entity: input_select.spa_reminder_bromine_time
-              name: Bromine
-            - entity: input_select.spa_reminder_shock_time
-              name: Shock
-            - entity: input_select.spa_reminder_stick_test_time
-              name: Stick test
-            - entity: input_select.spa_reminder_filter_rinse_time
-              name: Filter rinse
+            - entity: input_select.spa_reminder_time
+              name: Spa
           sequence:
             - variables:
                 old: '{{ states(repeat.item.entity) }}'
@@ -4421,14 +4260,15 @@ automation:
       slider. Revised 2026-11-27 (owner): asks at 08:00:15, 15 s after the bromine reminder, so two
       notifications do not go out at the same moment. Revised 2026-11-27 (owner): sent at the time
       picked in input_select.spa_reminder_shock_time instead of 08:00 (+15 s, so reminders at the
-      same time arrive one after the other).
+      same time arrive one after the other). Revised 2026-11-29 (owner): one time for all four spa
+      reminders (input_select.spa_reminder_time) instead of one per reminder.
     triggers:
       - trigger: template
-        value_template: '{{ now().strftime(''%H:%M'') == states(''input_select.spa_reminder_shock_time'') }}'
+        value_template: '{{ now().strftime(''%H:%M'') == states(''input_select.spa_reminder_time'') }}'
         id: morning
         note: >-
           At the time picked in the Reminders section of the Settings page
-          (input_select.spa_reminder_shock_time, half-hour steps).
+          (input_select.spa_reminder_time, shared by the four spa reminders, half-hour steps).
       - trigger: event
         event_type: mobile_app_notification_action
         event_data:
@@ -4531,14 +4371,15 @@ automation:
       days are a dropdown (input_select) instead of a slider. Revised 2026-11-27 (owner): asks at
       08:00:30, staggered after the bromine and shock reminders. Revised 2026-11-27 (owner): sent at
       the time picked in input_select.spa_reminder_stick_test_time instead of 08:00 (+30 s, so
-      reminders at the same time arrive one after the other).
+      reminders at the same time arrive one after the other). Revised 2026-11-29 (owner): one time
+      for all four spa reminders (input_select.spa_reminder_time) instead of one per reminder.
     triggers:
       - trigger: template
-        value_template: '{{ now().strftime(''%H:%M'') == states(''input_select.spa_reminder_stick_test_time'') }}'
+        value_template: '{{ now().strftime(''%H:%M'') == states(''input_select.spa_reminder_time'') }}'
         id: morning
         note: >-
           At the time picked in the Reminders section of the Settings page
-          (input_select.spa_reminder_stick_test_time, half-hour steps).
+          (input_select.spa_reminder_time, shared by the four spa reminders, half-hour steps).
       - trigger: event
         event_type: mobile_app_notification_action
         event_data:

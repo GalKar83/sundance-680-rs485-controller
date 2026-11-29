@@ -13,14 +13,16 @@ description: >-
   days are a dropdown (input_select) instead of a slider. Revised 2026-11-27 (owner): asks at
   08:00:15, 15 s after the bromine reminder, so two notifications do not go out at the same moment.
   Revised 2026-11-27 (owner): sent at the time picked in input_select.spa_reminder_shock_time
-  instead of 08:00 (+15 s, so reminders at the same time arrive one after the other).
+  instead of 08:00 (+15 s, so reminders at the same time arrive one after the other). Revised
+  2026-11-29 (owner): one time for all four spa reminders (input_select.spa_reminder_time) instead
+  of one per reminder.
 triggers:
   - trigger: template
-    value_template: '{{ now().strftime(''%H:%M'') == states(''input_select.spa_reminder_shock_time'') }}'
+    value_template: '{{ now().strftime(''%H:%M'') == states(''input_select.spa_reminder_time'') }}'
     id: morning
     note: >-
       At the time picked in the Reminders section of the Settings page
-      (input_select.spa_reminder_shock_time, half-hour steps).
+      (input_select.spa_reminder_time, shared by the four spa reminders, half-hour steps).
   - trigger: event
     event_type: mobile_app_notification_action
     event_data:
