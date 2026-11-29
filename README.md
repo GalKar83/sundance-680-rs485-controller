@@ -118,7 +118,7 @@ part (optional) is pasted into Home Assistant by hand.
    | `sundance_spa: flow_control_pin` | only if your RS-485 module has DE/RE pins and no automatic direction (commented out in the example) |
    | `sundance_spa: temperature_scale` | the unit you want in Home Assistant, `C` or `F` (the panel can show the other; the ESP converts) |
    | `wifi: manual_ip` | optional static address (commented out; DHCP otherwise) |
-   | `number:` Power Controller / ClearRay / Light / Circulation / Jet Pump / Heater | the electrical power of each load, used only for the energy estimate. The defaults (15 / 10 / 8 / 350 / 1650 / 2700 W) are the tested spa's; change them later on the device page in Home Assistant |
+   | `number:` Power Controller / ClearRay / Light / Circulation / Jet Pump / Heater | the electrical power of each load, used only for the energy estimate. The defaults (15 / 10 / 8 / 350 / 1650 / 2500 W) are the tested spa's; change them later on the device page in Home Assistant |
    | `logger: level` | `DEBUG` while setting up, `INFO` when it works |
    | `raw_status_sensors`, `Raw …` entities | decoding aids; delete them if you do not need them |
 
@@ -435,7 +435,7 @@ across reboots and power cuts — the component itself does not use them. Defaul
 | Power Light | 8 W | 0–50 |
 | Power Circulation | 350 W (Pump 1 low + ClearRay) | 200–600 |
 | Power Jet Pump | 1650 W (one pump at high) | 1000–2500, step 10 |
-| Power Heater | 2700 W | 1500–4000, step 10 |
+| Power Heater | 2500 W (spec 2700 W) | 1500–4000, step 10 |
 
 ## 5. Bus protocol basics
 
@@ -895,7 +895,7 @@ hookup, so the heater and the pumps can run together):
 | Pump 1 low + ClearRay (circulation) | **≈ 350 W** | nightly measurement, Nov 2026: 9 clean nights averaged 348 W (the first estimate, 370 W, came from 10 nights of house average 00:05–01:55 minus 02:05–03:55) |
 | Both pumps high + ClearRay (soak) | **≈ 3.28 kW** | a 20-min soak against the minutes before and after |
 | One pump high | ≈ 1.65 kW (≈ 7.1 A; spec 2.0 HP, 8.0 A max; Nov 2026 edge measurement: 5 soaks, average 1649 W) | the two pumps are the same model; Pump 2 has no low speed |
-| Heater | **≈ 2.65 kW** (spec 2.7 kW, resistive) | the house-load step when the heater switched on and off in the 30 Oct heating run |
+| Heater | **≈ 2.5 kW** (spec 2.7 kW, resistive) | the house-load step when the heater switches on and off: 18 edges of 10 runs in Nov 2026, 2450–2610 W, average 2517 W, the same at the start and the end of a run (the first reading, 30 Oct, was ≈ 2.65 kW) |
 | Controller, light | ≈ 15 W, ≈ 8 W | estimate |
 | ClearRay | ≈ 10 W | the UV-C lamp is 7 W (spec), plus its ballast |
 
