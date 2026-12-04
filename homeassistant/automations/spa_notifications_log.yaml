@@ -1,0 +1,34 @@
+alias: Spa - Notifications log
+description: >-
+  Writes every spa notification sent to the phone into the logbook of
+  input_button.spa_notifications_log (shown as 'Notifications Log' under Notifications on the Hot
+  Tub Settings page). It listens to the notify calls themselves, so a new spa notification is picked
+  up if its title starts with 'Spa' or its tag starts with 'spa'. Dismissals (clear_notification)
+  and media commands are skipped. Messages held, delayed or dropped by the quiet hours never reach a
+  notify call: script.spa_notify and the asking automations log those themselves. Created
+  2026-12-04.
+mode: queued
+max: 20
+variables:
+  notify_service: notify.mobile_app_your_phone
+triggers:
+  - trigger: event
+    event_type: call_service
+    event_data:
+      domain: notify
+conditions:
+  - condition: template
+    value_template: >-
+      {% set d = trigger.event.data.service_data %}{% set m = d.get('message', '') | string %}{% set
+      x = d.get('data') %}{% set tag = (x.get('tag', '') if x is mapping else '') | string %}{{
+      trigger.event.data.service == notify_service.split('.')[-1] and m != 'clear_notification' and
+      not m.startswith('command_') and ((d.get('title', '') | string).startswith('Spa') or
+      tag.startswith('spa')) }}
+actions:
+  - action: logbook.log
+    data:
+      name: Sent ·
+      entity_id: input_button.spa_notifications_log
+      message: >-
+        Sent · {{ trigger.event.data.service_data.get('title', '') }}: {{
+        trigger.event.data.service_data.get('message', '') }}

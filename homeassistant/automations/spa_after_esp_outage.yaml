@@ -30,8 +30,8 @@ description: >-
 triggers:
   - trigger: state
     entity_id: binary_sensor.sundance_spa_status
-    from: off
-    to: on
+    from: 'off'
+    to: 'on'
 conditions:
   - condition: template
     value_template: '{{ (trigger.to_state.last_changed - trigger.from_state.last_changed).total_seconds() >= 60 }}'
@@ -83,6 +83,22 @@ actions:
             note: >-
               Every real power cut: when the spa came back on. The counter-reset question only asks
               after one of these.
+          - if:
+              - condition: template
+                value_template: >-
+                  {%- set sh = states('input_datetime.spa_quiet_hours_start') -%}{%- set eh =
+                  states('input_datetime.spa_quiet_hours_end') -%}{%- set s = sh[0:2] | int(23) * 60
+                  + sh[3:5] | int(0) -%}{%- set e = eh[0:2] | int(6) * 60 + eh[3:5] | int(30) -%}{%-
+                  set quiet = (on_min >= s or on_min < e) if s > e else (s <= on_min < e) -%}{{
+                  off_min >= 5 and quiet }}
+            then:
+              - action: logbook.log
+                data:
+                  name: Not sent (quiet hours) ·
+                  entity_id: input_button.spa_notifications_log
+                  message: >-
+                    Not sent (quiet hours) · Spa was switched off: off about {{ off_min }} min. Did
+                    you rinse your filter?
           - condition: template
             value_template: >-
               {%- set sh = states('input_datetime.spa_quiet_hours_start') -%}{%- set eh =

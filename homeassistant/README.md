@@ -7,13 +7,13 @@ to work; take what you want.
 
 > **Note:** the spa device has many diagnostic / raw-value entities. They are there on purpose while the project is in development, so that a bug report can include their output; see [the main README §12](../README.md#12-diagnostics-entities). You may hide or disable them.
 
-- [`automations/`](automations) — one YAML file per automation (28; the optional power-measurement ones are in
+- [`automations/`](automations) — one YAML file per automation (37; the optional power-measurement ones are in
   [`optional/`](optional/power-measurement)). Paste it into a new
   automation with *Edit in YAML*.
 - [`scripts/`](scripts) — `spa_notify` (the quiet-hours notification queue), `spa_deliver_night_alerts_now` (sends the queue at once), the plan scripts
   `spa_plan_add`, `spa_plan_delete`, `spa_target_step` and `spa_light_toggle` (tap on the icon of the Light tile: Off -> High Speed Blend, any mode -> Off), and `spa_audio_control` (the Spa Audio previous / play-pause / next buttons;
   see [Spa audio](#spa-audio-who-is-connected-what-is-playing)).
-- [`helpers/`](helpers) — the helpers the automations use: `input_boolean`, `input_number`,
+- [`helpers/`](helpers) — the helpers the automations use: `input_boolean`, `input_button`, `input_number`,
   `input_text`, `input_datetime`, `input_select` and `counter` (create them in the UI with these
   options, or paste them into `configuration.yaml`), and `config_entry_helpers.yaml` with the template,
   utility-meter, integration and statistics helpers that the UI creates as config entries
@@ -73,6 +73,9 @@ Contents
   - *Information* goes through `script.spa_notify`, which queues it in
     `input_text.spa_night_alerts`. The queue is sent as one notification when the quiet hours end, or at once
     by tapping the status card (`script.spa_deliver_night_alerts_now`).
+  - *Notifications Log* (Settings page, under *Notifications*): a logbook card of `input_button.spa_notifications_log` with every
+    spa notification, marked *Sent*, *Held*, *Delayed* or *Not sent (quiet hours)*; it keeps up to 10 days, as far as the
+    recorder history goes.
   - *Questions* (with Yes/No buttons) wait until the quiet hours end inside their own automation, so the
     buttons stay attached. The times they record are those of the event, not of the answer.
 - **No long-lived state in waits.** Saving any automation reloads all automations and cancels
@@ -281,6 +284,7 @@ The chain from power to energy:
 | `spa_after_esp_outage` | after the ESP was offline: power cut → filter-rinse question; Wi-Fi drop → adds the estimated energy | details below |
 | `spa_record_last_heating` | "lowest → highest °C · minutes · start" of each heating run | stateless, see §1 |
 | `spa_decoder_notice` | forwards the ESP's Decoder Notice | through `spa_notify` |
+| `spa_notifications_log` | writes every spa notification sent to the phone into the *Notifications Log* | what the quiet hours hold, delay or drop is logged by `spa_notify` and the asking automations |
 | `spa_deliver_night_alerts` | sends the held queue when the quiet hours end | also on HA start, if HA was down then |
 | `spa_lock_dropdown_follow_the_spa` / `send_a_change` | the Lock dropdown shows the spa's lock and sends a pick through `select.sundance_spa_lock_setting` | see *Locks* below |
 | `spa_after_a_service_lock_filter_rinsed` | after a Service Lock of 5+ min: "Did you rinse your filter?" (Rinsed / Replaced / No) | *Replaced* only when the Filter Change counter is at 0; stores the end time for the replaced question |
@@ -578,7 +582,7 @@ A plan is deleted only with the trash icon, never by tapping its row.
 **Settings:** Heating (Heater Mode with an Eco/Day explanation card, Primary Filter start / cycles /
 duration — the cycles and duration are not greyed out in Eco or Day because they apply in every
 mode), the three service counters as dropdowns, temperature format, the **Lock** dropdown with an explanation of the
-selected lock, a separate **Notifications** section (between Power Values and Diagnostics) with one *Quiet hours*
+selected lock, a separate **Notifications** section (between Power Values and Diagnostics) with the *Notifications Log* under one *Quiet hours*
 card that shows the start and end and whether the quiet hours are on (icon and colour change); when messages wait during the quiet
 hours a tap sends them, otherwise a tap opens the **Quiet Hours** page where the start and end are edited, the spa clock with *Sync* and *Read* buttons (hold to press), the six Power values, a full-width *Power measurement · last 24 hours* line under them (the measured
 power against the setting from the optional power measurement, same text as its weekly summary;

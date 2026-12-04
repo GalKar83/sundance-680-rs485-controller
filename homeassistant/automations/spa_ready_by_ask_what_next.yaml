@@ -61,6 +61,16 @@ actions:
       answer / typed / new_c are defined here so the values set inside the repeat reach the choose
       after it (a variables action inside a sequence only changes variables that already exist
       outside it).
+  - if:
+      - condition: state
+        entity_id: binary_sensor.spa_quiet_hours
+        state: 'on'
+    then:
+      - action: logbook.log
+        data:
+          name: Delayed (quiet hours) ·
+          entity_id: input_button.spa_notifications_log
+          message: 'Delayed (quiet hours) · Spa temperature: {{ prompt }}'
   - wait_template: '{{ is_state(''binary_sensor.spa_quiet_hours'', ''off'') }}'
     timeout:
       hours: 8
@@ -192,7 +202,7 @@ actions:
       - if:
           - condition: state
             entity_id: sensor.sundance_spa_lock
-            state: Off
+            state: 'Off'
         then:
           - action: select.select_option
             target:

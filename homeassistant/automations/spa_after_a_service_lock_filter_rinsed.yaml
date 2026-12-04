@@ -17,7 +17,7 @@ triggers:
   - trigger: state
     entity_id: sensor.sundance_spa_lock
     from: Service Lock
-    to: Off
+    to: 'Off'
 conditions:
   - alias: Locked for at least 5 minutes
     condition: template
@@ -36,10 +36,20 @@ actions:
       entity_id: input_datetime.spa_last_service_lock_end
     data:
       timestamp: '{{ ended }}'
+  - if:
+      - condition: state
+        entity_id: binary_sensor.spa_quiet_hours
+        state: 'on'
+    then:
+      - action: logbook.log
+        data:
+          name: Not sent (quiet hours) ·
+          entity_id: input_button.spa_notifications_log
+          message: 'Not sent (quiet hours) · Spa Service Lock ended: Did you rinse your filter?'
   - alias: Not in the spa quiet hours (the time is remembered above in any case)
     condition: state
     entity_id: binary_sensor.spa_quiet_hours
-    state: off
+    state: 'off'
   - action: notify.mobile_app_your_phone
     data:
       title: Spa Service Lock ended

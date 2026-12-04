@@ -26,7 +26,9 @@ fields:
     selector:
       text: {}
   url:
-    description: Optional dashboard path to open when the notification is tapped (for example /home-control/hot-tub)
+    description: >-
+      Optional dashboard path to open when the notification is tapped (for example
+      /home-control/hot-tub)
     required: false
     selector:
       text: {}
@@ -45,10 +47,16 @@ sequence:
             {% set old = states('input_text.spa_night_alerts') %}{% set item =
             now().strftime('%H:%M') ~ ' ' ~ title ~ ': ' ~ message %}{% set all = (old ~ '; ' ~
             item) if old not in ['', 'unknown', 'unavailable'] else item %}{{ all[-255:] }}
+      - action: logbook.log
+        data:
+          name: Held (quiet hours) ·
+          entity_id: input_button.spa_notifications_log
+          message: 'Held (quiet hours) · {{ title }}: {{ message }}'
     else:
       - action: notify.mobile_app_your_phone
         data:
           title: '{{ title }}'
           message: '{{ message }}'
           data: >-
-            {{ {'tag': tag | default('spa_info', true), 'ttl': 0, 'priority': 'high'} | combine({'clickAction': url, 'url': url} if url is defined and url else {}) }}
+            {{ {'tag': tag | default('spa_info', true), 'ttl': 0, 'priority': 'high'} |
+            combine({'clickAction': url, 'url': url} if url is defined and url else {}) }}

@@ -844,6 +844,17 @@ sections:
                   - ''
                   - unknown
                   - unavailable
+      - type: heading
+        heading: Notifications Log
+        heading_style: subtitle
+      - type: logbook
+        target:
+          entity_id:
+            - input_button.spa_notifications_log
+        hours_to_show: 240
+        grid_options:
+          columns: full
+          rows: 8
   - type: grid
     cards:
       - type: heading

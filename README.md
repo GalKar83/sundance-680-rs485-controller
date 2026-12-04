@@ -1028,6 +1028,7 @@ What was added and verified on the test spa, in order:
 | 18 Nov | **p41:** Filter Change `Off` or `Change Now` told apart by the alert byte. **p42:** the daily cleanup read from f14 bit 7 (`Cleanup`). **p43:** the alert table cut to the codes in the 680 manuals (other codes show `Unknown error (code N)`) |
 | 20 Nov | **p44:** Primary Filter built from the independent cleanup (f14 bit 7), cycle (f10 bit 7) and heater (f10 bit 6) flags: `Circulation (Pre-Heating)`, `(Post-Heating)`, `(Auto + Heating)`, `(Auto + Cleanup)`, `(Heating + Cleanup)`, `(Auto + Heating + Cleanup)`; the cleanup and the cycle bits compared in DECODING |
 | 26 Nov | **ESPHome 2026.11.1** (no firmware change). Home Assistant side: maintenance split into **Shock** and **chemicals** (pH+ / pH- / Alkalinity+ / Other) with a stick test reminder and reminder days on the Settings page; a **Spa Log** page (calendar, coloured list on phones, editable) that soaks, Shock, Bromine and stick test counts follow, including entries added or deleted by hand; Soaks and Soaking time graphs; the temperature chart draws the heating line also inside a filter cycle |
+| 4 Dec | Home Assistant only: **Notifications Log** on the Settings page: every spa notification, marked *Sent*, *Held*, *Delayed* or *Not sent (quiet hours)* (`automation` *Spa - Notifications log*, `input_button.spa_notifications_log`). The quiet-hours entries have not yet been seen live. |
 
 ## Licence
 
