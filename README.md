@@ -180,6 +180,8 @@ for the component; it is the owner's complete setup.
   (Balboa protocol notes), and the hardware approach of
   [cribskip/esp8266_spa](https://github.com/cribskip/esp8266_spa) and
   [jrowny/ESPHomeSpa](https://github.com/jrowny/ESPHomeSpa).
+- Related project: [srleach/spa2mqtt](https://github.com/srleach/spa2mqtt) (MIT), an MQTT bridge and an ESPHome
+  component for Balboa-family "encrypted" hot-tub controllers on RS-485, with Jacuzzi J235 / J-245 definitions.
 - Alert / error codes: the numbers, names and explanation texts of the codes (1 clean filters, 2 drain and refill the water, 3 replace the
   ClearRay bulb, 11/12 flow switch, 13-20 temperature sensors and controller temperature, 22-29 water too hot, shorted flow switch, COOL, ICE)
   follow [dhmsjs/pyjacuzzi](https://github.com/dhmsjs/pyjacuzzi) (Apache 2.0), the section *Error Code Values* of
