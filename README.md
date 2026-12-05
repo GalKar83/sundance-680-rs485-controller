@@ -184,7 +184,7 @@ for the component; it is the owner's complete setup.
   ClearRay bulb, 11/12 flow switch, 13-20 temperature sensors and controller temperature, 22-29 water too hot, shorted flow switch, COOL, ICE)
   follow [dhmsjs/pyjacuzzi](https://github.com/dhmsjs/pyjacuzzi) (Apache 2.0), the section *Error Code Values* of
   [`docs/ProlinkMessageTypes.txt`](https://github.com/dhmsjs/pyjacuzzi/blob/main/docs/ProlinkMessageTypes.txt), which documents the Jacuzzi
-  Prolink status message. Only codes 1 and 3 are
+  Prolink status message. Only codes 1, 2 and 3 are
   confirmed on a 680; the rest is by analogy.
 - **Licence and credit.** The upstream repository has no LICENSE file, so this fork is shared as a
   free hobby project, with all credit for the original work going to its author. If the original
@@ -322,7 +322,7 @@ Names are chosen so that related entities sort together (same first word).
 | *Item* Active (binary), In Use Session | Active = running now (In Use = Jet 2 or Jet 1 high); In Use Session = on once a use has lasted 10 min | computed; items: In Use, Jet 1, Jet 2, Heating Run, Primary Filter Active |
 | Communication | on/off | frames received |
 | Decoder Notice | `OK`, or the last thing the decoder could not handle (see below); back to `OK` after an hour | ESP |
-| Alert | The spa's own alert / error code, from the last byte of the status frame (§6): `None`, `Change Filter`, `Change Water`, `Change ClearRay Bulb`, a fault name (flow switch, temperature sensor, controller temperature, water too hot, freeze, COOL) or `Unknown error (code N)`. Only codes 1 (filter) and 3 (ClearRay bulb) are confirmed on a 680; the fault names follow the Jacuzzi / Prolink error table and are by analogy. A code must hold for 8 frames and 3 s | status frame |
+| Alert | The spa's own alert / error code, from the last byte of the status frame (§6): `None`, `Change Filter`, `Change Water`, `Change ClearRay Bulb`, a fault name (flow switch, temperature sensor, controller temperature, water too hot, freeze, COOL) or `Unknown error (code N)`. Only codes 1 (filter), 2 (water) and 3 (ClearRay bulb) are confirmed on a 680; the fault names follow the Jacuzzi / Prolink error table and are by analogy. A code must hold for 8 frames and 3 s | status frame |
 
 **Primary Filter states** (in this order of precedence):
 `Purge` — the 2-minute sequence after power-up or a Service Lock unlock (Jet 1 low, then Jet 2):
@@ -466,8 +466,9 @@ Frame layout (unchanged from the 780):
   CHANGE FILTER; right after the filter counter was reset it read 37 and the panel changed to CHANGE
   CLEARRAY BULB, and it returned to 38 after the ClearRay counter was reset too. Whether a fixed priority or the order in which they came due decides which one is shown is not settled (the filter came due first). The numbers match the error
   codes of the Jacuzzi / Prolink status frame (1 = clean filters, 2 = drain and refill the water, 3 = replace
-  the ClearRay bulb; see pyjacuzzi), which suggests that **CHANGE WATER is 2 (36)**; not tested yet (the
-  menu cannot set Water Refresh to 0, so it needs the counter to run out). Fault codes (flow switch, sensors,
+  the ClearRay bulb; see pyjacuzzi), and **CHANGE WATER is 2 (36)**, seen on 2026-12-05 when the Water Refresh counter ran out by itself at
+  midnight (the filter was Off and ClearRay had 297 days left; the panel read WATER CHANGE; two captured frames
+  gave 36, and it returned to 38 when the counter was set to 90 days). Fault codes (flow switch, sensors,
   over-temperature, COOL, ICE) are presumably in the same byte, not seen. Nothing else in the frame
   changed when the alert came on (apart from the counter fields themselves), and the byte is not in any
   decoded field, so the component does not publish it yet.
@@ -513,7 +514,7 @@ Legend: ✅ confirmed against the panel (repeatable), 🟡 likely (few observati
 | f3 | Filter Change days remaining | `f3 ^ 250`; raw 250 (= 0) both when the reminder is **Off** and when it is due (see below) | ✅ |
 | f4 | ? | always 6 so far, also while CHANGE FILTER and CHANGE CLEARRAY BULB were showing (2026-11-16), so it is not the alert code | ❓ |
 | f13 | topside screen code | **XOR-masked**, see §9 | ✅ |
-| last byte (33rd) of the payload | **alert / error code** | `first ^ last` of the payload = `38 ^ code` (see Frame under §5): 0 none, 1 CHANGE FILTER, 3 CHANGE CLEARRAY BULB (2 CHANGE WATER and the fault codes by analogy with Jacuzzi, not seen) | 🟡 (1 and 3 confirmed) |
+| last byte (33rd) of the payload | **alert / error code** | `first ^ last` of the payload = `38 ^ code` (see Frame under §5): 0 none, 1 CHANGE FILTER, 2 CHANGE WATER, 3 CHANGE CLEARRAY BULB (the fault codes by analogy with Jacuzzi, not seen) | 🟡 (1, 2 and 3 confirmed) |
 | f14 | second water temperature (°F) + flags | see [f14](#f14) below | ✅ |
 | f15 | value shown in the current menu screen | plain, screen-specific encoding (§9) | ✅ |
 
@@ -593,7 +594,7 @@ Filter Change at 0 and due the alert code is 1, with the reminder saved as Off i
 | Message | Jacuzzi / Prolink code (`first ^ last = 38 ^ code`) | 680, 2018 (export manual 6530-681EE) | 680, 2020 (manuals 6530-681G and 6530-681EG) | Seen on the 680 |
 |---|---|---|---|---|
 | Change Filter | 1 (39) | `CHANGE FILTER` | `CHANGE FILTER` | **yes** (39) |
-| Change Water | 2 (36) | `CHANGE WATER` | `CHANGE WATER` | no |
+| Change Water | 2 (36) | `CHANGE WATER` | `CHANGE WATER` | **yes** (36); the panel read WATER CHANGE |
 | Change ClearRay Bulb | 3 (37) | `CHANGE CLEARRAY BULB` | `CHANGE CLEARRAY BULB` | **yes** (37) |
 | Flow switch open | 11 (45) | `FL--1` | `FL--1` | no |
 | Flow switch closed | 12 (42) | `FL--2` | `FL--2` | no |
@@ -612,7 +613,7 @@ Filter Change at 0 and due the alert code is 1, with the reminder saved as Off i
 | Stereo | 32 (6) | Non Exist | Non Exist | - |
 | Codes 4 to 10 | invalid in the Prolink app | Non Exist | Non Exist | - |
 
-*Non Exist* means the message is not in that table or manual; it does not mean the code can not appear in the frame. Jacuzzi codes are from pyjacuzzi `docs/ProlinkMessageTypes.txt`; the 680 messages are from the panel-display sections (13.x) of the manuals. Only codes 1 and 3 are confirmed on a 680; the rest of the mapping is by analogy.
+*Non Exist* means the message is not in that table or manual; it does not mean the code can not appear in the frame. Jacuzzi codes are from pyjacuzzi `docs/ProlinkMessageTypes.txt`; the 680 messages are from the panel-display sections (13.x) of the manuals. Only codes 1, 2 and 3 are confirmed on a 680; the rest of the mapping is by analogy.
 
 ## 7. Topside button codes (0xCC)
 
@@ -937,9 +938,9 @@ issue with timestamps and what the panel showed.
 2. *(Answered 2026-11-16.)* **What is V in f14?** A second water-temperature sensor, always in °F:
    `(f14 & 0x3F) + 64` is the water temperature in °F (see [f14](#f14)). Which part of the plumbing it
    sits in is still unknown.
-3. *(Partly answered 2026-11-16.)* **Alerts.** CHANGE FILTER and CHANGE CLEARRAY BULB are in the last byte of
-   the 0xC4 frame (`first ^ last` = 38 ^ code, 1 and 3), not in f10 or f13 (see Frame); f10 bit 5 is set
-   while the ClearRay counter is at 0. Still open: CHANGE WATER (expected 2), and COOL, ICE, SN, FL, T-OH,
+3. *(Partly answered 2026-11-16 and 12-05.)* **Alerts.** CHANGE FILTER, CHANGE WATER and CHANGE CLEARRAY BULB are in the last byte of
+   the 0xC4 frame (`first ^ last` = 38 ^ code, 1, 2 and 3), not in f10 or f13 (see Frame); f10 bit 5 is set
+   while the ClearRay counter is at 0 (not while only the water is due). Still open: COOL, ICE, SN, FL, T-OH,
    H-OH, which have not occurred. Which codes do they use? (The Jacuzzi table has 11/12 flow switch, 13–18
    temperature sensor, 22/23/28/29 water too hot, 26 water 20 °F below the set point, 27 freeze.)
 4. **f4** (always 6, also during the filter and ClearRay alerts), **f11 bit 7**, remaining lights-frame bytes.
@@ -1028,7 +1029,8 @@ What was added and verified on the test spa, in order:
 | 18 Nov | **p41:** Filter Change `Off` or `Change Now` told apart by the alert byte. **p42:** the daily cleanup read from f14 bit 7 (`Cleanup`). **p43:** the alert table cut to the codes in the 680 manuals (other codes show `Unknown error (code N)`) |
 | 20 Nov | **p44:** Primary Filter built from the independent cleanup (f14 bit 7), cycle (f10 bit 7) and heater (f10 bit 6) flags: `Circulation (Pre-Heating)`, `(Post-Heating)`, `(Auto + Heating)`, `(Auto + Cleanup)`, `(Heating + Cleanup)`, `(Auto + Heating + Cleanup)`; the cleanup and the cycle bits compared in DECODING |
 | 26 Nov | **ESPHome 2026.11.1** (no firmware change). Home Assistant side: maintenance split into **Shock** and **chemicals** (pH+ / pH- / Alkalinity+ / Other) with a stick test reminder and reminder days on the Settings page; a **Spa Log** page (calendar, coloured list on phones, editable) that soaks, Shock, Bromine and stick test counts follow, including entries added or deleted by hand; Soaks and Soaking time graphs; the temperature chart draws the heating line also inside a filter cycle |
-| 4 Dec | Home Assistant only: **Notifications Log** on the Settings page: every spa notification, marked *Sent*, *Held*, *Delayed* or *Not sent (quiet hours)* (`automation` *Spa - Notifications log*, `input_button.spa_notifications_log`). The quiet-hours entries have not yet been seen live. |
+| 4 Dec | Home Assistant only: **Notifications Log** on the Settings page: every spa notification, marked *Sent*, *Held*, *Delayed* or *Not sent (quiet hours)* (`automation` *Spa - Notifications log*, `input_button.spa_notifications_log`). The *Held* entry was seen live the same night; *Delayed* and *Not sent* not yet. |
+| 5 Dec | **Alert code 2 = CHANGE WATER confirmed** (the Water Refresh counter ran out by itself; `first ^ last` = 36). No firmware change, only the source comment. |
 
 ## Licence
 

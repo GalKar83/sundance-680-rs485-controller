@@ -387,7 +387,7 @@ water); it disappears when the counter is reset. The phone notice for a counter 
 
 A second red banner, **Spa error**, shows while `sensor.sundance_spa_alert` reports a fault or `Unknown error (code N)` (not
 `None` or one of the three reminders), with a sentence explaining what it means; the texts come from the 680 manual and the
-Jacuzzi / Prolink error table, and only codes 1 and 3 are confirmed on a real spa. The automation `spa_error_alert` sends a phone
+Jacuzzi / Prolink error table, and only codes 1, 2 and 3 are confirmed on a real spa. The automation `spa_error_alert` sends a phone
 notice when such an error appears and when it is gone (through `spa_notify`, so held in the quiet hours). The raw-decoding
 automation still reports a new unknown status value once.
 

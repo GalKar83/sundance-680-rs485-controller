@@ -1057,7 +1057,7 @@ void SundanceSpa::parse_status_update_(const std::vector<uint8_t> &frame) {
 }
 
 // Alert code of the spa: first ^ last byte of the C4 payload is 38 ^ code. Names follow the Jacuzzi / Prolink error
-// table (github.com/dhmsjs/pyjacuzzi, docs/ProlinkMessageTypes.txt, Apache-2.0); only 1 (filter) and 3 (ClearRay bulb) are confirmed on this spa, the rest is by analogy.
+// table (github.com/dhmsjs/pyjacuzzi, docs/ProlinkMessageTypes.txt, Apache-2.0); only 1 (filter), 2 (water) and 3 (ClearRay bulb) are confirmed on this spa, the rest is by analogy.
 // Jacuzzi-only codes that the 680 manuals do not have (19, 20 controller temperature, 21 depth filter, 24, 25 shorted flow
 // switch, 30, 31 light sensor, 32 stereo) are left out on purpose: they and anything else are reported as an unknown
 // error with its number.
