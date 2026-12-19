@@ -106,7 +106,7 @@ part (optional) is pasted into Home Assistant by hand.
 2. **Copy [example-680.yaml](example-680.yaml)** to `/config/esphome/sundance-spa.yaml` (any name).
 3. **Fill in `secrets.yaml`** (ESPHome Device Builder → *Secrets*) with the five values the example
    refers to: `wifi_ssid`, `wifi_password`, `api_encryption_key` (a 32-byte base64 key; the Device
-   Builder can generate one, or `openssl rand -base64 32`), `ota_password` and
+   Builder can generate one, or `openssl rand -base64 32`; it also encrypts and authenticates OTA uploads) and
    `fallback_ap_password`.
 4. **Check these places in the YAML** (everything else can stay as it is):
 

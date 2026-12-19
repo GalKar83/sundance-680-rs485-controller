@@ -4,7 +4,7 @@
 # into the ESPHome config folder first (HA terminal):
 #   git clone --depth 1 <this repository> /config/esphome/components/sundance_spa
 #
-# secrets.yaml must contain: wifi_ssid, wifi_password, api_encryption_key, ota_password, fallback_ap_password
+# secrets.yaml must contain: wifi_ssid, wifi_password, api_encryption_key, fallback_ap_password
 
 substitutions:
   name: sundance-spa
@@ -14,11 +14,12 @@ esphome:
   name: ${name}
   friendly_name: ${friendly_name}
   name_add_mac_suffix: false
-  platformio_options:
-    board_build.f_cpu: 160000000L
 
 esp32:
   board: esp32dev
+  # 160 MHz is plenty for this component. The old `platformio_options: board_build.f_cpu` is ignored by the
+  # ESP-IDF toolchain that ESPHome 2026.12 uses (even for type: arduino), where the default is the chip maximum (240 MHz).
+  cpu_frequency: 160MHz
   framework:
     type: arduino
     # Chip confirmed rev3.1 in the boot log — a firmware built for 3.1 will NOT boot on an older chip.
@@ -41,7 +42,10 @@ api:
 
 ota:
   - platform: esphome
-    password: !secret ota_password
+    # Encrypted OTA (ESPHome 2026.9+) using the api encryption key above; replaces the old OTA password.
+    # Migrating a device that still has the password: install once with `allow_plaintext_upload: true` under
+    # encryption (keep the old `password:` for that one install), then remove both. The plaintext leg is removed in 2027.3.0.
+    encryption:
 
 safe_mode:
 
