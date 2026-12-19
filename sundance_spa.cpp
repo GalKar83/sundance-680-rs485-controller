@@ -218,7 +218,6 @@ void SundanceSpa::setup() {
     this->flow_control_pin_->setup();
     this->flow_control_pin_->digital_write(false);
   }
-  this->check_uart_settings(115200, 1, uart::UART_CONFIG_PARITY_NONE, 8);
   this->publish_light_status_();
   this->circ_status_db_.sensor = this->circ_status_text_sensor_;
   this->clearray_db_.sensor = this->clearray_text_sensor_;

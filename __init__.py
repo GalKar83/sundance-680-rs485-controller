@@ -208,6 +208,11 @@ CONFIG_SCHEMA = (
     .extend(uart.UART_DEVICE_SCHEMA)
 )
 
+# Replaces the runtime UARTDevice::check_uart_settings() call (removed in ESPHome 2027.3.0): the RS485 bus needs 115200 8N1.
+FINAL_VALIDATE_SCHEMA = uart.final_validate_device_schema(
+    "sundance_spa", baud_rate=115200, data_bits=8, parity="NONE", stop_bits=1
+)
+
 
 async def to_code(config):
     var = cg.new_Pvariable(config[CONF_ID])
