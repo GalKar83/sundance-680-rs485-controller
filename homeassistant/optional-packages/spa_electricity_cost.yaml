@@ -143,17 +143,19 @@ template:
       l_kw: >-
         {% if tariff.load_power_entity %}{{ states(tariff.load_power_entity) | float(0) / 1000 }}{% else %}0{% endif %}
       g_pos: '{{ [g_kw, 0] | max }}'
-      p_kw: '{{ [l_kw - g_pos - b_kw, 0] | max }}'
+      # Computed numbers are written with fixed decimals: a very small one would render as e.g. 1.4e-05, which Home
+      # Assistant keeps as text, and the next calculation fails.
+      p_kw: '{{ "%.9f" | format([l_kw - g_pos - b_kw, 0] | max) }}'
       t_kw: '{{ g_pos + b_kw + p_kw }}'
       grid_kw: >-
-        {% if not tariff.grid_power_entity %}{{ s_kw }}{% elif t_kw > 0 %}{{ s_kw * g_pos / t_kw }}{% else %}0{% endif %}
+        {% if not tariff.grid_power_entity %}{{ s_kw }}{% elif t_kw > 0 %}{{ '%.9f' | format(s_kw * g_pos / t_kw) }}{% else %}0{% endif %}
       battery_kw: >-
-        {% if tariff.grid_power_entity and t_kw > 0 %}{{ s_kw * b_kw / t_kw }}{% else %}0{% endif %}
-      solar_kw: '{{ s_kw - grid_kw - battery_kw }}'
+        {% if tariff.grid_power_entity and t_kw > 0 %}{{ '%.9f' | format(s_kw * b_kw / t_kw) }}{% else %}0{% endif %}
+      solar_kw: '{{ "%.9f" | format(s_kw - grid_kw - battery_kw) }}'
       export_price: '{{ states("input_number.spa_cost_export_price") | float(0) }}'
       battery_price: >-
         {{ states('input_number.spa_cost_battery_price') | float(0) if is_state('input_boolean.spa_cost_battery_custom', 'on') else export_price }}
-      live_rate: '{{ (grid_kw * price + solar_kw * export_price + battery_kw * battery_price) | float(0) }}'
+      live_rate: '{{ "%.9f" | format(grid_kw * price + solar_kw * export_price + battery_kw * battery_price) }}'
       # Cost caught up after an ESP outage or a price change back in time (set by the automations below); one 10 s tick
       # of the rate that equals it.
       catchup: '{{ states("input_number.spa_cost_catchup") | float(0) }}'
