@@ -285,9 +285,9 @@ hooks (§16 lists the order in which things were added).
 
 ## 4. Home Assistant entities
 
-| Hot Tub page, top | Hot Tub page, bottom | Settings page | Scheduled Plans page |
-|---|---|---|---|
-| <img src="docs/images/ha-hot-tub-top.jpg" alt="Hot Tub page: Jet 1, Jet 2, circulation, light, temperature with minus/plus, current status, 24-hour temperature chart, Settings and Scheduled Plans buttons, outdoor, energy" width="190"> | <img src="docs/images/ha-hot-tub-bottom.webp" alt="Hot Tub page: soaking, maintenance with next dates, service counters, run time, last heating" width="190"> | <img src="docs/images/ha-hot-tub-settings.jpg" alt="Settings page: heater mode, Primary Filter start, cycles and duration, service counters, temperature format, language, clock, power values, diagnostics" width="190"> | <img src="docs/images/ha-scheduled-plans.jpg" alt="Scheduled Plans page: a ready-by plan, the add-a-plan form, heat rate and safety margin" width="190"> |
+| Hot Tub page, top | Hot Tub page, bottom | Settings page, top | Settings page, bottom | Scheduled Plans page |
+|---|---|---|---|---|
+| <img src="docs/images/ha-hot-tub-top.jpg" alt="Hot Tub page: Jet 1, Jet 2, circulation, light, temperature with minus/plus, current status, Spa Audio, 24-hour temperature chart, Settings and Scheduled Plans buttons, outdoor, soaking, maintenance with next dates and the Spa Log button" width="160"> | <img src="docs/images/ha-hot-tub-bottom.jpg" alt="Hot Tub page: service counters, run time, last heating, energy and electricity cost, statistics with a date selector and graph" width="160"> | <img src="docs/images/ha-hot-tub-settings.jpg" alt="Settings page: heater mode, Primary Filter start, cycles and duration, service counters, panel, clock, reminders, notifications and the notifications log" width="160"> | <img src="docs/images/ha-hot-tub-settings-bottom.jpg" alt="Settings page: power values, power measurement, electricity cost and price changes, diagnostics" width="160"> | <img src="docs/images/ha-scheduled-plans.jpg" alt="Scheduled Plans page: a ready-by plan, the add-a-plan form, heat rate and safety margin" width="160"> |
 
 *The owner's Home Assistant pages. The tiles are this component's entities; the energy,
 soaking, maintenance (Shock, chemicals, stick tests, the Spa Log calendar), plans and reminders are Home Assistant helpers and automations built on them
