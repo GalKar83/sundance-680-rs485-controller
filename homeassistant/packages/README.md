@@ -4,9 +4,8 @@ Instead of creating helpers, sensors, automations and scripts one by one, copy *
 
 ## Home Assistant version
 
-The package and the dashboard were written for, and tested on, **Home Assistant 2026.11 and newer** (the owner runs 2026.12). Older versions were not
-tested and are not supported: it is not known what works there, and some of the YAML (for example the `note:` keys, `cycle: none` in a utility meter and
-the empty `text:` / `datetime:` script field selectors) is rejected by older Home Assistant versions, which disables the affected automations and scripts.
+The package and the dashboard were written for, and tested on, **Home Assistant 2026.11 and newer** (the owner runs 2026.12; a clean install of the package was also tested on 2026.12.3). Older versions were not
+tested and are not supported: it is not known what works there, and at least the `note:` keys on automation and script steps (added in Home Assistant 2026.6) are rejected by older versions, which disables the affected automations and scripts.
 
 ## Requirements for the dashboard (install these first)
 

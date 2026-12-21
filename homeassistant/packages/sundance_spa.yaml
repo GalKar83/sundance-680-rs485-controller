@@ -760,7 +760,6 @@ utility_meter:
     unique_id: sundance_spa_energy_total
     name: Sundance Spa Energy Total
     source: sensor.sundance_spa_spa_energy_counter_incl_extras
-    cycle: none
     periodically_resetting: false
     always_available: true
   sundance_spa_pump_1_time_today:
@@ -4798,11 +4797,12 @@ script:
         name: 'Other: what was added'
         description: Only when Other is chosen
         selector:
-          text: {}
+          text:
+            multiline: false
       when:
         name: When (empty = now)
         selector:
-          datetime: {}
+          datetime:
     sequence:
       - variables:
           name: >-
@@ -5158,24 +5158,28 @@ script:
         description: Notification title
         required: true
         selector:
-          text: {}
+          text:
+            multiline: false
       message:
         description: Notification text
         required: true
         selector:
-          text: {}
+          text:
+            multiline: false
       tag:
         description: Optional notification tag
         required: false
         selector:
-          text: {}
+          text:
+            multiline: false
       url:
         description: >-
           Optional dashboard path to open when the notification is tapped (for example
           /home-control/hot-tub)
         required: false
         selector:
-          text: {}
+          text:
+            multiline: false
     sequence:
       - if:
           - condition: time
@@ -5310,7 +5314,8 @@ script:
         description: Notification tag (spa_session_<end>)
         required: true
         selector:
-          text: {}
+          text:
+            multiline: false
       minutes:
         description: Session minutes
         required: true
