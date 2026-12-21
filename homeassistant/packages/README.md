@@ -46,13 +46,26 @@ They are in [`../optional-packages`](../optional-packages) (outside `packages`, 
 
 > **Many entities are for debugging.** The ESPHome device exposes many diagnostic / raw-value entities because the project is still in development; they are kept so that you can be asked for their output when a bug is found. You can hide or disable them (details: [main README §12](../../README.md#12-diagnostics-entities)).
 
-### Optional: a permanent log of maintenance (Spa Log)
+### Recommended: a permanent log of maintenance (Spa Log)
 
-The Shock, chemicals, stick test and bromine automations write one event per action (date, time and type) to a calendar called **Spa Log**, if it exists.
-To get it, add the built-in **Local Calendar** integration (Settings > Devices & services > Add integration) and name the calendar exactly
-`Spa Log` (entity `calendar.spa_log`). Without it everything else works; nothing is logged. The counters (`counter.spa_shock_total`,
-`counter.spa_bromine_additions_total` and their Today / Week / Month sensors) are kept by Home Assistant's long-term statistics even after the
-detailed history is purged; the calendar only adds the exact time of each action.
+The Shock, chemicals, stick test and bromine automations write one event per action (date, time and type) to a calendar called **Spa Log**.
+**Install it unless you have a reason not to.** Add the built-in **Local Calendar** integration (Settings > Devices & services > Add integration)
+and name the calendar exactly `Spa Log` (entity `calendar.spa_log`).
+
+**Without the calendar:**
+- The spa, the dashboard, the heating plans and the phone reminders keep working.
+- Nothing is logged, and the counts that are read back from the calendar (soaking, shock, bromine, stick test and filter-rinse counts) show *unavailable*.
+- The counters themselves (`counter.spa_shock_total`, `counter.spa_bromine_additions_total` and their Today / Week / Month sensors) are kept by
+  Home Assistant and are not affected.
+- Home Assistant writes errors to the log (`calendar.get_events not found` or `calendar.create_event not found`) from the automations that log
+  or count dates typed by hand, from *Spa Log Recent*, and from the Done buttons of the reminders.
+- After you press *Done* on a reminder, the reminder is not cleared from the phone by that press.
+
+**Spook (optional, only with the calendar):** the scripts that keep future plans and due dates on the calendar (`spa_log_sync_*`) use the action
+`calendar.delete_event`, which comes from the **Spook** integration (HACS), not from Home Assistant core. Without Spook those scripts write an
+error to the log on each run; nothing else is affected.
+
+The counters are kept by Home Assistant's long-term statistics even after the detailed history is purged; the calendar only adds the exact time of each action.
 
 A date typed by hand into *Last Shock* or *Last Bromine* on the Hot Tub page also counts and is logged, 2 minutes after the last change
 (so stepping through the date and time picker counts once).

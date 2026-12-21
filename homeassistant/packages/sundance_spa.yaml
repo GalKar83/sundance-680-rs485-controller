@@ -631,13 +631,15 @@ counter:
     maximum: null
 utility_meter:
   sundance_spa_pumps_time_month:
-    name: In Use Time Month
+    unique_id: sundance_spa_pumps_time_month
+    name: Sundance Spa Pumps Time Month
     source: sensor.sundance_spa_pumps_total_time
     cycle: monthly
     periodically_resetting: false
     always_available: true
   sundance_spa_heater_time_week:
-    name: Heater Time Week
+    unique_id: sundance_spa_heater_time_week
+    name: Sundance Spa Heater Time Week
     source: sensor.sundance_spa_heater_total_time
     cycle: weekly
     offset:
@@ -645,13 +647,15 @@ utility_meter:
     periodically_resetting: false
     always_available: true
   sundance_spa_heater_time_month:
-    name: Heater Time Month
+    unique_id: sundance_spa_heater_time_month
+    name: Sundance Spa Heater Time Month
     source: sensor.sundance_spa_heater_total_time
     cycle: monthly
     periodically_resetting: false
     always_available: true
   sundance_spa_heater_count_week:
-    name: Heating Run Count Week
+    unique_id: sundance_spa_heater_count_week
+    name: Sundance Spa Heater Count Week
     source: sensor.sundance_spa_heater_total_count
     cycle: weekly
     offset:
@@ -659,13 +663,15 @@ utility_meter:
     periodically_resetting: false
     always_available: true
   sundance_spa_heater_count_month:
-    name: Heating Run Count Month
+    unique_id: sundance_spa_heater_count_month
+    name: Sundance Spa Heater Count Month
     source: sensor.sundance_spa_heater_total_count
     cycle: monthly
     periodically_resetting: false
     always_available: true
   sundance_spa_pumps_time_week:
-    name: Sundance Spa Pump Run Time Week
+    unique_id: sundance_spa_pumps_time_week
+    name: Sundance Spa Pumps Time Week
     source: sensor.sundance_spa_pumps_total_time
     cycle: weekly
     offset:
@@ -673,7 +679,8 @@ utility_meter:
     periodically_resetting: false
     always_available: true
   sundance_spa_clearray_bulb_time_week:
-    name: UV Time Week
+    unique_id: sundance_spa_clearray_bulb_time_week
+    name: Sundance Spa Clearray Bulb Time Week
     source: sensor.sundance_spa_clearray_total_time
     cycle: weekly
     offset:
@@ -681,19 +688,22 @@ utility_meter:
     periodically_resetting: false
     always_available: true
   sundance_spa_clearray_bulb_time_month:
-    name: UV Time Month
+    unique_id: sundance_spa_clearray_bulb_time_month
+    name: Sundance Spa Clearray Bulb Time Month
     source: sensor.sundance_spa_clearray_total_time
     cycle: monthly
     periodically_resetting: false
     always_available: true
   sundance_spa_energy_today:
-    name: Energy Today
+    unique_id: sundance_spa_energy_today
+    name: Sundance Spa Energy Today
     source: sensor.sundance_spa_spa_energy_counter_incl_extras
     cycle: daily
     periodically_resetting: false
     always_available: true
   sundance_spa_energy_week:
-    name: Energy Week
+    unique_id: sundance_spa_energy_week
+    name: Sundance Spa Energy Week
     source: sensor.sundance_spa_spa_energy_counter_incl_extras
     cycle: weekly
     offset:
@@ -701,19 +711,22 @@ utility_meter:
     periodically_resetting: false
     always_available: true
   sundance_spa_energy_month:
-    name: Energy Month
+    unique_id: sundance_spa_energy_month
+    name: Sundance Spa Energy Month
     source: sensor.sundance_spa_spa_energy_counter_incl_extras
     cycle: monthly
     periodically_resetting: false
     always_available: true
   sundance_spa_energy_year:
-    name: Energy Year
+    unique_id: sundance_spa_energy_year
+    name: Sundance Spa Energy Year
     source: sensor.sundance_spa_spa_energy_counter_incl_extras
     cycle: yearly
     periodically_resetting: false
     always_available: true
   sundance_spa_pump_1_time_week:
-    name: Pump 1 Time Week
+    unique_id: sundance_spa_pump_1_time_week
+    name: Sundance Spa Pump 1 Time Week
     source: sensor.sundance_spa_pump_1_total_time
     cycle: weekly
     offset:
@@ -721,13 +734,15 @@ utility_meter:
     periodically_resetting: false
     always_available: true
   sundance_spa_pump_1_time_month:
-    name: Pump 1 Time Month
+    unique_id: sundance_spa_pump_1_time_month
+    name: Sundance Spa Pump 1 Time Month
     source: sensor.sundance_spa_pump_1_total_time
     cycle: monthly
     periodically_resetting: false
     always_available: true
   sundance_spa_pump_2_time_week:
-    name: Pump 2 Time Week
+    unique_id: sundance_spa_pump_2_time_week
+    name: Sundance Spa Pump 2 Time Week
     source: sensor.sundance_spa_pump_2_total_time
     cycle: weekly
     offset:
@@ -735,49 +750,57 @@ utility_meter:
     periodically_resetting: false
     always_available: true
   sundance_spa_pump_2_time_month:
-    name: Pump 2 Time Month
+    unique_id: sundance_spa_pump_2_time_month
+    name: Sundance Spa Pump 2 Time Month
     source: sensor.sundance_spa_pump_2_total_time
     cycle: monthly
     periodically_resetting: false
     always_available: true
   sundance_spa_energy_total:
-    name: Spa Energy Test
+    unique_id: sundance_spa_energy_total
+    name: Sundance Spa Energy Total
     source: sensor.sundance_spa_spa_energy_counter_incl_extras
     cycle: none
     periodically_resetting: false
     always_available: true
   sundance_spa_pump_1_time_today:
-    name: Pump 1 Time Today
+    unique_id: sundance_spa_pump_1_time_today
+    name: Sundance Spa Pump 1 Time Today
     source: sensor.sundance_spa_pump_1_total_time
     cycle: daily
     periodically_resetting: false
     always_available: true
   sundance_spa_pumps_time_today:
-    name: Pumps Time Today
+    unique_id: sundance_spa_pumps_time_today
+    name: Sundance Spa Pumps Time Today
     source: sensor.sundance_spa_pumps_total_time
     cycle: daily
     periodically_resetting: false
     always_available: true
   sundance_spa_pump_2_time_today:
-    name: Pump 2 Time Today
+    unique_id: sundance_spa_pump_2_time_today
+    name: Sundance Spa Pump 2 Time Today
     source: sensor.sundance_spa_pump_2_total_time
     cycle: daily
     periodically_resetting: false
     always_available: true
   sundance_spa_heater_time_today:
-    name: Heater Time Today
+    unique_id: sundance_spa_heater_time_today
+    name: Sundance Spa Heater Time Today
     source: sensor.sundance_spa_heater_total_time
     cycle: daily
     periodically_resetting: false
     always_available: true
   sundance_spa_heater_count_today:
-    name: Heater Count Today
+    unique_id: sundance_spa_heater_count_today
+    name: Sundance Spa Heater Count Today
     source: sensor.sundance_spa_heater_total_count
     cycle: daily
     periodically_resetting: false
     always_available: true
   sundance_spa_clearray_bulb_time_today:
-    name: ClearRay Bulb Time Today
+    unique_id: sundance_spa_clearray_bulb_time_today
+    name: Sundance Spa Clearray Bulb Time Today
     source: sensor.sundance_spa_clearray_total_time
     cycle: daily
     periodically_resetting: false
@@ -1171,6 +1194,35 @@ template:
             sort(attribute='start', reverse=true))[:80] }}
           counts: '{{ counts if ok else none }}'
 automation:
+  - id: sundance_spa_spa_quiet_hours_default
+    alias: 'Spa - Quiet hours default 23:00-06:30'
+    description: >-
+      On a fresh install the quiet hours helpers (input_datetime.spa_quiet_hours_start / _end) are
+      both 00:00, which means no quiet hours at all. When Home Assistant starts and both are still
+      00:00, this sets the documented default 23:00-06:30. A value you set yourself is never
+      changed (a normal initial: would reset it at every restart). Created 2026-12-21.
+    mode: single
+    triggers:
+      - trigger: homeassistant
+        event: start
+    conditions:
+      - condition: state
+        entity_id: input_datetime.spa_quiet_hours_start
+        state: '00:00:00'
+      - condition: state
+        entity_id: input_datetime.spa_quiet_hours_end
+        state: '00:00:00'
+    actions:
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.spa_quiet_hours_start
+        data:
+          time: '23:00:00'
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.spa_quiet_hours_end
+        data:
+          time: '06:30:00'
   - id: sundance_spa_spa_after_a_service_lock_filter_rinsed
     alias: 'Spa - After a Service Lock: filter rinsed?'
     description: >-
@@ -1226,23 +1278,27 @@ automation:
         condition: state
         entity_id: binary_sensor.spa_quiet_hours
         state: 'off'
-      - action: '{{ states(''input_text.spa_notify_service'') }}'
-        data:
-          title: Spa Service Lock ended
-          message: >-
-            The spa was in Service Lock for about {{ mins }} min and was released at {{ ended |
-            timestamp_custom('%H:%M') }}. Did you rinse your filter?{{ ' The Filter Change counter
-            is at 0 - was the filter replaced?' if repl else '' }}
-          data:
-            tag: '{{ tag }}'
-            actions: >-
-              {{ [{'action': 'YES_' ~ tag, 'title': 'Rinsed'}] + ([{'action': 'REPL_' ~ tag,
-              'title': 'Replaced'}] if repl else []) + [{'action': 'NO_' ~ tag, 'title': 'No'}] }}
-            sticky: true
-            persistent: true
-            clickAction: noAction
-            priority: high
-            ttl: 0
+      - if:
+          - condition: template
+            value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+        then:
+          - action: '{{ states(''input_text.spa_notify_service'') }}'
+            data:
+              title: Spa Service Lock ended
+              message: >-
+                The spa was in Service Lock for about {{ mins }} min and was released at {{ ended |
+                timestamp_custom('%H:%M') }}. Did you rinse your filter?{{ ' The Filter Change counter
+                is at 0 - was the filter replaced?' if repl else '' }}
+              data:
+                tag: '{{ tag }}'
+                actions: >-
+                  {{ [{'action': 'YES_' ~ tag, 'title': 'Rinsed'}] + ([{'action': 'REPL_' ~ tag,
+                  'title': 'Replaced'}] if repl else []) + [{'action': 'NO_' ~ tag, 'title': 'No'}] }}
+                sticky: true
+                persistent: true
+                clickAction: noAction
+                priority: high
+                ttl: 0
       - wait_for_trigger:
           - trigger: event
             event_type: mobile_app_notification_action
@@ -1280,11 +1336,15 @@ automation:
                 data:
                   date: '{{ ended | timestamp_custom(''%Y-%m-%d'') }}'
                 note: Date the lock ended, not the date of the answer
-      - action: '{{ states(''input_text.spa_notify_service'') }}'
-        data:
-          message: clear_notification
-          data:
-            tag: '{{ tag }}'
+      - if:
+          - condition: template
+            value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+        then:
+          - action: '{{ states(''input_text.spa_notify_service'') }}'
+            data:
+              message: clear_notification
+              data:
+                tag: '{{ tag }}'
     mode: parallel
     max: 3
   - id: sundance_spa_spa_after_esp_outage
@@ -1407,24 +1467,28 @@ automation:
                 note: >-
                   Rinsing takes minutes; nobody rinses the filter in the spa quiet hours (set on the
                   Hot Tub Settings page).
-              - action: '{{ states(''input_text.spa_notify_service'') }}'
-                data:
-                  title: Spa was switched off
-                  message: >-
-                    The spa was off for about {{ off_min }} min and came back on at {{ on_ts |
-                    timestamp_custom('%H:%M') }}. Did you rinse your filter?{{ ' The Filter Change
-                    counter is at 0 - was the filter replaced?' if repl else '' }}
-                  data:
-                    tag: '{{ tag }}'
-                    actions: >-
-                      {{ [{'action': 'YES_' ~ tag, 'title': 'Rinsed'}] + ([{'action': 'REPL_' ~ tag,
-                      'title': 'Replaced'}] if repl else []) + [{'action': 'NO_' ~ tag, 'title':
-                      'No'}] }}
-                    sticky: true
-                    persistent: true
-                    clickAction: noAction
-                    priority: high
-                    ttl: 0
+              - if:
+                  - condition: template
+                    value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+                then:
+                  - action: '{{ states(''input_text.spa_notify_service'') }}'
+                    data:
+                      title: Spa was switched off
+                      message: >-
+                        The spa was off for about {{ off_min }} min and came back on at {{ on_ts |
+                        timestamp_custom('%H:%M') }}. Did you rinse your filter?{{ ' The Filter Change
+                        counter is at 0 - was the filter replaced?' if repl else '' }}
+                      data:
+                        tag: '{{ tag }}'
+                        actions: >-
+                          {{ [{'action': 'YES_' ~ tag, 'title': 'Rinsed'}] + ([{'action': 'REPL_' ~ tag,
+                          'title': 'Replaced'}] if repl else []) + [{'action': 'NO_' ~ tag, 'title':
+                          'No'}] }}
+                        sticky: true
+                        persistent: true
+                        clickAction: noAction
+                        priority: high
+                        ttl: 0
               - wait_for_trigger:
                   - trigger: event
                     event_type: mobile_app_notification_action
@@ -1465,11 +1529,15 @@ automation:
                     data:
                       date: '{{ on_ts | int | timestamp_custom(''%Y-%m-%d'') }}'
                     note: Date the spa came back on, not the date of the answer
-              - action: '{{ states(''input_text.spa_notify_service'') }}'
-                data:
-                  message: clear_notification
-                  data:
-                    tag: '{{ tag }}'
+              - if:
+                  - condition: template
+                    value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+                then:
+                  - action: '{{ states(''input_text.spa_notify_service'') }}'
+                    data:
+                      message: clear_notification
+                      data:
+                        tag: '{{ tag }}'
         default:
           - variables:
               corr: >-
@@ -1700,24 +1768,28 @@ automation:
         note: >-
           Spa quiet hours (set on the Hot Tub Settings page): ask when they end. The recorded date
           stays the reset date.
-      - action: '{{ states(''input_text.spa_notify_service'') }}'
-        data:
-          title: Spa counter reset
-          message: >-
-            {{ item }} counter was reset to {{ trigger.to_state.state | int }} days. Was the {{ item
-            | lower }} replaced?
-          data:
-            tag: '{{ tag }}'
-            actions:
-              - action: YES_{{ tag }}
-                title: 'Yes'
-              - action: NO_{{ tag }}
-                title: 'No'
-            sticky: true
-            persistent: true
-            clickAction: noAction
-            priority: high
-            ttl: 0
+      - if:
+          - condition: template
+            value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+        then:
+          - action: '{{ states(''input_text.spa_notify_service'') }}'
+            data:
+              title: Spa counter reset
+              message: >-
+                {{ item }} counter was reset to {{ trigger.to_state.state | int }} days. Was the {{ item
+                | lower }} replaced?
+              data:
+                tag: '{{ tag }}'
+                actions:
+                  - action: YES_{{ tag }}
+                    title: 'Yes'
+                  - action: NO_{{ tag }}
+                    title: 'No'
+                sticky: true
+                persistent: true
+                clickAction: noAction
+                priority: high
+                ttl: 0
       - wait_for_trigger:
           - trigger: event
             event_type: mobile_app_notification_action
@@ -1741,11 +1813,15 @@ automation:
               date: '{{ reset_date }}'
             note: Date of the reset, not of the answer
         note: 'No or no answer: date unchanged.'
-      - action: '{{ states(''input_text.spa_notify_service'') }}'
-        data:
-          message: clear_notification
-          data:
-            tag: '{{ tag }}'
+      - if:
+          - condition: template
+            value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+        then:
+          - action: '{{ states(''input_text.spa_notify_service'') }}'
+            data:
+              message: clear_notification
+              data:
+                tag: '{{ tag }}'
     mode: parallel
     max: 5
   - id: sundance_spa_spa_ask_soaking_or_maintenance
@@ -1938,27 +2014,31 @@ automation:
                   states('input_select.spa_reminder_bromine_days') | int(4) }}
                 note: The days picked in the Reminders dropdown or more since the last addition.
             sequence:
-              - action: '{{ states(''input_text.spa_notify_service'') }}'
-                data:
-                  title: Spa bromine
-                  message: >-
-                    {%- set t = state_attr('input_datetime.spa_last_bromine', 'timestamp') |
-                    float(0) -%}{%- if t < 172800 -%}Time to add bromine. Added it?{%- else -%}Time
-                    to add bromine. Last added {{ t | timestamp_custom('%d/%m %H:%M') }} ({{
-                    (now().date() - as_local(as_datetime(t)).date()).days }} days ago). Added it?{%-
-                    endif -%}
-                  data:
-                    tag: spa_bromine
-                    actions:
-                      - action: SPA_BROMINE_YES
-                        title: 'Yes'
-                      - action: SPA_BROMINE_NO
-                        title: 'No'
-                    sticky: true
-                    persistent: true
-                    clickAction: noAction
-                    priority: high
-                    ttl: 0
+              - if:
+                  - condition: template
+                    value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+                then:
+                  - action: '{{ states(''input_text.spa_notify_service'') }}'
+                    data:
+                      title: Spa bromine
+                      message: >-
+                        {%- set t = state_attr('input_datetime.spa_last_bromine', 'timestamp') |
+                        float(0) -%}{%- if t < 172800 -%}Time to add bromine. Added it?{%- else -%}Time
+                        to add bromine. Last added {{ t | timestamp_custom('%d/%m %H:%M') }} ({{
+                        (now().date() - as_local(as_datetime(t)).date()).days }} days ago). Added it?{%-
+                        endif -%}
+                      data:
+                        tag: spa_bromine
+                        actions:
+                          - action: SPA_BROMINE_YES
+                            title: 'Yes'
+                          - action: SPA_BROMINE_NO
+                            title: 'No'
+                        sticky: true
+                        persistent: true
+                        clickAction: noAction
+                        priority: high
+                        ttl: 0
           - conditions:
               - condition: trigger
                 id: 'yes'
@@ -1977,20 +2057,28 @@ automation:
                   end_date_time: '{{ (now() + timedelta(minutes=1)).strftime(''%Y-%m-%d %H:%M:%S'') }}'
                 note: Spa Log
                 continue_on_error: true
-              - action: '{{ states(''input_text.spa_notify_service'') }}'
-                data:
-                  message: clear_notification
-                  data:
-                    tag: spa_bromine
+              - if:
+                  - condition: template
+                    value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+                then:
+                  - action: '{{ states(''input_text.spa_notify_service'') }}'
+                    data:
+                      message: clear_notification
+                      data:
+                        tag: spa_bromine
           - conditions:
               - condition: trigger
                 id: 'no'
             sequence:
-              - action: '{{ states(''input_text.spa_notify_service'') }}'
-                data:
-                  message: clear_notification
-                  data:
-                    tag: spa_bromine
+              - if:
+                  - condition: template
+                    value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+                then:
+                  - action: '{{ states(''input_text.spa_notify_service'') }}'
+                    data:
+                      message: clear_notification
+                      data:
+                        tag: spa_bromine
     mode: queued
   - id: sundance_spa_spa_count_manual_bromine_date
     alias: Spa - Count manual bromine date
@@ -2175,14 +2263,18 @@ automation:
               - unknown
               - unavailable
     actions:
-      - action: '{{ states(''input_text.spa_notify_service'') }}'
-        data:
-          title: 'Spa: overnight alerts'
-          message: '{{ states(''input_text.spa_night_alerts'') | replace(''; '', ''\n'') }}'
-          data:
-            tag: spa_night_alerts
-            ttl: 0
-            priority: high
+      - if:
+          - condition: template
+            value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+        then:
+          - action: '{{ states(''input_text.spa_notify_service'') }}'
+            data:
+              title: 'Spa: overnight alerts'
+              message: '{{ states(''input_text.spa_night_alerts'') | replace(''; '', ''\n'') }}'
+              data:
+                tag: spa_night_alerts
+                ttl: 0
+                priority: high
       - action: input_text.set_value
         target:
           entity_id: input_text.spa_night_alerts
@@ -2332,26 +2424,30 @@ automation:
                 note: >-
                   The spa reminders are 15 s apart (bromine +0 s, shock +15 s, stick test +30 s,
                   filter rinse +45 s), so two at the same time reach the phone one after the other.
-              - action: '{{ states(''input_text.spa_notify_service'') }}'
-                data:
-                  title: Spa filter rinse
-                  message: >-
-                    {%- set t = state_attr('input_datetime.last_rinse_filter', 'timestamp') |
-                    float(0) -%}Filter rinse is due. Last rinsed {{ t | timestamp_custom('%d/%m
-                    %H:%M') }} ({{ (now().date() - as_local(as_datetime(t)).date()).days }} days
-                    ago). Done?
-                  data:
-                    tag: spa_rinse
-                    actions:
-                      - action: SPA_RINSE_DONE
-                        title: Done
-                      - action: SPA_RINSE_LATER
-                        title: Not yet
-                    sticky: true
-                    persistent: true
-                    clickAction: noAction
-                    priority: high
-                    ttl: 0
+              - if:
+                  - condition: template
+                    value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+                then:
+                  - action: '{{ states(''input_text.spa_notify_service'') }}'
+                    data:
+                      title: Spa filter rinse
+                      message: >-
+                        {%- set t = state_attr('input_datetime.last_rinse_filter', 'timestamp') |
+                        float(0) -%}Filter rinse is due. Last rinsed {{ t | timestamp_custom('%d/%m
+                        %H:%M') }} ({{ (now().date() - as_local(as_datetime(t)).date()).days }} days
+                        ago). Done?
+                      data:
+                        tag: spa_rinse
+                        actions:
+                          - action: SPA_RINSE_DONE
+                            title: Done
+                          - action: SPA_RINSE_LATER
+                            title: Not yet
+                        sticky: true
+                        persistent: true
+                        clickAction: noAction
+                        priority: high
+                        ttl: 0
           - conditions:
               - condition: trigger
                 id: done
@@ -2361,22 +2457,30 @@ automation:
                   entity_id: input_datetime.last_rinse_filter
                 data:
                   timestamp: '{{ as_timestamp(now()) | int }}'
-              - action: '{{ states(''input_text.spa_notify_service'') }}'
-                data:
-                  message: clear_notification
-                  data:
-                    tag: spa_rinse
+              - if:
+                  - condition: template
+                    value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+                then:
+                  - action: '{{ states(''input_text.spa_notify_service'') }}'
+                    data:
+                      message: clear_notification
+                      data:
+                        tag: spa_rinse
           - conditions:
               - condition: trigger
                 id:
                   - later
                   - recorded
             sequence:
-              - action: '{{ states(''input_text.spa_notify_service'') }}'
-                data:
-                  message: clear_notification
-                  data:
-                    tag: spa_rinse
+              - if:
+                  - condition: template
+                    value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+                then:
+                  - action: '{{ states(''input_text.spa_notify_service'') }}'
+                    data:
+                      message: clear_notification
+                      data:
+                        tag: spa_rinse
     mode: queued
   - id: sundance_spa_spa_heating_plans
     alias: Spa - Heating plans
@@ -3688,27 +3792,31 @@ automation:
         note: 'Spa quiet hours (set on the Hot Tub Settings page): ask when they end.'
       - repeat:
           sequence:
-            - action: '{{ states(''input_text.spa_notify_service'') }}'
-              data:
-                title: Spa temperature
-                message: '{{ prompt }}'
-                data:
-                  tag: '{{ tag }}'
-                  actions:
-                    - action: BACK_{{ tag }}
-                      title: Back to {{ fprev }}
-                    - action: KEEP_{{ tag }}
-                      title: Keep {{ ftarget }}
-                    - action: SET_{{ tag }}
-                      title: Set
-                      behavior: textInput
-                      textInputButtonTitle: Set
-                      textInputPlaceholder: '{{ ''e.g. 98'' if panel_f else ''e.g. 36.5'' }}'
-                  sticky: true
-                  persistent: true
-                  clickAction: noAction
-                  priority: high
-                  ttl: 0
+            - if:
+                - condition: template
+                  value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+              then:
+                - action: '{{ states(''input_text.spa_notify_service'') }}'
+                  data:
+                    title: Spa temperature
+                    message: '{{ prompt }}'
+                    data:
+                      tag: '{{ tag }}'
+                      actions:
+                        - action: BACK_{{ tag }}
+                          title: Back to {{ fprev }}
+                        - action: KEEP_{{ tag }}
+                          title: Keep {{ ftarget }}
+                        - action: SET_{{ tag }}
+                          title: Set
+                          behavior: textInput
+                          textInputButtonTitle: Set
+                          textInputPlaceholder: '{{ ''e.g. 98'' if panel_f else ''e.g. 36.5'' }}'
+                      sticky: true
+                      persistent: true
+                      clickAction: noAction
+                      priority: high
+                      ttl: 0
             - wait_for_trigger:
                 - trigger: event
                   event_type: mobile_app_notification_action
@@ -3778,11 +3886,15 @@ automation:
           entity_id: input_text.spa_ready_by_state
         data:
           value: '{{ st[0] }};{{ st[1] }};{{ st[2] }};done;{{ ref }}'
-      - action: '{{ states(''input_text.spa_notify_service'') }}'
-        data:
-          message: clear_notification
-          data:
-            tag: '{{ tag }}'
+      - if:
+          - condition: template
+            value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+        then:
+          - action: '{{ states(''input_text.spa_notify_service'') }}'
+            data:
+              message: clear_notification
+              data:
+                tag: '{{ tag }}'
       - if:
           - condition: template
             value_template: '{{ states(''input_text.spa_plan_previous_heater_mode'') in [''Eco'', ''Day''] }}'
@@ -4113,11 +4225,15 @@ automation:
                 first_start: '{{ p.first_start }}'
                 stage: '{{ p.stage | default(''ask'') }}'
         else:
-          - action: '{{ states(''input_text.spa_notify_service'') }}'
-            data:
-              message: clear_notification
-              data:
-                tag: '{{ p.tag | default('''') }}'
+          - if:
+              - condition: template
+                value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+            then:
+              - action: '{{ states(''input_text.spa_notify_service'') }}'
+                data:
+                  message: clear_notification
+                  data:
+                    tag: '{{ p.tag | default('''') }}'
           - action: input_text.set_value
             target:
               entity_id: input_text.spa_pending_session
@@ -4387,25 +4503,29 @@ automation:
                 note: >-
                   The spa reminders are 15 s apart (bromine +0 s, shock +15 s, stick test +30 s,
                   filter rinse +45 s), so two at the same time reach the phone one after the other.
-              - action: '{{ states(''input_text.spa_notify_service'') }}'
-                data:
-                  title: Spa shock
-                  message: >-
-                    {%- set t = state_attr('input_datetime.last_shock', 'timestamp') | float(0)
-                    -%}Shock is due. Last done {{ t | timestamp_custom('%d/%m %H:%M') }} ({{
-                    (now().date() - as_local(as_datetime(t)).date()).days }} days ago). Done?
-                  data:
-                    tag: spa_shock
-                    actions:
-                      - action: SPA_SHOCK_DONE
-                        title: Done
-                      - action: SPA_SHOCK_LATER
-                        title: Not yet
-                    sticky: true
-                    persistent: true
-                    clickAction: noAction
-                    priority: high
-                    ttl: 0
+              - if:
+                  - condition: template
+                    value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+                then:
+                  - action: '{{ states(''input_text.spa_notify_service'') }}'
+                    data:
+                      title: Spa shock
+                      message: >-
+                        {%- set t = state_attr('input_datetime.last_shock', 'timestamp') | float(0)
+                        -%}Shock is due. Last done {{ t | timestamp_custom('%d/%m %H:%M') }} ({{
+                        (now().date() - as_local(as_datetime(t)).date()).days }} days ago). Done?
+                      data:
+                        tag: spa_shock
+                        actions:
+                          - action: SPA_SHOCK_DONE
+                            title: Done
+                          - action: SPA_SHOCK_LATER
+                            title: Not yet
+                        sticky: true
+                        persistent: true
+                        clickAction: noAction
+                        priority: high
+                        ttl: 0
           - conditions:
               - condition: trigger
                 id: done
@@ -4424,22 +4544,30 @@ automation:
                   end_date_time: '{{ (now() + timedelta(minutes=1)).strftime(''%Y-%m-%d %H:%M:%S'') }}'
                 note: Spa Log
                 continue_on_error: true
-              - action: '{{ states(''input_text.spa_notify_service'') }}'
-                data:
-                  message: clear_notification
-                  data:
-                    tag: spa_shock
+              - if:
+                  - condition: template
+                    value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+                then:
+                  - action: '{{ states(''input_text.spa_notify_service'') }}'
+                    data:
+                      message: clear_notification
+                      data:
+                        tag: spa_shock
           - conditions:
               - condition: trigger
                 id:
                   - later
                   - recorded
             sequence:
-              - action: '{{ states(''input_text.spa_notify_service'') }}'
-                data:
-                  message: clear_notification
-                  data:
-                    tag: spa_shock
+              - if:
+                  - condition: template
+                    value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+                then:
+                  - action: '{{ states(''input_text.spa_notify_service'') }}'
+                    data:
+                      message: clear_notification
+                      data:
+                        tag: spa_shock
     mode: queued
   - id: sundance_spa_spa_stick_test_reminder
     alias: Spa - Stick test reminder
@@ -4498,27 +4626,31 @@ automation:
                 note: >-
                   The spa reminders are 15 s apart (bromine +0 s, shock +15 s, stick test +30 s,
                   filter rinse +45 s), so two at the same time reach the phone one after the other.
-              - action: '{{ states(''input_text.spa_notify_service'') }}'
-                data:
-                  title: Spa water test
-                  message: >-
-                    {%- set t = state_attr('input_datetime.spa_last_stick_test', 'timestamp') |
-                    float(0) -%}{%- if t < 172800 -%}Time to test the water with a stick. Tested?{%-
-                    else -%}Time to test the water with a stick. Last tested {{ t |
-                    timestamp_custom('%d/%m %H:%M') }} ({{ (now().date() -
-                    as_local(as_datetime(t)).date()).days }} days ago). Tested?{%- endif -%}
-                  data:
-                    tag: spa_stick_test
-                    actions:
-                      - action: SPA_STICK_DONE
-                        title: Tested
-                      - action: SPA_STICK_LATER
-                        title: Not yet
-                    sticky: true
-                    persistent: true
-                    clickAction: noAction
-                    priority: high
-                    ttl: 0
+              - if:
+                  - condition: template
+                    value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+                then:
+                  - action: '{{ states(''input_text.spa_notify_service'') }}'
+                    data:
+                      title: Spa water test
+                      message: >-
+                        {%- set t = state_attr('input_datetime.spa_last_stick_test', 'timestamp') |
+                        float(0) -%}{%- if t < 172800 -%}Time to test the water with a stick. Tested?{%-
+                        else -%}Time to test the water with a stick. Last tested {{ t |
+                        timestamp_custom('%d/%m %H:%M') }} ({{ (now().date() -
+                        as_local(as_datetime(t)).date()).days }} days ago). Tested?{%- endif -%}
+                      data:
+                        tag: spa_stick_test
+                        actions:
+                          - action: SPA_STICK_DONE
+                            title: Tested
+                          - action: SPA_STICK_LATER
+                            title: Not yet
+                        sticky: true
+                        persistent: true
+                        clickAction: noAction
+                        priority: high
+                        ttl: 0
           - conditions:
               - condition: trigger
                 id: done
@@ -4537,22 +4669,30 @@ automation:
                   end_date_time: '{{ (now() + timedelta(minutes=1)).strftime(''%Y-%m-%d %H:%M:%S'') }}'
                 note: Spa Log
                 continue_on_error: true
-              - action: '{{ states(''input_text.spa_notify_service'') }}'
-                data:
-                  message: clear_notification
-                  data:
-                    tag: spa_stick_test
+              - if:
+                  - condition: template
+                    value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+                then:
+                  - action: '{{ states(''input_text.spa_notify_service'') }}'
+                    data:
+                      message: clear_notification
+                      data:
+                        tag: spa_stick_test
           - conditions:
               - condition: trigger
                 id:
                   - later
                   - recorded
             sequence:
-              - action: '{{ states(''input_text.spa_notify_service'') }}'
-                data:
-                  message: clear_notification
-                  data:
-                    tag: spa_stick_test
+              - if:
+                  - condition: template
+                    value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+                then:
+                  - action: '{{ states(''input_text.spa_notify_service'') }}'
+                    data:
+                      message: clear_notification
+                      data:
+                        tag: spa_stick_test
     mode: queued
   - id: sundance_spa_spa_track_in_use_start
     alias: Spa - Track In Use Start
@@ -4722,14 +4862,18 @@ script:
     sequence:
       - condition: template
         value_template: '{{ states(''input_text.spa_night_alerts'') not in ['''', ''unknown'', ''unavailable''] }}'
-      - action: '{{ states(''input_text.spa_notify_service'') }}'
-        data:
-          title: 'Spa: held alerts'
-          message: '{{ states(''input_text.spa_night_alerts'') | replace(''; '', ''\n'') }}'
-          data:
-            tag: spa_night_alerts
-            ttl: 0
-            priority: high
+      - if:
+          - condition: template
+            value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+        then:
+          - action: '{{ states(''input_text.spa_notify_service'') }}'
+            data:
+              title: 'Spa: held alerts'
+              message: '{{ states(''input_text.spa_night_alerts'') | replace(''; '', ''\n'') }}'
+              data:
+                tag: spa_night_alerts
+                ttl: 0
+                priority: high
       - action: input_text.set_value
         target:
           entity_id: input_text.spa_night_alerts
@@ -4776,6 +4920,9 @@ script:
     mode: queued
     max: 5
     sequence:
+      - alias: Spa Log calendar not installed - nothing to sync
+        condition: template
+        value_template: "{{ states('calendar.spa_log') not in ['unknown', 'unavailable'] }}"
       - action: calendar.get_events
         target:
           entity_id: calendar.spa_log
@@ -4850,6 +4997,9 @@ script:
     mode: queued
     max: 5
     sequence:
+      - alias: Spa Log calendar not installed - nothing to sync
+        condition: template
+        value_template: "{{ states('calendar.spa_log') not in ['unknown', 'unavailable'] }}"
       - action: calendar.get_events
         target:
           entity_id: calendar.spa_log
@@ -4929,6 +5079,9 @@ script:
     mode: queued
     max: 5
     sequence:
+      - alias: Spa Log calendar not installed - nothing to sync
+        condition: template
+        value_template: "{{ states('calendar.spa_log') not in ['unknown', 'unavailable'] }}"
       - action: calendar.get_events
         target:
           entity_id: calendar.spa_log
@@ -5044,13 +5197,17 @@ script:
               entity_id: input_button.spa_notifications_log
               message: 'Held (quiet hours) · {{ title }}: {{ message }}'
         else:
-          - action: '{{ states(''input_text.spa_notify_service'') }}'
-            data:
-              title: '{{ title }}'
-              message: '{{ message }}'
-              data: >-
-                {{ {'tag': tag | default('spa_info', true), 'ttl': 0, 'priority': 'high'} |
-                combine({'clickAction': url, 'url': url} if url is defined and url else {}) }}
+          - if:
+              - condition: template
+                value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+            then:
+              - action: '{{ states(''input_text.spa_notify_service'') }}'
+                data:
+                  title: '{{ title }}'
+                  message: '{{ message }}'
+                  data: >-
+                    {{ {'tag': tag | default('spa_info', true), 'ttl': 0, 'priority': 'high'} |
+                    combine({'clickAction': url, 'url': url} if url is defined and url else {}) }}
   spa_plan_add:
     alias: Spa - Add heating plan
     description: >-
@@ -5223,27 +5380,31 @@ script:
         then:
           - repeat:
               sequence:
-                - action: '{{ states(''input_text.spa_notify_service'') }}'
-                  data:
-                    title: Spa session ended
-                    message: '{{ prompt }}'
-                    data:
-                      tag: '{{ tag }}'
-                      actions:
-                        - action: SOAK_{{ tag }}
-                          title: Soaking
-                        - action: MAINT_{{ tag }}
-                          title: Maintenance
-                        - action: SOAKEDIT_{{ tag }}
-                          title: Soaking (edit time)
-                          behavior: textInput
-                          textInputButtonTitle: Save
-                          textInputPlaceholder: Minutes in the water
-                      sticky: true
-                      persistent: true
-                      clickAction: noAction
-                      priority: high
-                      ttl: 0
+                - if:
+                    - condition: template
+                      value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+                  then:
+                    - action: '{{ states(''input_text.spa_notify_service'') }}'
+                      data:
+                        title: Spa session ended
+                        message: '{{ prompt }}'
+                        data:
+                          tag: '{{ tag }}'
+                          actions:
+                            - action: SOAK_{{ tag }}
+                              title: Soaking
+                            - action: MAINT_{{ tag }}
+                              title: Maintenance
+                            - action: SOAKEDIT_{{ tag }}
+                              title: Soaking (edit time)
+                              behavior: textInput
+                              textInputButtonTitle: Save
+                              textInputPlaceholder: Minutes in the water
+                          sticky: true
+                          persistent: true
+                          clickAction: noAction
+                          priority: high
+                          ttl: 0
                 - wait_for_trigger:
                     - trigger: event
                       event_type: mobile_app_notification_action
@@ -5364,27 +5525,31 @@ script:
               - variables:
                   kind: none
                   added: ''
-              - action: '{{ states(''input_text.spa_notify_service'') }}'
-                data:
-                  title: Spa maintenance
-                  message: What did you add?
-                  data:
-                    tag: '{{ tag }}'
-                    sticky: true
-                    persistent: true
-                    clickAction: noAction
-                    priority: high
-                    ttl: 0
-                    actions:
-                      - action: SHOCK_{{ tag }}
-                        title: Shock
-                      - action: CHEM_{{ tag }}
-                        title: Chemicals
-                      - action: OTHER_{{ tag }}
-                        title: Other
-                        behavior: textInput
-                        textInputButtonTitle: Save
-                        textInputPlaceholder: What did you add?
+              - if:
+                  - condition: template
+                    value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+                then:
+                  - action: '{{ states(''input_text.spa_notify_service'') }}'
+                    data:
+                      title: Spa maintenance
+                      message: What did you add?
+                      data:
+                        tag: '{{ tag }}'
+                        sticky: true
+                        persistent: true
+                        clickAction: noAction
+                        priority: high
+                        ttl: 0
+                        actions:
+                          - action: SHOCK_{{ tag }}
+                            title: Shock
+                          - action: CHEM_{{ tag }}
+                            title: Chemicals
+                          - action: OTHER_{{ tag }}
+                            title: Other
+                            behavior: textInput
+                            textInputButtonTitle: Save
+                            textInputPlaceholder: What did you add?
               - wait_for_trigger:
                   - trigger: event
                     event_type: mobile_app_notification_action
@@ -5413,24 +5578,28 @@ script:
                   - condition: template
                     value_template: '{{ kind == ''CHEM'' }}'
                 then:
-                  - action: '{{ states(''input_text.spa_notify_service'') }}'
-                    data:
-                      title: Spa maintenance
-                      message: Which chemical?
-                      data:
-                        tag: '{{ tag }}'
-                        sticky: true
-                        persistent: true
-                        clickAction: noAction
-                        priority: high
-                        ttl: 0
-                        actions:
-                          - action: PHUP_{{ tag }}
-                            title: pH+
-                          - action: PHDOWN_{{ tag }}
-                            title: pH-
-                          - action: ALK_{{ tag }}
-                            title: Alkalinity+
+                  - if:
+                      - condition: template
+                        value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+                    then:
+                      - action: '{{ states(''input_text.spa_notify_service'') }}'
+                        data:
+                          title: Spa maintenance
+                          message: Which chemical?
+                          data:
+                            tag: '{{ tag }}'
+                            sticky: true
+                            persistent: true
+                            clickAction: noAction
+                            priority: high
+                            ttl: 0
+                            actions:
+                              - action: PHUP_{{ tag }}
+                                title: pH+
+                              - action: PHDOWN_{{ tag }}
+                                title: pH-
+                              - action: ALK_{{ tag }}
+                                title: Alkalinity+
                   - wait_for_trigger:
                       - trigger: event
                         event_type: mobile_app_notification_action
@@ -5521,12 +5690,16 @@ script:
                     continue_on_error: true
                     note: 'No answer to what was added: logged as plain Maintenance.'
         note: 'No answer within 12 h: nothing is counted.'
-      - action: '{{ states(''input_text.spa_notify_service'') }}'
-        data:
-          message: clear_notification
-          data:
-            tag: '{{ tag }}'
-        note: 'Persistent notification: remove it from the phone once answered or timed out.'
+      - if:
+          - condition: template
+            value_template: "{{ states('input_text.spa_notify_service') not in ['', 'unknown', 'unavailable', 'none'] }}"
+        then:
+          - action: '{{ states(''input_text.spa_notify_service'') }}'
+            data:
+              message: clear_notification
+              data:
+                tag: '{{ tag }}'
+            note: 'Persistent notification: remove it from the phone once answered or timed out.'
       - if:
           - condition: template
             value_template: >-
