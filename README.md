@@ -89,7 +89,7 @@ part (optional) is pasted into Home Assistant by hand.
 - A Sundance 680-series spa (see the tested model at the top), an ESP32, a TTL↔RS-485 module with
   automatic direction control and a cable to header J15 (wiring and parts: [§2](#2-hardware-and-wiring)).
 - ESPHome 2026.10 or newer (running on 2026.11.1, built with the ESPHome Device Builder add-on) and Home
-  Assistant (tested on core 2026.11).
+  Assistant 2026.11 or newer (tested on core 2026.11 and 2026.12; older versions are untested and not supported).
 - Optional, for the phone features (Spa Audio): the Home Assistant Companion app on Android.
 
 **Steps**
