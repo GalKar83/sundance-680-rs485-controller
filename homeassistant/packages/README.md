@@ -49,6 +49,8 @@ They are in [`../optional-packages`](../optional-packages) (outside `packages`, 
 | `spa_electricity_cost.yaml` | prices the spa's electricity (flat price, solar / battery valued at the feed-in price, price changes from a date, catch-up after an ESP outage); needs the sensors of your meter and battery (see [`../optional/electricity-cost/README.md`](../optional/electricity-cost/README.md)) |
 | `spa_panel_used_while_away.yaml` | a phone alert when someone presses a panel button while you are away | your `person.` entity |
 
+> **Red warnings on the Setup and Settings pages are normal if you skip a module.** The dashboard has cards for the optional modules. If you did not install a module, its cards show *Configuration warning* / *Entity not found*. Ignore them, or delete those cards (Edit dashboard > the card > Delete); they do not affect the rest of the dashboard.
+
 > **Many entities are for debugging.** The ESPHome device exposes many diagnostic / raw-value entities because the project is still in development; they are kept so that you can be asked for their output when a bug is found. You can hide or disable them (details: [main README §12](../../README.md#12-diagnostics-entities)).
 
 ### Recommended: a permanent log of maintenance (Spa Log)
