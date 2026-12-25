@@ -500,15 +500,23 @@ button code in byte 5 and 0x00 in byte 6.
 
 Legend: ✅ confirmed against the panel (repeatable), 🟡 likely (few observations), ❓ unknown.
 
+**The whole C4 mask** (found by fafnfrank and checked on the 780, 680 and Montclair in
+[SundanceHotTub2MQTT #17](https://github.com/pete-jorgensen/SundanceHotTub2MQTT/issues/17), December 2026). With `d` = the payload and
+`last` = the index of its last byte, `x[j] = d[j] ^ d[0] ^ 0x26 ^ ((j - last) & 0x3F)`, so every byte reads on its own. On the 680:
+hour `x[1]`, minute `x[22] ^ 8`, day `(x[14] ^ 0x18) >> 3`, month `x[15] ^ 0x18`, year `2000 + x[19]`, Filter Change days `x[6] ^ 8`,
+Water Refresh days `x[24]`, panel state `x[26]`, ClearRay days `x[27] + 256 * (x[18] & 1)`, alert code `x[last]`. A reminder saved as
+Off sets bit 7 of `x[4]` (water), `x[18]` (ClearRay) or `x[23]` (filter); on this spa the ClearRay and filter bits were checked one at a
+time (2026-12-25). The component does not use this form yet: the fields below are described as it decodes them.
+
 ### Values
 
 | Field | Meaning | Encoding | Confidence |
 |---|---|---|---|
 | f0 | hour (24 h) | `f0 ^ 6` | ✅ |
 | f11 bits 0–6 | minute | plain | ✅ |
-| f11 bit 7 | ? | never seen set | ❓ |
+| f11 bit 7 | **Filter Change reminder Off** | set while the reminder is saved as Off (2026-12-25: Off, set in every minute for 45 min) | 🟡 |
 | f7 | day + month | `f7 = (day << 3) XOR month` (the same formula as in [Pete Jorgensen's 780 notes](https://github.com/pete-jorgensen/SundanceHotTub2MQTT)). Still ambiguous (22 Oct and 23 Feb both give 186), so the decoder picks the candidate nearest the HA date | ✅ (checked on the spa: date set to 8 Jul 2026 → f7 = 71) |
-| f9 | year | `(year - 2000) ^ 1` (power-up default decodes to 2014-01-01); on the 780 in Pete Jorgensen's notes it is `year - 2000` without the XOR, so this differs between boards | ✅ |
+| f9 | year, plus two ClearRay flags | bits 1–6: `year - 2000`; bit 0: the lowest year bit XOR-ed with bit 8 of the ClearRay days (set above 255 days), so it reads `(year - 2000) ^ 1` there; **bit 7: ClearRay reminder Off** (2026-12-25: 27 → 154 on Off, 27 again at 280 days). The component masks bit 7 (before 2026-12-25 the date showed year 2155 while the reminder was Off) | ✅ |
 | f5 | water temperature | `f5 ^ 2`; °C mode: half degrees (69 → 34.5 °C); °F mode: whole °F | ✅ |
 | f8 | set point | plain; °C: half degrees, °F: whole °F | ✅ |
 | f6 | heater mode | 32 Auto, 34 Eco, 36 Day (16 for <1 s at power-up) | ✅ |
@@ -1033,6 +1041,7 @@ What was added and verified on the test spa, in order:
 | 26 Nov | **ESPHome 2026.11.1** (no firmware change). Home Assistant side: maintenance split into **Shock** and **chemicals** (pH+ / pH- / Alkalinity+ / Other) with a stick test reminder and reminder days on the Settings page; a **Spa Log** page (calendar, coloured list on phones, editable) that soaks, Shock, Bromine and stick test counts follow, including entries added or deleted by hand; Soaks and Soaking time graphs; the temperature chart draws the heating line also inside a filter cycle |
 | 4 Dec | Home Assistant only: **Notifications Log** on the Settings page: every spa notification, marked *Sent*, *Held*, *Delayed* or *Not sent (quiet hours)* (`automation` *Spa - Notifications log*, `input_button.spa_notifications_log`). The *Held* entry was seen live the same night; *Delayed* and *Not sent* not yet. |
 | 5 Dec | **Alert code 2 = CHANGE WATER confirmed** (the Water Refresh counter ran out by itself; `first ^ last` = 36). No firmware change, only the source comment. |
+| 25 Dec | **ClearRay reminder Off** is bit 7 of f9 (the component showed year 2155 while it was Off; fixed) and **Filter Change Off** is bit 7 of f11. The ClearRay counter was set Off and back twice from Home Assistant; after the fix the date stayed right and *Clock Sync Now* answered `OK`. **ESPHome 2026.12.2** |
 
 ## Licence
 

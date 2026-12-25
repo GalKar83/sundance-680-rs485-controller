@@ -172,8 +172,8 @@ static const char *heater_mode_name_(int raw) {
 // A day (1-31) never overflows the byte. Still ambiguous (22 Oct == 23 Feb: months m and m+8 differ
 // only in day bit 0), so pick the candidate nearest HA's date.
 static int encode_spa_date_(int day, int month) { return ((day << 3) ^ month) & 0xFF; }
-// f9 holds (year - 2000) XOR 1; its bit 0 is ignored (see decode_spa_date_).
-static bool spa_year_matches_(int f9, int year) { return (f9 >> 1) == (((year - 2000) ^ 1) >> 1); }
+// f9 holds (year - 2000) XOR 1; its bit 0 is ignored (see decode_spa_date_), bit 7 = ClearRay reminder Off.
+static bool spa_year_matches_(int f9, int year) { return ((f9 & 0x7F) >> 1) == (((year - 2000) ^ 1) >> 1); }
 
 bool SundanceSpa::decode_spa_date_(int &year, int &month, int &day) const {
   if (this->prior_status_.size() < 16)
@@ -182,7 +182,7 @@ bool SundanceSpa::decode_spa_date_(int &year, int &month, int &day) const {
   // f9 = (year - 2000) XOR 1, but its bit 0 is not reliable: on 2026-11-09 it read 26 instead of 27 (year 2027 instead
   // of 2026) whenever the ClearRay counter was 10, and 27 again at 320 and at 58/59. Only the other bits are used;
   // when they match HA's year, HA's year is taken.
-  year = 2000 + (this->prior_status_[9] ^ 1);
+  year = 2000 + ((this->prior_status_[9] & 0x7F) ^ 1);
   if (this->time_ != nullptr) {
     auto ty = this->time_->now();
     if (ty.is_valid() && spa_year_matches_(this->prior_status_[9], ty.year))
